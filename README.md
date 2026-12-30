@@ -73,7 +73,10 @@ x86-64 v0.4.0.
 - Mission campaigns (`tools/campaign_missions.py`, `campaign_missions_fresh.py`): enumerate 151 `main.scm` mission
   offsets, launch mission scripts from `data/script/main.scm`, check live script state and terminate them. Shared
   resilient run passed 141/151 with crash recovery; isolated fresh-instance retries passed 9 of the 10 failures, so
-  **150/151 mission scripts are verified**; only CESAR1 still crashes raw without story script state.
+  **150/151 mission scripts are verified**; only CESAR1 still crashes raw without story script state. The 21
+  side-quest mission scripts (POOL2, LOWR, DSKOOL, GYMSF/LV, TRUCK, QUARRY, BOAT, BSKOOL, TAXIODD, BURGJB,
+  FREIGHT, PIMP, BLOOD, KICKSTA, BCOUR, RAM_2P, BIKE_2P, CARS_2P, HELI_2P, PEDS_2P) were also run together:
+  21/21 PASS in 34.0 s (`campaign_missions.py --ids ...`).
 - Full gameplay animation campaign (`tools/campaign_animations_full.py`): parses `anim/ped.ifp` and all 133 IFP
   entries of `anim/anim.img`, loads 134 blocks and plays all 1,871 animations (1,871/1,871 PASS, 0 failures).
 - Cutscene animation campaign (`tools/campaign_cutscene_anims.py`): extracts all 148 ANPK IFPs from `anim/cuts.img`,
