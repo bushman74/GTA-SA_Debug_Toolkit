@@ -32,7 +32,13 @@ Values contain no whitespace. Every response is one JSON object on one line (end
 | `select_weapon` | `weapon=<id>` | loads weapon model, SET_CURRENT_CHAR_WEAPON |
 | `spawn_vehicle` | `model= x= y= z= [heading=]` | CREATE_CAR (+ SET_CAR_HEADING), returns handle |
 | `delete_vehicle` | `handle=<id>` | DELETE_CAR |
-| `vehicle_info` | `handle=<id>` | decoded vehicle state: model, position, health, colours, components, 15 upgrade slots, nitro |
+| `vehicle_info` | `handle=<id>` | decoded vehicle state: model, position, health, colours, components, 15 upgrade slots, nitro, physical flags, move/turn speed, mass, matrix axes |
+| `vehicle_colour` | `handle= [c1= c2= c3= c4=]` | writes vehicle colour fields |
+| `vehicle_physics` | `handle= [gravity=0/1] [freeze=0/1] [infinite_mass=0/1] [unfreezable=0/1] [indestructible=0/1] [zero_speed=0/1]` | controls `CPhysical` gravity/mass/freeze/damage flags and zeroes velocities for puppet physics |
+| `vehicle_teleport` | `handle= x= y= z= [heading=]` | SET_CAR_COORDINATES and optional heading |
+| `cheat` | `slot=<0..91>` | invokes a `CCheat::m_aCheatFunctions` effect slot |
+| `clothes` | `texture= model= type=` | `CPedClothesDesc::SetTextureAndModel` + `CClothes::RebuildPlayer`; returns stored model/texture hashes |
+| `play_anim` | `handle= anim= block=ped [delta=] [loop=] [time=]` | TASK_PLAY_ANIM through the script VM |
 | `vehicle_mod` | `handle=<id> model=<id>` | loads linked upgrade models and calls `CVehicle::AddVehicleUpgrade` |
 | `vehicle_nitro` | `handle=<id>` | `CAutomobile::NitrousControl(1)` |
 | `vehicle_paintjob` | `handle=<id> value=<0..3>` | `CVehicle::SetRemap` |
@@ -48,6 +54,7 @@ Values contain no whitespace. Every response is one JSON object on one line (end
 | `enter_interior` | `index=<pool-index>` or `title=<name>` | teleports to the entry's interior spawn/area and marks the transition just-entered so the exit marker does not immediately undo it |
 | `interior_markers` | `[limit=32] [scope=exterior\|interior\|all]` | places up to 32 nearest glowing yellow cone markers (`C3dMarkers::PlaceMarkerCone`) and refreshes them on a game-window timer |
 | `clear_markers` | — | stops the marker timer and clears the toolkit's marker list |
+| `background` | `[enabled=0/1]` | toggles/keeps the game loop running while unfocused for parallel automation |
 | `window_pos` | `x= y= [w= h=]` | moves/resizes the game window (`SetWindowPos`) for tiled or cascaded multi-instance layouts |
 | `quit` | — | acknowledges (caller terminates the process) |
 

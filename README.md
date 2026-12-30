@@ -18,11 +18,16 @@ x86-64 v0.4.0.
   2,638-name opcode table (`tools/opcodes.json`) are included.
 - Built-in commands: `ping`, `info`, `state`, `resolve`, `layout`, `new_game`, `skip_prologue`, `script`, `load_model`,
   `streaming_info`, `teleport`, `set_health`, `set_heading`, `give_weapon`, `select_weapon`, `spawn_vehicle`,
-  `delete_vehicle`, `warp_vehicle`, `leave_vehicle`, `vehicle_info`, `vehicle_mod`, `vehicle_nitro`,
-  `vehicle_paintjob`, `window_pos`, `spawn_ped`, `delete_ped`, `spawn_object`, `delete_object`, `spawn_pickup`,
-  `delete_pickup`, `entry_exits`, `enter_interior`, `interior_markers`, `clear_markers`, `quit`.
-- Multi-instance launching: each instance gets a unique `AppClassName` before resuming, allowing up to four game copies
-  to run together; `tools/campaign_parallel.py` runs independent campaigns in lanes and records a JSONL work table.
+  `delete_vehicle`, `warp_vehicle`, `leave_vehicle`, `vehicle_info`, `vehicle_colour`, `vehicle_mod`, `vehicle_nitro`,
+  `vehicle_paintjob`, `vehicle_physics`, `vehicle_teleport`, `cheat`, `clothes`, `play_anim`, `background`,
+  `window_pos`, `spawn_ped`, `delete_ped`, `spawn_object`, `delete_object`, `spawn_pickup`, `delete_pickup`,
+  `entry_exits`, `enter_interior`, `interior_markers`, `clear_markers`, `quit`.
+- Multi-instance launching: each instance gets a unique `AppClassName` before resuming, background execution is kept
+  alive even when unfocused, and modal startup dialogs are suppressed (`GTASA_RENDERER=d3d9`,
+  `GTASA_PORT_NO_MESSAGE_BOX=1`). `tools/campaign_parallel.py` starts lanes concurrently, assigns each a different
+  campaign (or deterministic `name:i/n` shard), cascades windows across the screen, and records a JSONL work table.
+  A 14-lane run of distinct activities completed successfully (interiors, weapons, peds, pickups, objects, clothes,
+  haircuts, animations, cheats, world_sweep, planes, vehicle_enter, tuning, all_colours).
 - Timed JSONL smoke runner (`tools/smoke_basic.py`) launches a clean game process, starts a new game without input,
   exercises direct script/API commands, records elapsed time per stage and terminates the process.
 - Interior campaign (`tools/campaign_interiors.py`): all 154 interior destinations verified through live entry exits
@@ -38,8 +43,13 @@ x86-64 v0.4.0.
 - Tuning campaign (`tools/campaign_tuning.py`): all 77 tunable vehicles exercised across every `carmods.dat` upgrade,
   their `carcols.dat` colour pairs, all 17 wheel upgrades, stereo/hydraulics/nitro and paintjobs 0-3; verified in four
   sharded parallel lanes (`tuning:0/4`..`tuning:3/4`) with 0 failures.
-- Verified 4-lane parallel runs (`vehicle_enter`, `pickups`, `peds`, `vehicles`; and 4 tuning shards) with tiled/cascaded
-  standalone windows and a JSONL work table (`runtime/worktable_*.jsonl`).
+- Verified 4-lane and 8-lane parallel runs and a 14-lane distinct-activity run with cascaded standalone windows and a
+  JSONL work table (`runtime/worktable_*.jsonl`).
+- Additional mechanics campaigns: `campaign_planes.py` (freeze gravity/mass/coordinates, warp into all 23 planes/heli,
+  verify axes and stability), `campaign_world_sweep.py` (frozen plane across a 162-point map grid), `campaign_objects.py`
+  (spawn/delete every IDE object model; collisionless models skipped safely), `campaign_clothes.py` (all 258 clothing and
+  33 haircut items via `CPedClothesDesc::SetTextureAndModel` + `CClothes::RebuildPlayer`), `campaign_animations.py`
+  (all 21 `animgrp.dat` groups / 126 animations), `campaign_cheats.py` (all 92 cheat effect slots).
 
 ## Quick start
 

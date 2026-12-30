@@ -45,6 +45,8 @@ std::string g_layoutFile;
 
 uintptr_t g_headerBase = 0x140000000ull;
 HWND g_gameHwnd = nullptr;
+bool g_keepForeground = true;
+
 WNDPROC g_origWndProc = nullptr;
 std::mutex g_pendingMx;
 std::condition_variable g_pendingCv;
@@ -421,6 +423,12 @@ bool WriteAt(uintptr_t addr, const T& v) {
     memcpy((void*)addr, &v, sizeof(T));
     VirtualProtect((void*)addr, sizeof(T), old, &old);
     return true;
+}
+void EnsureForegroundFlag() {
+    if (!g_keepForeground) return;
+    uintptr_t sym = SymRelocated("ForegroundApp");
+    if (!sym) sym = SymRelocated("?ForegroundApp@@3HA");
+    if (sym) WriteAt<int32_t>(sym, 1);
 }
 
 // --------------------------------------------------------------------------------------
@@ -1000,6 +1008,67 @@ std::string HandleCommand(const std::string& request) {
         if (camPtr && fade) fade(reinterpret_cast<void*>(camPtr), 0.0f, 1);
         return std::string("{\"ok\":true,\"cleared\":") + std::to_string(cleared) + "}";
     }
+    if (cmd == "clothes") {
+        std::string tex = arg("texture"), mod = arg("model");
+        int type = gi("type", 0);
+        uintptr_t players = SymRelocated("?Players@CWorld@@2PAVCPlayerInfo@@A");
+        if (!players) players = SymRelocated("CWorld::Players");
+        if (!players || tex.empty() || mod.empty()) return ErrJson("clothes requires texture= model= type= and player symbol");
+        int offData = FieldOffset("CPlayerInfo", "PlayerPedData", 8);
+        int offClothes = FieldOffset("CPlayerPedData", "m_pClothes", 8);
+        uintptr_t cl = ReadAt<uintptr_t>(players + (uintptr_t)offData + (uintptr_t)offClothes);
+        if (!cl) return ErrJson("player clothes description not found");
+        static auto setFn = reinterpret_cast<void(__fastcall*)(void*, const char*, const char*, int32_t)>(
+            SymRelocated("?SetTextureAndModel@CPedClothesDesc@@QEAAXPEBD0H@Z"));
+        static auto rebuildFn = reinterpret_cast<void(__fastcall*)(void*, bool)>(
+            SymRelocated("?RebuildPlayer@CClothes@@SAXPEAVCPlayerPed@@_N@Z"));
+        static auto hashFn = reinterpret_cast<uint32_t(__fastcall*)(const char*)>(
+            SymRelocated("?GetUppercaseKey@CKeyGen@@SAIPEBD@Z"));
+        if (!setFn || !rebuildFn || !hashFn) return ErrJson("clothes symbols not found");
+        setFn((void*)cl, tex.c_str(), mod.c_str(), type);
+        void* ped = FindPlayerPedFn();
+        if (ped) rebuildFn(ped, false);
+        uint32_t th = hashFn(tex.c_str()), mh = hashFn(mod.c_str());
+        int modelsOff = FieldOffset("CPedClothesDesc", "modelsKeyArray", 0);
+        int texOff = FieldOffset("CPedClothesDesc", "texturesKeyArray", 40);
+        int modelSlot = -1;
+        for (int i = 0; i < 10; ++i)
+            if (ReadAt<uint32_t>(cl + (uintptr_t)modelsOff + (uintptr_t)i * 4) == mh) modelSlot = i;
+        bool texFound = false, modelFound = modelSlot >= 0;
+        for (int i = 0; i < 18; ++i)
+            if (ReadAt<uint32_t>(cl + (uintptr_t)texOff + (uintptr_t)i * 4) == th) texFound = true;
+        std::ostringstream o;
+        o << "{\"ok\":true,\"texture\":\"" << JsonEscape(tex) << "\",\"model\":\"" << JsonEscape(mod)
+          << "\",\"type\":" << type << ",\"texture_hash\":" << th << ",\"model_hash\":" << mh
+          << ",\"model_slot\":" << modelSlot << ",\"texture_stored\":" << (texFound ? "true" : "false")
+          << ",\"model_stored\":" << (modelFound ? "true" : "false") << "}";
+        return o.str();
+    }
+    if (cmd == "play_anim") {
+        int handle = gi("handle", -1);
+        std::string anim = arg("anim"), block = args.count("block") ? arg("block") : "ped";
+        if (!handle || anim.empty() || block.empty()) return ErrJson("play_anim requires handle= anim= block=");
+        ScriptBuf sb;
+        sb.Op(0x0605).I(handle).S(anim.c_str()).S(block.c_str()).
+            F(gf("delta", 4.0f)).I(gi("loop", 1)).I(0).I(0).I(0).I(gi("time", 0));
+        return RunHighLevelScript(sb, {});
+    }
+    if (cmd == "cheat") {
+        int slot = gi("slot", -1);
+        if (slot < 0 || slot >= 92) return ErrJson("cheat slot out of range");
+        uintptr_t table = SymRelocated("?m_aCheatFunctions@CCheat@@1PAP6AXXZA");
+        if (!table) return ErrJson("cheat function table not found");
+        uintptr_t fn = ReadAt<uintptr_t>(table + (uintptr_t)slot * sizeof(void*));
+        if (!fn) return std::string("{\"ok\":true,\"slot\":") + std::to_string(slot) + ",\"has_function\":false}";
+        auto effect = reinterpret_cast<void(__fastcall*)()>(fn);
+        effect();
+        uintptr_t active = SymRelocated("?m_aCheatsActive@CCheat@@1PAEA");
+        bool isActive = active ? ReadAt<uint8_t>(active + (uintptr_t)slot) != 0 : false;
+        uintptr_t cheated = SymRelocated("?m_bHasPlayerCheated@CCheat@@1_NA");
+        bool hasCheated = cheated ? ReadAt<uint8_t>(cheated) != 0 : false;
+        return std::string("{\"ok\":true,\"slot\":") + std::to_string(slot) + ",\"has_function\":true,\"active\":" +
+               (isActive ? "true" : "false") + ",\"has_cheated\":" + (hasCheated ? "true" : "false") + "}";
+    }
     if (cmd == "streaming_info") {
         int model = gi("model", -1);
         uintptr_t infoBase = SymRelocated("?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A");
@@ -1200,7 +1269,38 @@ std::string HandleCommand(const std::string& request) {
             if (i) o << ",";
             o << (int)ReadAt<int16_t>(v + (uintptr_t)upOff + (uintptr_t)i * 2);
         }
-        o << "]}";
+        int offPhysFlags = FieldOffset("CPhysical", "m_nPhysicalFlags", 96);
+        uint32_t physFlags = ReadAt<uint32_t>(v + (uintptr_t)offPhysFlags);
+        int offMove = FieldOffset("CPhysical", "m_vecMoveSpeed", 100);
+        int offTurn = FieldOffset("CPhysical", "m_vecTurnSpeed", 112);
+        int offMass = FieldOffset("CPhysical", "m_fMass", 172);
+        float mvx = ReadAt<float>(v + (uintptr_t)offMove + 0);
+        float mvy = ReadAt<float>(v + (uintptr_t)offMove + 4);
+        float mvz = ReadAt<float>(v + (uintptr_t)offMove + 8);
+        float tvx = ReadAt<float>(v + (uintptr_t)offTurn + 0);
+        float tvy = ReadAt<float>(v + (uintptr_t)offTurn + 4);
+        float tvz = ReadAt<float>(v + (uintptr_t)offTurn + 8);
+        float mass = ReadAt<float>(v + (uintptr_t)offMass);
+        int matOff = FieldOffset("CEntity", "m_pMat", 24);
+        uintptr_t mat = ReadAt<uintptr_t>(v + (uintptr_t)matOff);
+        float ax[12] = {};
+        if (mat) {
+            int mxx = FieldOffset("CMatrix", "xx", 0), myx = FieldOffset("CMatrix", "yx", 4);
+            int mzx = FieldOffset("CMatrix", "zx", 8);
+            int mxy = FieldOffset("CMatrix", "xy", 16), myy = FieldOffset("CMatrix", "yy", 20);
+            int mzy = FieldOffset("CMatrix", "zy", 24);
+            int mxz = FieldOffset("CMatrix", "xz", 32), myz = FieldOffset("CMatrix", "yz", 36);
+            int mzz = FieldOffset("CMatrix", "zz", 40);
+            ax[0] = ReadAt<float>(mat + (uintptr_t)mxx); ax[1] = ReadAt<float>(mat + (uintptr_t)myx); ax[2] = ReadAt<float>(mat + (uintptr_t)mzx);
+            ax[3] = ReadAt<float>(mat + (uintptr_t)mxy); ax[4] = ReadAt<float>(mat + (uintptr_t)myy); ax[5] = ReadAt<float>(mat + (uintptr_t)mzy);
+            ax[6] = ReadAt<float>(mat + (uintptr_t)mxz); ax[7] = ReadAt<float>(mat + (uintptr_t)myz); ax[8] = ReadAt<float>(mat + (uintptr_t)mzz);
+        }
+        o << "],\"physFlags\":" << physFlags << ",\"mass\":" << JsonNum(mass)
+          << ",\"moveSpeed\":[" << JsonNum(mvx) << "," << JsonNum(mvy) << "," << JsonNum(mvz) << "]"
+          << ",\"turnSpeed\":[" << JsonNum(tvx) << "," << JsonNum(tvy) << "," << JsonNum(tvz) << "]"
+          << ",\"axes\":{\"right\":[" << JsonNum(ax[0]) << "," << JsonNum(ax[1]) << "," << JsonNum(ax[2])
+          << "],\"forward\":[" << JsonNum(ax[3]) << "," << JsonNum(ax[4]) << "," << JsonNum(ax[5])
+          << "],\"up\":[" << JsonNum(ax[6]) << "," << JsonNum(ax[7]) << "," << JsonNum(ax[8]) << "]}}";
         return o.str();
     }
     if (cmd == "vehicle_mod") {
@@ -1213,6 +1313,66 @@ std::string HandleCommand(const std::string& request) {
         if (!addUpgrade) return ErrJson("AddVehicleUpgrade symbol not found");
         int result = addUpgrade((void*)v, model);
         return std::string("{\"ok\":true,\"result\":") + std::to_string(result) + "}";
+    }
+    if (cmd == "vehicle_physics") {
+        int handle = gi("handle", -1);
+        uintptr_t v = VehicleFromHandle(handle);
+        if (!v) return ErrJson("invalid vehicle handle");
+        int offFlags = FieldOffset("CPhysical", "m_nPhysicalFlags", 96);
+        uint32_t flags = ReadAt<uint32_t>(v + (uintptr_t)offFlags);
+        auto setBit = [&](int bit, bool on) {
+            if (on) flags |= (1u << bit); else flags &= ~(1u << bit);
+        };
+        if (args.count("gravity")) setBit(1, gi("gravity", 1) != 0);
+        if (args.count("infinite_mass")) {
+            bool on = gi("infinite_mass", 1) != 0;
+            setBit(2, on); setBit(3, on);
+            if (on) setBit(25, true);
+        }
+        if (args.count("freeze")) {
+            bool on = gi("freeze", 1) != 0;
+            setBit(13, on);
+        }
+        if (args.count("unfreezable")) setBit(10, gi("unfreezable", 1) != 0);
+        if (args.count("indestructible")) {
+            bool on = gi("indestructible", 1) != 0;
+            for (int b : {18, 19, 20, 21, 23}) setBit(b, on);
+        }
+        WriteAt<uint32_t>(v + (uintptr_t)offFlags, flags);
+        if (gi("zero_speed", 1) != 0) {
+            int offMove = FieldOffset("CPhysical", "m_vecMoveSpeed", 100);
+            int offTurn = FieldOffset("CPhysical", "m_vecTurnSpeed", 112);
+            for (int k = 0; k < 3; ++k) {
+                WriteAt<float>(v + (uintptr_t)offMove + (uintptr_t)k * 4, 0.0f);
+                WriteAt<float>(v + (uintptr_t)offTurn + (uintptr_t)k * 4, 0.0f);
+            }
+        }
+        return "{\"ok\":true,\"physical_flags\":" + std::to_string(flags) + "}";
+    }
+    if (cmd == "vehicle_teleport") {
+        int handle = gi("handle", -1);
+        float x = gf("x"), y = gf("y"), z = gf("z");
+        uintptr_t v = VehicleFromHandle(handle);
+        if (!v) return ErrJson("invalid vehicle handle");
+        ScriptBuf sb;
+        sb.Op(0x00AB).I(handle).F(x).F(y).F(z);
+        std::string r = RunHighLevelScript(sb, {});
+        if (args.count("heading")) {
+            ScriptBuf sh;
+            sh.Op(0x0175).I(handle).F(gf("heading"));
+            RunScriptBytes(sh.code, false);
+        }
+        return r;
+    }
+    if (cmd == "vehicle_colour") {
+        int handle = gi("handle", -1);
+        uintptr_t v = VehicleFromHandle(handle);
+        if (!v) return ErrJson("invalid vehicle handle");
+        if (args.count("c1")) WriteAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_colour1", 1388), (uint8_t)gi("c1", 0));
+        if (args.count("c2")) WriteAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_colour2", 1389), (uint8_t)gi("c2", 0));
+        if (args.count("c3")) WriteAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_colour3", 1390), (uint8_t)gi("c3", 0));
+        if (args.count("c4")) WriteAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_colour4", 1391), (uint8_t)gi("c4", 0));
+        return "{\"ok\":true}";
     }
     if (cmd == "vehicle_nitro") {
         int handle = gi("handle", -1);
@@ -1262,6 +1422,13 @@ std::string HandleCommand(const std::string& request) {
         int model = gi("model", -1);
         float x = gf("x"), y = gf("y"), z = gf("z");
         if (!LoadModelNow(model)) return ErrJson("object model not loaded");
+        {
+            uintptr_t miPtrs = SymRelocated("?ms_modelInfoPtrs@CModelInfo@@0PAPEAVCBaseModelInfo@@A");
+            uintptr_t mi = (miPtrs && model >= 0) ? ReadAt<uintptr_t>(miPtrs + (uintptr_t)model * sizeof(void*)) : 0;
+            int colOff = FieldOffset("CBaseModelInfo", "m_pColModel", 24);
+            if (!mi || !ReadAt<uintptr_t>(mi + (uintptr_t)colOff))
+                return ErrJson("object model has no collision model");
+        }
         ScriptBuf sb;
         uint16_t out = sb.OutLocal();
         sb.Op(0x0107).I(model).F(x).F(y).F(z).Out(out);
@@ -1290,6 +1457,11 @@ std::string HandleCommand(const std::string& request) {
         sb.Op(0x0215).I(gi("handle", -1));
         return RunHighLevelScript(sb, {});
     }
+    if (cmd == "background") {
+        g_keepForeground = gi("enabled", 1) != 0;
+        EnsureForegroundFlag();
+        return std::string("{\"ok\":true,\"keep_foreground\":") + (g_keepForeground ? "true" : "false") + "}";
+    }
     if (cmd == "window_pos") {
         if (!g_gameHwnd || !IsWindow(g_gameHwnd)) return ErrJson("game window not found");
         int x = gi("x", 0), y = gi("y", 0);
@@ -1311,11 +1483,18 @@ std::string HandleCommand(const std::string& request) {
 }
 
 LRESULT CALLBACK ToolkitWndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+    if (g_keepForeground && (msg == WM_ACTIVATE || msg == WM_KILLFOCUS)) {
+        if (msg != WM_ACTIVATE || LOWORD(wparam) == WA_INACTIVE) {
+            EnsureForegroundFlag();
+            return 0;
+        }
+    }
     if (msg == WM_TIMER && wparam == kMarkerTimerId) {
         PlaceMarkersNow();
         return 0;
     }
     if (msg == WM_TOOLKIT_RUN) {
+        EnsureForegroundFlag();
         std::string request;
         {
             std::lock_guard<std::mutex> lock(g_pendingMx);
@@ -1374,8 +1553,14 @@ BOOL CALLBACK EnumProcFindGame(HWND hwnd, LPARAM lparam) {
     if (!GetClientRect(hwnd, &r)) return TRUE;
     LONG area = (r.right - r.left) * (r.bottom - r.top);
     if (area < 10000) return TRUE;
+    char cls[256] = {};
+    GetClassNameA(hwnd, cls, sizeof(cls) - 1);
+    // The real game window uses the registered AppClassName; ignore dialogs,
+    // splash screens, IME and helper windows that may appear during startup.
+    bool gameClass = strncmp(cls, "Grand theft auto San Andreas", 28) == 0;
+    if (!gameClass) return TRUE;
     bool gta = strstr(title, "GTA") != nullptr;
-    if (data->best == nullptr || (gta && data->bestArea < 0) || area > data->bestArea) {
+    if (data->best == nullptr || (gta && data->bestArea < 0) || (gta == (data->bestArea < 0) && area > data->bestArea)) {
         data->best = hwnd;
         data->bestArea = gta ? -area : area;
     }
@@ -1432,7 +1617,13 @@ void InitAndServe() {
     g_gameHwnd = hwnd;
     g_origWndProc = (WNDPROC)SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG_PTR)ToolkitWndProc);
     g_gameHwnd = hwnd;
-    Log("hooked game window 0x%llX (orig wndproc 0x%llX)", (unsigned long long)(uintptr_t)hwnd, (unsigned long long)(uintptr_t)g_origWndProc);
+    {
+        char cls[128] = {}, title[128] = {};
+        GetClassNameA(hwnd, cls, sizeof(cls) - 1);
+        GetWindowTextA(hwnd, title, sizeof(title) - 1);
+        Log("hooked game window 0x%llX (orig wndproc 0x%llX class=%s title=%s)", (unsigned long long)(uintptr_t)hwnd,
+            (unsigned long long)(uintptr_t)g_origWndProc, cls, title);
+    }
 
     WSADATA wsa{};
     if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {

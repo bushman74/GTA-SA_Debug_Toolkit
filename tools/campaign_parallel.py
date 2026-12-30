@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Run independent mechanics campaigns in parallel on up to four game instances.
+"""Run independent mechanics campaigns in parallel on many standalone game instances.
 
 Each lane gets its own game process, toolkit port, client connection and task; a
-JSONL work table records lane status and every task event. Instance startup is
-sequential (new game ready before the next launch) and campaign work runs in
-parallel threads. If memory pressure causes failures, rerun with fewer --tasks
-(or --max-instances 3 / 2).
+JSONL work table records lane status and every task event. Instances start
+sequentially (new game ready before the next launch), each lane begins its task
+immediately after it is ready, and task specs of the form name:index/count split
+a campaign across lanes. Windows are cascaded on screen.
 """
 from __future__ import annotations
 
@@ -14,7 +14,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gtatool as gt
-import campaign_vehicles, campaign_peds, campaign_vehicle_enter, campaign_pickups, campaign_tuning
+import campaign_vehicles, campaign_peds, campaign_vehicle_enter, campaign_pickups
+import campaign_tuning, campaign_all_colours, campaign_interiors, campaign_weapons
+import campaign_planes, campaign_world_sweep, campaign_objects, campaign_clothes
+import campaign_animations, campaign_cheats
 
 DEFAULT_DLL = Path(__file__).resolve().parent.parent / "build" / "gta_toolkit.dll"
 DEFAULT_GAME = Path(os.environ.get("GTA_TOOLKIT_GAME_DIR", "gta_sa"))
@@ -27,13 +30,23 @@ TASKS = {
     "vehicle_enter": campaign_vehicle_enter.run_campaign,
     "pickups": campaign_pickups.run_campaign,
     "tuning": campaign_tuning.run_campaign,
+    "all_colours": campaign_all_colours.run_campaign,
+    "interiors": campaign_interiors.run_campaign,
+    "weapons": campaign_weapons.run_campaign,
+    "planes": campaign_planes.run_campaign,
+    "world_sweep": campaign_world_sweep.run_campaign,
+    "objects": campaign_objects.run_campaign,
+    "clothes": campaign_clothes.run_clothes,
+    "haircuts": campaign_clothes.run_haircuts,
+    "animations": campaign_animations.run_campaign,
+    "cheats": campaign_cheats.run_campaign,
 }
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tasks", default="vehicles,peds", help="comma-separated task names")
-    ap.add_argument("--max-instances", type=int, default=4)
+    ap.add_argument("--tasks", default="vehicles,peds", help="comma-separated task names, optional :shard/total")
+    ap.add_argument("--max-instances", type=int, default=14)
     ap.add_argument("--game-dir", default=str(DEFAULT_GAME))
     ap.add_argument("--dll", default=str(DEFAULT_DLL))
     ap.add_argument("--sa-ini", default=str(DEFAULT_SA_INI))
@@ -42,6 +55,9 @@ def main():
     ap.add_argument("--delay", type=float, default=0.03)
     ap.add_argument("--start-timeout", type=float, default=45.0)
     ap.add_argument("--no-cascade", action="store_true", help="do not position lane windows on screen")
+    ap.add_argument("--keep-sa-ini", action="store_true", help="do not modify or restore sa.ini")
+    ap.add_argument("--keep-windows", action="store_true", help="leave lane processes running after completion")
+    ap.add_argument("--sequential-start", action="store_true", help="wait for each lane before launching the next (default: concurrent startup)")
     args = ap.parse_args()
 
     specs = [t.strip() for t in args.tasks.split(",") if t.strip()]
@@ -86,47 +102,15 @@ def main():
     sa_path = Path(args.sa_ini)
     sa_backup = None
     lanes = []
-    t_start = time.time()
+    threads = []
     try:
-        if sa_path.exists():
+        if sa_path.exists() and not args.keep_sa_ini:
             sa_backup = sa_path.read_text(encoding="utf-8")
             t = sa_backup
             for k, v in [("Resolution", "Resolution=800x600x32"), ("WindowMode", "WindowMode=windowed"),
                          ("SkipDeviceWindow", "SkipDeviceWindow=1"), ("SkipIntro", "SkipIntro=1")]:
                 t = re.sub(rf"(?m)^{k}=.*$", v, t)
             sa_path.write_text(t, encoding="utf-8")
-
-        for idx, item in enumerate(tasks_parsed):
-            task = item["task"]
-            label = item["label"]
-            shard = item["shard"]
-            lane = idx + 1
-            port = args.port_base + idx
-            wt_event(lane, task, "launching", {"port": port, "label": label}, label)
-            start = time.time()
-            wpos = None if args.no_cascade else (idx * 320, idx * 120 % 720)
-            pid, port = gt.launch(Path(args.game_dir), Path(args.dll), port, timeout=60.0, window_pos=wpos)
-            client = gt.connect(port, timeout=20.0)
-            tool = gt.Tool(client)
-            lane_rec = {"lane": lane, "task": task, "label": label, "shard": shard, "pid": pid, "port": port,
-                        "client": client, "tool": tool, "status": "starting", "summary": None, "error": None}
-            lanes.append(lane_rec)
-            tool.new_game()
-            deadline = time.time() + args.start_timeout
-            while time.time() < deadline:
-                if tool.state().get("player"):
-                    break
-                time.sleep(0.5)
-            else:
-                lane_rec["status"] = "start-failed"
-                lane_rec["error"] = "player never became ready"
-                wt_event(lane, task, "start-failed", {"pid": pid, "port": port, "elapsed_s": round(time.time() - start, 3)})
-                continue
-            tool.wait_freeplay()
-            lane_rec["status"] = "ready"
-            wt_event(lane, task, "ready", {"pid": pid, "port": port, "label": label, "window_pos": wpos, "elapsed_s": round(time.time() - start, 3)}, label)
-
-        threads = []
 
         def worker(rec):
             lane, task = rec["lane"], rec["task"]
@@ -162,20 +146,80 @@ def main():
                 wt_event(lane, task, "error", {"error": repr(e), "elapsed_s": round(time.time() - t0, 3)}, rec.get("label"))
             finally:
                 lf.close()
+                if not args.keep_windows:
+                    try:
+                        rec["client"].close()
+                    except Exception:
+                        pass
+                    try:
+                        gt.terminate_pid(rec["pid"])
+                    except Exception:
+                        pass
 
-        for rec in lanes:
-            if rec["status"] == "ready":
-                th = threading.Thread(target=worker, args=(rec,), name=f"lane{rec['lane']}-{rec['task']}", daemon=True)
-                rec["thread"] = th
-                th.start()
-                threads.append(th)
+        def start_lane(idx, item):
+            task = item["task"]
+            label = item["label"]
+            shard = item["shard"]
+            lane = idx + 1
+            port = args.port_base + idx
+            wt_event(lane, task, "launching", {"port": port, "label": label}, label)
+            start = time.time()
+            wpos = None if args.no_cascade else ((idx % 7) * 150, (idx // 7) * 140)
+            try:
+                pid, port = gt.launch(Path(args.game_dir), Path(args.dll), port, timeout=60.0, window_pos=wpos)
+                client = gt.connect(port, timeout=20.0)
+            except Exception as e:
+                wt_event(lane, task, "start-failed", {"error": repr(e), "elapsed_s": round(time.time() - start, 3)}, label)
+                return
+            tool = gt.Tool(client)
+            lane_rec = {"lane": lane, "task": task, "label": label, "shard": shard, "pid": pid, "port": port,
+                        "client": client, "tool": tool, "status": "starting", "summary": None, "error": None}
+            lanes.append(lane_rec)
+            deadline = time.time() + args.start_timeout
+            next_new_game = 0.0
+            while time.time() < deadline:
+                if tool.state().get("player"):
+                    break
+                if time.time() >= next_new_game:
+                    try:
+                        tool.new_game()
+                    except Exception:
+                        pass
+                    next_new_game = time.time() + 2.0
+                time.sleep(0.5)
+            else:
+                lane_rec["status"] = "start-failed"
+                lane_rec["error"] = "player never became ready"
+                wt_event(lane, task, "start-failed", {"pid": pid, "port": port, "elapsed_s": round(time.time() - start, 3)}, label)
+                return
+            tool.wait_freeplay()
+            lane_rec["status"] = "ready"
+            wt_event(lane, task, "ready", {"pid": pid, "port": port, "label": label, "window_pos": wpos, "elapsed_s": round(time.time() - start, 3)}, label)
+            th = threading.Thread(target=worker, args=(lane_rec,), name=f"lane{lane}-{task}", daemon=True)
+            lane_rec["thread"] = th
+            th.start()
+            threads.append(th)
+
+        boot_threads = []
+        if args.sequential_start:
+            for idx, item in enumerate(tasks_parsed):
+                start_lane(idx, item)
+        else:
+            for idx, item in enumerate(tasks_parsed):
+                bt = threading.Thread(target=start_lane, args=(idx, item), name=f"boot{idx+1}", daemon=True)
+                bt.start()
+                boot_threads.append(bt)
+                time.sleep(0.6)
+            for bt in boot_threads:
+                bt.join(timeout=120)
+
         for th in threads:
-            th.join(timeout=900)
+            th.join(timeout=1800)
             if th.is_alive():
                 print(f"[worktable] timeout joining {th.name}", flush=True)
 
         print("\n=== work table ===")
-        print(f"{'lane':>4}  {'task':<10} {'pid':>6} {'port':>5}  {'status':<10} {'passed':>6} {'failed':>6} {'elapsed_s':>9}")
+        print(f"{'lane':>4}  {'task':<14} {'pid':>6} {'port':>5}  {'status':<10} {'passed':>6} {'failed':>6} {'elapsed_s':>9}")
         ok = True
         for rec in lanes:
             summary = rec.get("summary") or {}
@@ -188,17 +232,18 @@ def main():
         print(f"worktable log: {worktable_path}")
         return 0 if ok else 1
     finally:
-        for rec in lanes:
-            try:
-                rec["client"].close()
-            except Exception:
-                pass
-            try:
-                gt.terminate_pid(rec["pid"])
-            except Exception:
-                pass
-        if lanes:
-            time.sleep(0.3)
+        if not args.keep_windows:
+            for rec in lanes:
+                try:
+                    rec["client"].close()
+                except Exception:
+                    pass
+                try:
+                    gt.terminate_pid(rec["pid"])
+                except Exception:
+                    pass
+            if lanes:
+                time.sleep(0.3)
         if sa_backup is not None:
             sa_path.write_text(sa_backup, encoding="utf-8")
         wt.close()

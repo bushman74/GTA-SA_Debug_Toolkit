@@ -28,13 +28,14 @@ JSONL work table (`runtime/worktable_<stamp>.jsonl`) plus per-lane event logs. E
 ```bat
 python tools\campaign_parallel.py --tasks vehicle_enter,pickups,peds,vehicles --max-instances 4
 python tools\campaign_parallel.py --tasks tuning:0/4,tuning:1/4,tuning:2/4,tuning:3/4 --max-instances 4
+python tools\campaign_parallel.py --tasks interiors,weapons,peds,pickups,objects,clothes,haircuts,animations,cheats,world_sweep,planes,vehicle_enter,tuning,all_colours --max-instances 14
 ```
 
 The work table prints lane, task, pid, port, status, passed/failed counts and elapsed time; every lane event carries its
 lane id and task. Tasks that share no game state (for example vehicles and peds) can run in different processes without
 ambiguity. When more independent tasks are added, each lane is assigned one task and the summary table stays the single
 source of truth. A 4-lane run (`vehicle_enter`, `pickups`, `peds`, `vehicles`) completed all lanes with 0 failures in this
-workstation (`runtime/worktable_*.jsonl`). A second 4-lane run split the 77-vehicle tuning campaign into four shards
+workstation (`runtime/worktable_*.jsonl`). A 14-lane run launched all distinct activities concurrently (unique `AppClassName`, background game loop kept running, startup dialogs suppressed through `GTASA_RENDERER=d3d9` and `GTASA_PORT_NO_MESSAGE_BOX=1`, game window selected by its registered class), with cascaded windows and per-lane logs. A second 4-lane run split the 77-vehicle tuning campaign into four shards
 (`tuning:0/4`..`tuning:3/4`), completed all 77 vehicles with 894 stage checks and 0 failures. Each lane also receives a
 cascaded window position (`window_pos` in `ready` worktable detail) so standalone instances can be watched one after
 another on screen. Parallel load slows per-command timings (vehicle entry took ~0.6 s/action with four instances versus

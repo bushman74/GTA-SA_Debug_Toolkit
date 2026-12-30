@@ -251,16 +251,20 @@ def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = D
     si = STARTUPINFOW()
     si.cb = ctypes.sizeof(STARTUPINFOW)
     pi = PROCESS_INFORMATION()
-    env_backup = os.environ.get("GTA_TOOLKIT_PORT")
+    env_keys = ("GTA_TOOLKIT_PORT", "GTASA_PORT_NO_MESSAGE_BOX", "GTASA_RENDERER")
+    env_backup = {k: os.environ.get(k) for k in env_keys}
     os.environ["GTA_TOOLKIT_PORT"] = str(port)
+    os.environ["GTASA_PORT_NO_MESSAGE_BOX"] = "1"
+    os.environ["GTASA_RENDERER"] = "d3d9"
     try:
         if not _kernel32.CreateProcessW(str(exe), command, None, None, False, CREATE_SUSPENDED, None, str(game_dir), ctypes.byref(si), ctypes.byref(pi)):
             raise OSError(f"CreateProcessW failed: {ctypes.get_last_error()}")
     finally:
-        if env_backup is None:
-            os.environ.pop("GTA_TOOLKIT_PORT", None)
-        else:
-            os.environ["GTA_TOOLKIT_PORT"] = env_backup
+        for k, v in env_backup.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
     try:
         if multi_instance:
             _patch_app_class_name(pi.hProcess, game_dir, f"{port}-{int(pi.dwProcessId)}")
@@ -378,6 +382,17 @@ class Tool:
     def delete_vehicle(self, handle: int) -> dict:
         return self.c.request("delete_vehicle", handle=handle)
 
+    def cheat(self, slot: int) -> dict:
+        return self.c.request("cheat", slot=slot)
+
+    def clothes(self, texture: str, model: str, type: int = 0) -> dict:
+        return self.c.request("clothes", texture=texture, model=model, type=type)
+
+    def play_anim(self, handle: int, anim: str, block: str = "ped", delta: float = 4.0,
+                  loop: int = 1, time_ms: int = 0) -> dict:
+        return self.c.request("play_anim", handle=handle, anim=anim, block=block, delta=delta,
+                              loop=loop, time=time_ms)
+
     def window_pos(self, x: int, y: int, w: int | None = None, h: int | None = None) -> dict:
         kw = {"x": x, "y": y}
         if w is not None:
@@ -389,8 +404,25 @@ class Tool:
     def vehicle_info(self, handle: int) -> dict:
         return self.c.request("vehicle_info", handle=handle)
 
+    def vehicle_physics(self, handle: int, **kw) -> dict:
+        return self.c.request("vehicle_physics", handle=handle, **kw)
+
+    def vehicle_teleport(self, handle: int, x: float, y: float, z: float, heading: float | None = None) -> dict:
+        kw = {"handle": handle, "x": x, "y": y, "z": z}
+        if heading is not None:
+            kw["heading"] = heading
+        return self.c.request("vehicle_teleport", **kw)
+
     def vehicle_mod(self, handle: int, model: int) -> dict:
         return self.c.request("vehicle_mod", handle=handle, model=model)
+
+    def vehicle_colour(self, handle: int, c1: int | None = None, c2: int | None = None,
+                       c3: int | None = None, c4: int | None = None) -> dict:
+        kw = {"handle": handle}
+        for key, value in (("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4)):
+            if value is not None:
+                kw[key] = value
+        return self.c.request("vehicle_colour", **kw)
 
     def vehicle_nitro(self, handle: int) -> dict:
         return self.c.request("vehicle_nitro", handle=handle)
