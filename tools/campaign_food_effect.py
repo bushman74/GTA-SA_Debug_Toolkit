@@ -106,7 +106,7 @@ def main():
         if sm:
             cols = sm[0].get("columns_data", [])
             if len(cols) >= 2 and cols[0].get("items") and cols[1].get("items"):
-                item_key = cols[0]["items"][0].get("key"); item_cost = cols[1]["items"][0].get("second")
+                item_key = cols[0]["items"][0].get("text"); item_cost = cols[1]["items"][0].get("first")
         check("food_menu_burlow_cost_2", item_key == "BURLOW" and item_cost == 2, {"item": item_key, "cost": item_cost})
         before = tool.state().get("player", {}) or {}
         health_before = float(before.get("health", 0) or 0)
