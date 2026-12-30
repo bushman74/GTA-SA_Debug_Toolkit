@@ -44,8 +44,9 @@ def run_campaign(tool, game_dir, ev, delay=0.8, ids=None, shard=None):
             detail["info_before"] = i0
             ok = ok and bool(i0.get("valid"))
             # TASK_CAR_DRIVE_TO_COORD(ped, car, x, y, z, cruise_speed, mode, desired_model, driving_style)
+            # Diagonal target requires steering, not only straight-line motion.
             b = (gt.ScriptBuilder().op(0x05D1).i(int(ph)).i(int(h))
-                 .f(2495.0).f(-1600.0).f(14.0).f(25.0).i(0).i(0).i(0))
+                 .f(2545.0).f(-1600.0).f(14.0).f(25.0).i(0).i(0).i(0))
             task = tool.script(b)
             detail["task"] = task
             ok = ok and bool(task.get("ok"))
@@ -60,14 +61,34 @@ def run_campaign(tool, game_dir, ev, delay=0.8, ids=None, shard=None):
                 dz = float(i1["z"]) - float(i0["z"])
                 dist = math.sqrt(dx * dx + dy * dy + dz * dz)
                 detail["moved"] = round(dist, 3)
+                detail["dx"] = round(dx, 3)
                 ok = ok and all(math.isfinite(v) for v in (dx, dy, dz)) and dist > 0.5
+                ok = ok and abs(dx) > 0.05  # steering component
                 ok = ok and float(i1.get("health", 0) or 0) > 0
             else:
                 detail["moved"] = 0.0
                 ok = False
             ok = ok and detail["alive"]
-            # Clear the scripted drive task before stopping/removing the vehicle.
+            # Clear the scripted drive task, brake to zero and verify the vehicle stops.
             tool.script(gt.ScriptBuilder().op(0x0792).i(int(ph)))
+            brake = tool.script(gt.ScriptBuilder().op(0x04BA).i(int(h)).f(0.0))
+            detail["brake"] = brake
+            time.sleep(0.25)
+            i2 = tool.vehicle_info(h)
+            detail["info_stopped"] = i2
+            if i1.get("valid") and i2.get("valid") and i2.get("x") is not None and i1.get("x") is not None:
+                sx = float(i2["x"]) - float(i1["x"])
+                sy = float(i2["y"]) - float(i1["y"])
+                sz = float(i2["z"]) - float(i1["z"])
+                stop_dist = math.sqrt(sx * sx + sy * sy + sz * sz)
+                detail["brake_distance"] = round(stop_dist, 3)
+                ms = i2.get("moveSpeed") or [0, 0, 0]
+                speed_norm = math.sqrt(sum(float(v or 0) ** 2 for v in ms))
+                detail["speed_after_brake"] = round(speed_norm, 3)
+                ok = ok and bool(brake.get("ok")) and stop_dist < 4.0 and speed_norm < 1.0
+            else:
+                detail["brake_distance"] = None
+                ok = False
             tool.vehicle_physics(h, zero_speed=1)
             tool.leave_vehicle()
             d = tool.delete_vehicle(h)

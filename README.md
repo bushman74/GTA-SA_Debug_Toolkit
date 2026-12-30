@@ -53,7 +53,8 @@ x86-64 v0.4.0.
   `SET_TRAIN_SPEED` and removed with `DELETE_MISSION_TRAINS` (16/16 PASS, 23.3 s; observed models 449, 537, 538, 569,
   570); all 6 train models were also spawned/entered/coloured/tuned. Planes/helicopters (23) have frozen physics/axis
   checks. A separate `campaign_vehicle_ai.py` assigns `TASK_CAR_DRIVE_TO_COORD` to every ground vehicle
-  (163 models) and verifies AI-driven movement, health and cleanup: 163/163 PASS across eight shards in 38-41 s.
+  (163 models) toward a diagonal target (steering), then clears the task, brakes with speed 0 and verifies velocity
+  stops: **163/163 PASS** across eight shards (45-49 s), verifying steering, braking, health and cleanup.
 - Pickup campaign (`tools/campaign_pickups.py`): all 23 pickup types created and removed (23/23 PASS).
 - Pickup interaction campaign (`tools/campaign_pickup_effects.py`): player-collectible health pickup types
   (2, 3, 4, 5, 15, 22) drop health from 40 to 100 and report collected; armour pickup raises armour; Colt45
