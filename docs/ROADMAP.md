@@ -75,7 +75,7 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 
 ### SA:COOP multiplayer UI/interactions
 - [partial] TestBot menu hooks: connect menu/tabs/open games, Players gift target, anims/skins menus, chat open/close,
-  two-client voice-strip target/response (8/8). [gap] Real chat message send/receive between clients; actual money/weapon
+  two-client voice-strip target/response and real chat send/receive both directions (11/11). [gap] Actual money/weapon
   gift transfer confirmation and peer receipt; skin/emote selection effects; connect join through UI; two-client
   partner fully in shared world (probe partner stayed in menu with `online/peers=1`); voice feature actual volume
   affects audio with peer speaking; four-client menu interactions; reconnect/disconnect cleanup.

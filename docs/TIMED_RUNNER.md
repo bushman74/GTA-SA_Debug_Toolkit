@@ -191,7 +191,7 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 
 `python tools/campaign_gf_phone.py` verifies the real girlfriend caller script `MOB_GF`: it satisfies phone preconditions, starts the main-script caller (`start_main_script rel=0x2E885`), observes caller id 130 ring (`$1610`), maps Tab to button 4, checks `$1618=1`, `phone_in`/`phone_talk` animations and `$061C` bit 10 (6/6 PASS).
 
-`tools/campaign_coop_voice.py [out.json]` is the optional two-client SA:COOP voice-menu probe (`GTA_TOOLKIT_COOP_HOST_DIR`, `GTA_TOOLKIT_COOP_PARTNER_DIR`, `GTA_TOOLKIT_COOP_INJECTOR`, `GTA_TOOLKIT_COOP_TEST_DLL_NAME`): launches host and partner with test-only `coop64_test.dll`, clears the host prologue, waits for peer connection, opens both Players menus and checks peer-target voice strip and gift selection (8/8 PASS).
+`tools/campaign_coop_voice.py [out.json]` is the optional two-client SA:COOP voice-menu probe (`GTA_TOOLKIT_COOP_HOST_DIR`, `GTA_TOOLKIT_COOP_PARTNER_DIR`, `GTA_TOOLKIT_COOP_INJECTOR`, `GTA_TOOLKIT_COOP_TEST_DLL_NAME`): launches host and partner with test-only `coop64_test.dll`, clears the host prologue, waits for peer connection, opens both Players menus, checks peer-target voice strip and gift selection, then sends real chat messages in both directions and checks the peer chat line count increments (11/11 PASS).
 
 `tools/campaign_menu_file_actions.py` verifies in-game MAP screen 5 plus isolated save/load/delete menu actions (high slot 900 -> GTASAsf901.b, removed/restored in finally, never touches the user's Saved Games folder): **4/4 PASS** (MAP screen active, SCR_SAVE_WARNING_SCR 18 -> 19 writes isolated file, SCR_LOAD_WARNING 13 reloads saved state, SCR_DELETE_WARNING 14 -> 15 deletes it).
 

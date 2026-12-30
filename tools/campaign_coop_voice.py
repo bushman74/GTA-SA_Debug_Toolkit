@@ -264,7 +264,7 @@ def main():
         if not (ps.get("online") and (ps.get("peers") or 0) >= 1 and (hs.get("peers") or 0) >= 1):
             raise RuntimeError("pair did not connect")
         # A joining follower enters once the host's world is shared; drive the F9 "load anyway" path if needed.
-        deadline = time.time() + 35
+        deadline = time.time() + 8
         while time.time() < deadline and not (ps.get("player_ready") and ps.get("in_game")):
             if ps.get("can_load_anyway"):
                 res["steps"]["partner_load_anyway"] = partner.request("load_anyway")
@@ -292,6 +292,24 @@ def main():
         res["steps"]["partner_voice"] = partner.request(f"players_voice to={pid_host} pct=50"); time.sleep(0.2)
         res["steps"]["partner_state_after"] = data(partner.request("state"))
         partner.request("players_menu 0")
+        # ---- Real network chat send/receive between the connected clients ----
+        host.request("chat_open"); partner.request("chat_open"); time.sleep(0.15)
+        h_before = data(host.request("state")).get("chat_lines", 0)
+        p_before = data(partner.request("state")).get("chat_lines", 0)
+        res["steps"]["host_chat_send"] = host.request("chat coop-host-ping-731")
+        time.sleep(0.9)
+        p_after_host_send = data(partner.request("state")).get("chat_lines", 0)
+        h_after_host_send = data(host.request("state")).get("chat_lines", 0)
+        res["steps"]["partner_chat_send"] = partner.request("chat coop-partner-pong-419")
+        time.sleep(0.9)
+        h_after_partner_send = data(host.request("state")).get("chat_lines", 0)
+        p_after_partner_send = data(partner.request("state")).get("chat_lines", 0)
+        host.request("chat_close"); partner.request("chat_close")
+        res["notes"] = {"partner_player_ready": bool(ps.get("player_ready") and ps.get("in_game")),
+                        "chat_lines": {"host_before": h_before, "partner_after_host_send": p_after_host_send,
+                                       "host_after_host_send": h_after_host_send,
+                                       "host_after_partner_send": h_after_partner_send,
+                                       "partner_after_partner_send": p_after_partner_send}}
         checks = {
             "host_players_menu": bool(res["steps"]["host_state_players"].get("players_menu")),
             "host_gift_peer": res["steps"]["host_state_after_gift"].get("players_gift_to") == pid_partner,
@@ -301,6 +319,9 @@ def main():
             "partner_voice_host": res["steps"]["partner_state_after"].get("players_voice_for") == pid_host,
             "partner_voice_response": res["steps"]["partner_voice"].get("voice_for") == pid_host,
             "peer_ids_distinct": pid_host != pid_partner,
+            "host_chat_reaches_partner": p_after_host_send > p_before,
+            "partner_chat_reaches_host": h_after_partner_send > h_after_host_send,
+            "host_chat_echoed": h_after_host_send > h_before,
         }
         res["checks"] = checks; res["ok"] = all(checks.values())
         res["ids"] = {"host": pid_host, "partner": pid_partner}

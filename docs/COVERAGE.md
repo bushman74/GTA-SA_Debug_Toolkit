@@ -43,7 +43,7 @@ Drive-by campaign update: `campaign_driveby.py` now verifies passenger lean-out 
 
 | Girlfriend phone call | [x] | `campaign_gf_phone.py` **6/6 PASS**: MOB_GF girlfriend caller active, caller id 130 ring prompt (`$1610=130`, `$009C=1`), Tab→button 4 answer sets `$1618=1`, `phone_in` then `phone_talk` animations, answered-call bit `$061C` bit 10. |
 
-| SA:COOP two-client voice/gift | [x] | External optional `campaign_coop_voice.py` with `coop64_test.dll` on host (`test_game_x64`, peer id 0) and partner (`test_game_x64_b`, peer id 1): **8/8 PASS** — both online with peers=1, Players menu state, host gift target peer 1, host voice strip target peer 1 (response `voice_for=1`), partner voice strip target host 0 (response `voice_for=0`), distinct peer ids; host in shared world; partner connected in menu during probe. |
+| SA:COOP two-client voice/gift | [x] | External optional `campaign_coop_voice.py` with `coop64_test.dll` on host (`test_game_x64`, peer id 0) and partner (`test_game_x64_b`, peer id 1): **11/11 PASS** — both online with peers=1, Players menu state, host gift target peer 1, host voice strip target peer 1 (response `voice_for=1`), partner voice strip target host 0 (response `voice_for=0`), distinct peer ids, and real chat messages host->partner / partner->host both increment the peer chat line count; host in shared world; partner connected in menu during probe. |
 
 Script-menu parallel campaign final: **14/14 PASS** (max-instances 8, shops clothes/tattoo/ammu/food, gym GYM1_D/E/F/G, IE09, phone, and mission menus TORENO1/DESERT5/PIMP/BLOOD/BCOUR81/82/80) after per-task retry and removing cross-lane process kills.
 
