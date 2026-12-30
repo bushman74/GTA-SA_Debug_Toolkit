@@ -113,6 +113,21 @@ Arguments: `.i(int)` type 1, `.f(float)` type 6, `.s(str)` type 0x0E, `.s8(str)`
 `.out(local_index)` type 3, `.end()` terminator. Allocate locals with `.local_out()`. Output values come back in
 `locals[index]`.
 
+## Nearby entity queries (used by multiplayer/free-play probes)
+
+```python
+p = t.nearby_peds(2496.0, -1665.0, 13.5, radius=12.0, limit=64)
+v = t.nearby_vehicles(2500.0, -1650.5, 13.5, radius=15.0, limit=32)
+# result: {"ok": true, "total": N, "entities": [{"slot","ref","model","x","y","z","health","distance","local","ptr"}]}
+```
+
+`nearby_peds` iterates the live `CPool<CPed,CCopPed>` (skipping free slots by the pool flag bit 7) and marks the local
+player; `nearby_vehicles` iterates the `CPool<CVehicle,char[3136]>` slots. Both accept radius and limit. In a paired
+SA:COOP session the remote player clone and synchronized vehicles appear as non-local entities on the peer.
+
+The window-thread hook also re-detects and re-subclasses the game window if the game recreates it (for example after
+an SA:COOP partner world reload), without re-hooking an unchanged window (avoiding WndProc cycles with other plugins).
+
 ## CLI
 
 ```bat

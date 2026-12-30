@@ -766,6 +766,70 @@ float FieldFloat(void* base, const char* cls, const char* field, int fallbackOff
     return ReadAt<float>((uintptr_t)base + (uintptr_t)off);
 }
 
+std::string ErrJson(const std::string& e);
+
+struct NearbyEntity {
+    int slot = 0;
+    int ref = 0;
+    int model = 0;
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    float health = 0.0f;
+    float dist = 0.0f;
+    bool local = false;
+    uintptr_t ptr = 0;
+};
+
+template <class F>
+std::string NearbyPoolJson(const char* poolSym1, const char* poolSym2, const char* strideClass, int strideFallback,
+                           const char* healthClass, const char* healthField, int healthFallback,
+                           float cx, float cy, float cz, float radius, int limit, F&& isLocal) {
+    uintptr_t poolSym = SymRelocated(poolSym1);
+    if (!poolSym) poolSym = SymRelocated(poolSym2);
+    uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+    if (!pool) return ErrJson("pool symbol not found");
+    uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+    uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+    int size = ReadAt<int32_t>(pool + 16);
+    if (!objects || !flags || size <= 0 || size > 8192) return ErrJson("invalid pool");
+    int stride = ClassSize(strideClass, strideFallback);
+    std::vector<NearbyEntity> found;
+    for (int slot = 0; slot < size; ++slot) {
+        uint8_t fl = ReadAt<uint8_t>(flags + (uintptr_t)slot);
+        if (fl & 0x80) continue;  // CPool byte map: bit 7 set means free slot
+        uintptr_t e = objects + (uintptr_t)slot * (uintptr_t)stride;
+        int model = ReadAt<int32_t>(e + (uintptr_t)FieldOffset("CEntity", "m_nModelIndex", 46)) & 0xFFFF;
+        if (model < 0 || model > 30000) continue;
+        float x = 0, y = 0, z = 0;
+        GetEntityPos((void*)e, x, y, z, nullptr);
+        if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) continue;
+        float dx = x - cx, dy = y - cy, dz = z - cz;
+        float d = std::sqrt(dx * dx + dy * dy + dz * dz);
+        if (d > radius) continue;
+        NearbyEntity ne;
+        ne.slot = slot; ne.ref = (int)fl; ne.model = model;
+        ne.x = x; ne.y = y; ne.z = z;
+        ne.health = FieldFloat((void*)e, healthClass, healthField, healthFallback);
+        ne.dist = d; ne.local = isLocal(e); ne.ptr = e;
+        found.push_back(ne);
+    }
+    std::sort(found.begin(), found.end(), [](const NearbyEntity& a, const NearbyEntity& b) { return a.dist < b.dist; });
+    int total = (int)found.size();
+    if (limit > 0 && (int)found.size() > limit) found.resize((size_t)limit);
+    std::ostringstream o;
+    o << "{\"ok\":true,\"total\":" << total << ",\"entities\":[";
+    for (size_t i = 0; i < found.size(); ++i) {
+        if (i) o << ",";
+        const auto& e = found[i];
+        o << "{\"slot\":" << e.slot << ",\"ref\":" << e.ref << ",\"model\":" << e.model
+          << ",\"x\":" << JsonNum(e.x) << ",\"y\":" << JsonNum(e.y) << ",\"z\":" << JsonNum(e.z)
+          << ",\"health\":" << JsonNum(e.health) << ",\"distance\":" << JsonNum(e.dist)
+          << ",\"local\":" << (e.local ? "true" : "false")
+          << ",\"ptr\":\"" << [&]{ char b[32]; snprintf(b, sizeof(b), "0x%llX", (unsigned long long)e.ptr); return std::string(b); }() << "\"}";
+    }
+    o << "]}";
+    return o.str();
+}
+
 std::string StateJson() {
     void* p = FindPlayerPedFn();
     if (!p) return "{\"ok\":true,\"player\":null}";
@@ -958,6 +1022,21 @@ std::string HandleCommand(const std::string& request) {
         return o.str();
     }
     if (cmd == "state") return StateJson();
+    if (cmd == "nearby_peds") {
+        void* local = FindPlayerPedFn();
+        float cx = gf("x"), cy = gf("y"), cz = gf("z");
+        return NearbyPoolJson(
+            "?ms_pPedPool@CPools@@2PEAV?$CPool@VCPed@@VCCopPed@@@@EA", "CPools::ms_pPedPool",
+            "CCopPed", 2504, "CPed", "m_nHealth", 1700, cx, cy, cz, gf("radius", 50.0f), gi("limit", 64),
+            [&](uintptr_t e) { return local && (uintptr_t)local == e; });
+    }
+    if (cmd == "nearby_vehicles") {
+        float cx = gf("x"), cy = gf("y"), cz = gf("z");
+        return NearbyPoolJson(
+            "?ms_pVehiclePool@CPools@@2PEAV?$CPool@VCVehicle@@$$BY0MEA@D@@EA", "CPools::ms_pVehiclePool",
+            "CPlane", 3136, "CVehicle", "m_nHealth", 1572, cx, cy, cz, gf("radius", 50.0f), gi("limit", 64),
+            [](uintptr_t) { return false; });
+    }
     if (cmd == "new_game") {
         uintptr_t mm = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
         if (!mm) mm = SymRelocated("FrontEndMenuManager");
@@ -1814,7 +1893,10 @@ LRESULT CALLBACK ToolkitWndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
     return g_origWndProc ? CallWindowProcW(g_origWndProc, hwnd, msg, wparam, lparam) : DefWindowProcW(hwnd, msg, wparam, lparam);
 }
 
+void EnsureGameWindowHook();
+
 std::string RunOnGameThread(const std::string& request, int timeoutMs) {
+    EnsureGameWindowHook();
     if (!g_gameHwnd || !IsWindow(g_gameHwnd)) return ErrJson("game window not available");
     Pending p;
     p.request = request;
@@ -1823,9 +1905,21 @@ std::string RunOnGameThread(const std::string& request, int timeoutMs) {
         g_pending = &p;
     }
     if (!PostMessageW(g_gameHwnd, WM_TOOLKIT_RUN, 0, 0)) {
-        std::lock_guard<std::mutex> lock(g_pendingMx);
-        g_pending = nullptr;
-        return ErrJson("PostMessage failed");
+        {
+            std::lock_guard<std::mutex> lock(g_pendingMx);
+            g_pending = nullptr;
+        }
+        EnsureGameWindowHook();
+        if (!g_gameHwnd || !IsWindow(g_gameHwnd)) return ErrJson("PostMessage failed: window unavailable");
+        {
+            std::lock_guard<std::mutex> lock(g_pendingMx);
+            g_pending = &p;
+        }
+        if (!PostMessageW(g_gameHwnd, WM_TOOLKIT_RUN, 0, 0)) {
+            std::lock_guard<std::mutex> lock(g_pendingMx);
+            g_pending = nullptr;
+            return ErrJson("PostMessage failed");
+        }
     }
     std::unique_lock<std::mutex> lock(g_pendingMx);
     if (!g_pendingCv.wait_for(lock, std::chrono::milliseconds(timeoutMs), [&] { return p.done; })) {
@@ -1872,6 +1966,35 @@ HWND FindGameWindow() {
     return data.best;
 }
 
+// SA:COOP's partner world load calls CGame::ShutDownForRestart, which recreates the game
+// window. Re-find and subclass the current window on every dispatch so the toolkit keeps
+// working across a multiplayer world reload.
+void EnsureGameWindowHook() {
+    HWND hwnd = FindGameWindow();
+    if (!hwnd && g_gameHwnd && IsWindow(g_gameHwnd)) hwnd = g_gameHwnd;
+    if (!hwnd) {
+        g_gameHwnd = nullptr;
+        return;
+    }
+    // Only hook when the game window handle changes (world reload / restart recreates it).
+    // Other plugins may subclass on top of us; re-hooking an unchanged window would create
+    // a WndProc cycle. When they subclass after us, our proc stays in their chain and still
+    // receives WM_TOOLKIT_RUN.
+    if (hwnd == g_gameHwnd && IsWindow(g_gameHwnd)) return;
+    WNDPROC orig = (WNDPROC)SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG_PTR)ToolkitWndProc);
+    if (!orig) {
+        Log("SetWindowLongPtr failed for hwnd 0x%llX err %lu", (unsigned long long)(uintptr_t)hwnd, GetLastError());
+        return;
+    }
+    g_gameHwnd = hwnd;
+    g_origWndProc = orig;
+    char cls[128] = {}, title[128] = {};
+    GetClassNameA(hwnd, cls, sizeof(cls) - 1);
+    GetWindowTextA(hwnd, title, sizeof(title) - 1);
+    Log("hooked game window 0x%llX (orig wndproc 0x%llX class=%s title=%s)", (unsigned long long)(uintptr_t)hwnd,
+        (unsigned long long)(uintptr_t)orig, cls, title);
+}
+
 bool SendAll(SOCKET s, const char* data, size_t len) {
     size_t sent = 0;
     while (sent < len) {
@@ -1913,16 +2036,7 @@ void InitAndServe() {
         Log("game window not found; toolkit idle");
         return;
     }
-    g_gameHwnd = hwnd;
-    g_origWndProc = (WNDPROC)SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG_PTR)ToolkitWndProc);
-    g_gameHwnd = hwnd;
-    {
-        char cls[128] = {}, title[128] = {};
-        GetClassNameA(hwnd, cls, sizeof(cls) - 1);
-        GetWindowTextA(hwnd, title, sizeof(title) - 1);
-        Log("hooked game window 0x%llX (orig wndproc 0x%llX class=%s title=%s)", (unsigned long long)(uintptr_t)hwnd,
-            (unsigned long long)(uintptr_t)g_origWndProc, cls, title);
-    }
+    EnsureGameWindowHook();
 
     WSADATA wsa{};
     if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {

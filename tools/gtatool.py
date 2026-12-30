@@ -408,6 +408,12 @@ class Tool:
     def delete_vehicle(self, handle: int) -> dict:
         return self.c.request("delete_vehicle", handle=handle)
 
+    def nearby_peds(self, x: float, y: float, z: float, radius: float = 50.0, limit: int = 64) -> dict:
+        return self.c.request("nearby_peds", x=x, y=y, z=z, radius=radius, limit=limit)
+
+    def nearby_vehicles(self, x: float, y: float, z: float, radius: float = 50.0, limit: int = 64) -> dict:
+        return self.c.request("nearby_vehicles", x=x, y=y, z=z, radius=radius, limit=limit)
+
     def active_scripts(self) -> dict:
         return self.c.request("active_scripts")
 

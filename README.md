@@ -21,15 +21,17 @@ x86-64 v0.4.0.
   `delete_vehicle`, `warp_vehicle`, `leave_vehicle`, `vehicle_info`, `vehicle_colour`, `vehicle_mod`, `vehicle_nitro`,
   `vehicle_paintjob`, `vehicle_physics`, `vehicle_teleport`, `cheat`, `clothes`, `play_anim`, `background`,
   `load_anim_block`, `active_scripts`, `mission_list`, `launch_mission`, `terminate_mission`, `streamed_list`, `load_streamed_script`,
-  `start_streamed_script`, `stop_streamed_script`, `window_pos`, `spawn_ped`, `delete_ped`, `spawn_object`,
+  `start_streamed_script`, `stop_streamed_script`, `nearby_peds`, `nearby_vehicles`, `window_pos`, `spawn_ped`, `delete_ped`, `spawn_object`,
   `delete_object`, `spawn_pickup`, `delete_pickup`, `entry_exits`, `enter_interior`, `interior_markers`,
-  `clear_markers`, `quit`.
+  `clear_markers`, `nearby_peds`, `nearby_vehicles`, `quit`.
 - Multi-instance launching: each instance gets a unique `AppClassName` before resuming, background execution is kept
   alive even when unfocused, and modal startup dialogs are suppressed (`GTASA_RENDERER=d3d9`,
   `GTASA_PORT_NO_MESSAGE_BOX=1`). `tools/campaign_parallel.py` starts lanes concurrently, assigns each a different
   campaign (or deterministic `name:i/n` shard), cascades windows across the screen, and records a JSONL work table.
-  A 14-lane run of distinct activities completed successfully (interiors, weapons, peds, pickups, objects, clothes,
-  haircuts, animations, cheats, world_sweep, planes, vehicle_enter, tuning, all_colours).
+  A 14-lane run of distinct activities completed successfully (interiors, weapons, peds, pickups, clothes, haircuts,
+  animations, cheats, world_sweep, planes, vehicle_enter, tuning, all_colours, objects). Every lane process is
+  terminated as soon as it finishes or fails; idle/stale windows are forbidden (`docs/PARALLEL_RULES.md`).
+- Window-thread dispatch re-detects the game window if it is recreated (for example after an SA:COOP world reload).
 - Timed JSONL smoke runner (`tools/smoke_basic.py`) launches a clean game process, starts a new game without input,
   exercises direct script/API commands, records elapsed time per stage and terminates the process.
 - Interior campaign (`tools/campaign_interiors.py`): all 154 interior destinations verified through live entry exits
@@ -50,15 +52,22 @@ x86-64 v0.4.0.
 - Streamed-script campaign (`tools/campaign_streamed_scripts.py`): preloads all 79 streamed scripts from
   `script.img`, then starts/observes/stops each side-quest/shop/interaction script (76/76 runnable scripts PASS;
   girlfriend scripts excluded due conversation-node engine state).
-- Mission campaign (`tools/campaign_missions.py`): enumerates 151 `main.scm` mission offsets, launches mission scripts
-  from `data/script/main.scm`, checks live script state and terminates them.
+- Mission campaigns (`tools/campaign_missions.py`, `campaign_missions_fresh.py`): enumerate 151 `main.scm` mission
+  offsets, launch mission scripts from `data/script/main.scm`, check live script state and terminate them. Shared
+  resilient run passed 141/151 with crash recovery; isolated fresh-instance retries passed 9 of the 10 failures, so
+  **150/151 mission scripts are verified**; only CESAR1 still crashes raw without story script state.
 - Full animation campaign (`tools/campaign_animations_full.py`): parses `anim/ped.ifp` and all 133 IFP entries of
   `anim/anim.img`, loads 134 blocks and plays all 1,871 animations (1,871/1,871 PASS, 0 failures).
 - Weapon firing campaign (`tools/campaign_weapon_fire.py`): all 47 weapons given, selected, verified and fired through
-  `TASK_SHOOT_AT_COORD`.
+  `FIRE_SINGLE_BULLET` (47/47 PASS).
+- Object campaign (`tools/campaign_objects.py`): all 14,052 IDE `objs` models covered across full/tail runs; collisionless
+  models and engine-dependent rope/traincross/crane models are guarded/skipped safely.
+- Optional SA:COOP multiplayer probe (`tools/campaign_multiplayer.py`): launches an external SA:COOP host and partner
+  installation via arguments/environment, injects the toolkit into both games without linking or modifying SA:COOP,
+  and verifies shared-world remote ped replication, partner teleport follow, vehicle replication and toolkit actions
+  while paired (10/10 checks PASS with the production `coop64.dll`).
 - Additional mechanics campaigns: `campaign_planes.py` (freeze gravity/mass/coordinates, warp into all 23 planes/heli,
-  verify axes and stability), `campaign_world_sweep.py` (frozen plane across a 162-point map grid), `campaign_objects.py`
-  (spawn/delete every IDE object model; collisionless models skipped safely), `campaign_clothes.py` (all 258 clothing and
+  verify axes and stability), `campaign_world_sweep.py` (frozen plane across a 162-point map grid), `campaign_clothes.py` (all 258 clothing and
   33 haircut items via `CPedClothesDesc::SetTextureAndModel` + `CClothes::RebuildPlayer`), `campaign_animations.py`
   (all 21 `animgrp.dat` groups / 126 animations), `campaign_cheats.py` (all 92 cheat effect slots).
 
@@ -81,7 +90,9 @@ python tools\gtatool.py state
 ```
 
 The timed runners back up the configured `sa.ini`, temporarily set windowed 800x600 with device dialog and intro
-skipped, and restore the file in a `finally` block.
+skipped, and restore the file in a `finally` block. The multiplayer probe is optional and expects paths through
+`GTA_TOOLKIT_COOP_HOST_DIR`, `GTA_TOOLKIT_COOP_PARTNER_DIR`, `GTA_TOOLKIT_COOP_INJECTOR` and `GTA_TOOLKIT_COOP_DLL`,
+or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` arguments.
 
 ## Documentation
 

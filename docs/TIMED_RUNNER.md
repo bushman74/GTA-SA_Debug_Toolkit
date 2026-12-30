@@ -20,7 +20,8 @@ process alive — all PASS, 15.9 s total.
 
 ## Parallel instances and work table
 
-Up to four game instances can be launched together (reduce to 3, then 2, if memory pressure causes failures). Each
+Up to 14 distinct-activity game instances can be launched together (reduce only if real memory/VRAM pressure causes
+failures; no instance may sit idle — see `docs/PARALLEL_RULES.md`). Each
 instance gets its own loopback port, unique window class (`AppClassName`) and client connection. `tools/campaign_parallel.py`
 starts instances sequentially until each is in free play, then runs one independent task per lane in parallel and writes a
 JSONL work table (`runtime/worktable_<stamp>.jsonl`) plus per-lane event logs. Example:
@@ -34,9 +35,8 @@ python tools\campaign_parallel.py --tasks interiors,weapons,peds,pickups,objects
 The work table prints lane, task, pid, port, status, passed/failed counts and elapsed time; every lane event carries its
 lane id and task. By default every lane must use a different base task (`DIVERSE_TASKS` manifest; duplicate activities are
 rejected unless `--allow-shards` is explicit); lane failures are isolated and never stop the remaining lanes. Every
-finished, failed or crashed lane is terminated immediately: idle/stale windows are forbidden (see `docs/PARALLEL_RULES.md`). A 14-lane mix ran with 11 parallel lanes
-alongside persistent mission/tuning/objects lanes, keeping 14 standalone windows active; newer task additions are expected
-to keep the batch diverse rather than repeating the same mechanics. Tasks that share no game state (for example vehicles and peds) can run in different processes without
+finished, failed or crashed lane is terminated immediately: idle/stale windows are forbidden (see `docs/PARALLEL_RULES.md`). A 14-lane mix ran with 11 parallel lanes alongside persistent mission/tuning/objects lanes, keeping 14 standalone
+windows active; every lane process is terminated in its `finally` block as soon as the lane finishes or fails. Tasks that share no game state (for example vehicles and peds) can run in different processes without
 ambiguity. When more independent tasks are added, each lane is assigned one task and the summary table stays the single
 source of truth. A 4-lane run (`vehicle_enter`, `pickups`, `peds`, `vehicles`) completed all lanes with 0 failures in this
 workstation (`runtime/worktable_*.jsonl`). A 14-lane run launched all distinct activities concurrently (unique `AppClassName`, background game loop kept running, startup dialogs suppressed through `GTASA_RENDERER=d3d9` and `GTASA_PORT_NO_MESSAGE_BOX=1`, game window selected by its registered class), with cascaded windows and per-lane logs. A second 4-lane run split the 77-vehicle tuning campaign into four shards
@@ -50,3 +50,33 @@ standalone game processes and need not be connected to each other.
 The campaign runner to be built on this will cover the remaining rows of the coverage matrix in deterministic order,
 attach a case id and expected outcome, timestamp every stage, snapshot state before/after, and continue or stop with a
 recorded crash stage so failures point to the exact mechanic and moment.
+
+
+## Mission fresh-instance retry
+
+```bat
+python tools\campaign_missions_fresh.py --ids 19,36,48,61,75,86,91,95,108,114
+```
+
+Relaunches a fresh game per mission so mission scripts that need clean script state are not tested after another
+mission's world changes. Result: 9/10 retries passed; combined with the shared resilient run, 150/151 mission scripts
+are verified (only CESAR1 still crashes raw without story state).
+
+## Optional SA:COOP multiplayer probe
+
+The toolkit stays standalone; `tools/campaign_multiplayer.py` uses external SA:COOP installations only through paths:
+
+```bat
+set GTA_TOOLKIT_COOP_HOST_DIR=<host game folder>
+set GTA_TOOLKIT_COOP_PARTNER_DIR=<partner game folder>
+set GTA_TOOLKIT_COOP_INJECTOR=<SA-COOP-x64.exe>
+set GTA_TOOLKIT_COOP_DLL=coop64.dll
+python tools\campaign_multiplayer.py --dll build\gta_toolkit.dll
+```
+
+It launches host and partner with the production SA:COOP injector, injects the toolkit into both processes, waits for
+the host server and shared world, then checks (10 checks, all PASS): both toolkit states, remote player ped visible
+on each side, remote partner ped follows teleports, a host-spawned Banshee (411) replicates to the partner with
+matching position/health, toolkit weapon commands work while paired and both game processes remain alive. Both
+processes and the local `coop-server.exe` are terminated in `finally`; the probe refuses to start if stray `gta_sa.exe`
+or an open server port exists. The toolkit re-hooks the recreated game window after the partner loads the host world.

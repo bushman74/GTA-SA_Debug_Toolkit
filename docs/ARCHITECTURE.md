@@ -69,3 +69,12 @@ Python helpers, never keyboard/mouse input.
 - Script commands are synchronous; some commands queue tasks that finish on later frames, so the runner provides state
   polling and timed logging rather than blocking for gameplay effects.
 - No screenshot/video capture yet; no direct physics/marker modules yet.
+
+
+## Recreated window handling
+
+Every request calls `EnsureGameWindowHook()` before posting `WM_APP+0x51`. If the game window handle changed (for
+example CGame::ShutDownForRestart during an SA:COOP world reload), the toolkit re-finds the largest visible game-class
+window belonging to its own PID and subclasses it. An unchanged handle is never re-hooked, so third-party subclasses
+(SA:COOP's WndProc) keep a clean chain. The Python probe reconnects its line socket if a request timed out during the
+brief window recreation.
