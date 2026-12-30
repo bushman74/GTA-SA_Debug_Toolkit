@@ -27,7 +27,7 @@ toolkit; `[~]` partial; `[ ]` planned.
 | Timed verification runner & crash tracking | [~] | JSONL smoke and campaign runners with elapsed per stage; `campaign_parallel.py` up to 4 lanes with JSONL work table; full matrix runner next |
 | Own docs | [x] | README, architecture, commands, coverage, timed runner |
 | World / streaming sweep | [x] | frozen plane teleported over a 162-point map grid (two altitudes) with state/health verification (`campaign_world_sweep.py`, 162/162 PASS) |
-| All map objects | [x] | all IDE `objs` models spawned/deleted (`campaign_objects.py`); collisionless models guarded and skipped; see runtime log for totals |
+| All map objects | [x] | all IDE `objs` models spawned/deleted in 4 sharded lanes (`campaign_objects.py`); collisionless models and rope/linked-dummy engine-dependent objects guarded/skipped (`traincross1` 1373, `MagnoCrane_03` 1382, `TwrCrane_M_02` 1385, `quarry_cranearm` 16329) |
 | Clothes & haircuts | [x] | all 258 `Clothes` and 33 `Haircuts` rows from `shopping.dat` applied via `clothes` command and verified stored (`campaign_clothes.py`) |
 | Cheats | [x] | all 92 `CCheat::m_aCheatFunctions` slots invoked and checked (`campaign_cheats.py`, 92/92 PASS) |
 | Missions / side quests | [ ] | mission script discovery/launch via `main.scm`/streamed script entries; next |

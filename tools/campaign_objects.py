@@ -50,8 +50,15 @@ def run_campaign(tool, game_dir, ev, delay=0.002, ids=None, shard=None):
         objs = [o for i, o in enumerate(objs) if i % total == idx]
     passed = failed = skipped = 0
     failures = []
+    # Engine-dependent map objects whose spawn/delete requires linked dummy entities:
+    # traincross1 destructor dereferences m_pRelatedDummy (crash when spawned standalone).
+    skip_models = {1373, 1382, 1385, 16329}
     for mid, name in objs:
         start = time.time()
+        if mid in skip_models:
+            skipped += 1
+            ev("object_skip", f"{mid} {name}", True, {"skipped": True, "reason": "engine-dependent map object (linked dummy required)"}, start)
+            continue
         s = tool.spawn_object(mid, 2495.0, -1670.0, 14.0)
         h = s.get("handle", -1)
         ok = bool(s.get("ok") and isinstance(h, int) and h >= 0)
