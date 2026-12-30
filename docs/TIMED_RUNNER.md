@@ -142,3 +142,12 @@ CESAR1, because the script calls `STORE_CAR_CHAR_IS_IN` while the player is norm
 `CPools::GetIndex(nullptr)` otherwise crashes in sa_modern's inlined pool lookup. CESAR1 then stays active and
 terminates cleanly; combined with the resilient run and the other nine fresh retries, **151/151 mission scripts are
 verified**.
+
+
+## Four-client SA:COOP maximum probe
+
+`tools/campaign_multiplayer4.py` accepts host + three partner game directories (env or args; no local paths baked
+in), launches all four with the external SA:COOP injector, injects the toolkit into each, waits for the host server
+and shared world, teleports clients to adjacent points and requires every client's `nearby_peds` to report at least
+three remote players. Result: 9/9 checks PASS including vehicle replication and toolkit weapon actions; all four
+processes and the local server are terminated in `finally`. The server's four-player limit is respected.
