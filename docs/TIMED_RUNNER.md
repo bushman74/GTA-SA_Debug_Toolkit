@@ -32,7 +32,11 @@ python tools\campaign_parallel.py --tasks interiors,weapons,peds,pickups,objects
 ```
 
 The work table prints lane, task, pid, port, status, passed/failed counts and elapsed time; every lane event carries its
-lane id and task. Tasks that share no game state (for example vehicles and peds) can run in different processes without
+lane id and task. By default every lane must use a different base task (`DIVERSE_TASKS` manifest; duplicate activities are
+rejected unless `--allow-shards` is explicit); lane failures are isolated and never stop the remaining lanes. Finished
+windows stay open for visual inspection unless `--close-windows` is passed. A 14-lane mix ran with 11 parallel lanes
+alongside persistent mission/tuning/objects lanes, keeping 14 standalone windows active; newer task additions are expected
+to keep the batch diverse rather than repeating the same mechanics. Tasks that share no game state (for example vehicles and peds) can run in different processes without
 ambiguity. When more independent tasks are added, each lane is assigned one task and the summary table stays the single
 source of truth. A 4-lane run (`vehicle_enter`, `pickups`, `peds`, `vehicles`) completed all lanes with 0 failures in this
 workstation (`runtime/worktable_*.jsonl`). A 14-lane run launched all distinct activities concurrently (unique `AppClassName`, background game loop kept running, startup dialogs suppressed through `GTASA_RENDERER=d3d9` and `GTASA_PORT_NO_MESSAGE_BOX=1`, game window selected by its registered class), with cascaded windows and per-lane logs. A second 4-lane run split the 77-vehicle tuning campaign into four shards

@@ -1683,7 +1683,30 @@ std::string HandleCommand(const std::string& request) {
         sb.Op(0x0107).I(model).F(x).F(y).F(z).Out(out);
         ScriptResult r = RunScriptBytes(sb.code, false);
         if (!r.ok) return ErrJson(r.error);
-        return std::string("{\"ok\":true,\"handle\":") + std::to_string(r.locals[out]) + "}";
+        int objHandle = r.locals[out];
+        // Clear CEntity::m_nFlags.bHasRoadsignText (bit 24) on spawned map objects:
+        // custom road-sign 2D effects can carry stale atomics when spawned/deleted
+        // outside their normal map context and crash in RenderRoadsignAtomic.
+        {
+            uintptr_t poolSym = SymRelocated("?ms_pObjectPool@CPools@@2PEAV?$CPool@VCObject@@VCCutsceneObject@@@@EA");
+            if (!poolSym) poolSym = SymRelocated("CPools::ms_pObjectPool");
+            uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+            if (pool && objHandle >= 0) {
+                uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+                uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+                int32_t size = ReadAt<int32_t>(pool + 16);
+                int slot = objHandle >> 8, ref = objHandle & 0xFF;
+                if (objects && flags && slot >= 0 && slot < size && ReadAt<uint8_t>(flags + (uintptr_t)slot) == (uint8_t)ref) {
+                    int stride = ClassSize("CCutsceneObject", 536);
+                    uintptr_t obj = objects + (uintptr_t)slot * (uintptr_t)stride;
+                    int offFlags = FieldOffset("CEntity", "m_nFlags", 40);
+                    uint32_t nf = ReadAt<uint32_t>(obj + (uintptr_t)offFlags);
+                    nf &= ~(1u << 24);
+                    WriteAt<uint32_t>(obj + (uintptr_t)offFlags, nf);
+                }
+            }
+        }
+        return std::string("{\"ok\":true,\"handle\":") + std::to_string(objHandle) + "}";
     }
     if (cmd == "delete_object") {
         ScriptBuf sb;

@@ -136,6 +136,7 @@ def main():
     ap.add_argument("--exclude", default="")
     ap.add_argument("--start-index", type=int, default=0)
     ap.add_argument("--no-recover", action="store_true")
+    ap.add_argument("--keep-sa-ini", action="store_true")
     args = ap.parse_args()
     stamp = time.strftime("%Y%m%d_%H%M%S")
     log_path = Path(args.runtime) / f"missions_{stamp}.jsonl"
@@ -161,7 +162,7 @@ def main():
     summary = {"total": 0, "passed": 0, "failed": 0, "crashed_missions": [], "elapsed_s": 0.0}
     t0 = time.time()
     try:
-        if sa_path.exists():
+        if sa_path.exists() and not args.keep_sa_ini:
             sa_backup = sa_path.read_text(encoding="utf-8")
             t = sa_backup
             for k, v in [("Resolution", "Resolution=800x600x32"), ("WindowMode", "WindowMode=windowed"),

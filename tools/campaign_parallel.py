@@ -17,7 +17,7 @@ import gtatool as gt
 import campaign_vehicles, campaign_peds, campaign_vehicle_enter, campaign_pickups
 import campaign_tuning, campaign_all_colours, campaign_interiors, campaign_weapons
 import campaign_planes, campaign_world_sweep, campaign_objects, campaign_clothes
-import campaign_animations, campaign_cheats
+import campaign_animations, campaign_cheats, campaign_streamed_scripts, campaign_missions
 
 DEFAULT_DLL = Path(__file__).resolve().parent.parent / "build" / "gta_toolkit.dll"
 DEFAULT_GAME = Path(os.environ.get("GTA_TOOLKIT_GAME_DIR", "gta_sa"))
@@ -40,12 +40,20 @@ TASKS = {
     "haircuts": campaign_clothes.run_haircuts,
     "animations": campaign_animations.run_campaign,
     "cheats": campaign_cheats.run_campaign,
+    "streamed_scripts": campaign_streamed_scripts.run_campaign,
+    "missions": campaign_missions.run_campaign,
 }
+
+DIVERSE_TASKS = [
+    "streamed_scripts", "missions", "interiors", "weapons", "peds", "pickups",
+    "clothes", "haircuts", "animations", "cheats", "world_sweep", "planes",
+    "tuning", "objects", "vehicles", "vehicle_enter", "all_colours",
+]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tasks", default="vehicles,peds", help="comma-separated task names, optional :shard/total")
+    ap.add_argument("--tasks", default="", help="comma-separated task names (default: diverse task manifest); optional :shard/total")
     ap.add_argument("--max-instances", type=int, default=14)
     ap.add_argument("--game-dir", default=str(DEFAULT_GAME))
     ap.add_argument("--dll", default=str(DEFAULT_DLL))
@@ -56,11 +64,14 @@ def main():
     ap.add_argument("--start-timeout", type=float, default=45.0)
     ap.add_argument("--no-cascade", action="store_true", help="do not position lane windows on screen")
     ap.add_argument("--keep-sa-ini", action="store_true", help="do not modify or restore sa.ini")
-    ap.add_argument("--keep-windows", action="store_true", help="leave lane processes running after completion")
+    ap.add_argument("--close-windows", action="store_true", help="terminate lane processes after completion (default: keep windows visible)")
+    ap.add_argument("--allow-shards", action="store_true", help="allow multiple lanes of the same base task (explicit shards)")
     ap.add_argument("--sequential-start", action="store_true", help="wait for each lane before launching the next (default: concurrent startup)")
     args = ap.parse_args()
 
     specs = [t.strip() for t in args.tasks.split(",") if t.strip()]
+    if not specs:
+        specs = DIVERSE_TASKS[: args.max_instances]
     if not specs:
         raise SystemExit("no tasks requested")
     tasks_parsed = []
@@ -80,6 +91,12 @@ def main():
         tasks_parsed.append({"label": spec, "task": base, "shard": shard})
     if len(tasks_parsed) > args.max_instances:
         raise SystemExit(f"{len(tasks_parsed)} lanes requested but --max-instances={args.max_instances}")
+    if not args.allow_shards:
+        seen = set()
+        for item in tasks_parsed:
+            if item["task"] in seen:
+                raise SystemExit(f"duplicate activity '{item['task']}' requested; give every lane a different activity (or pass --allow-shards explicitly)")
+            seen.add(item["task"])
 
     stamp = time.strftime("%Y%m%d_%H%M%S")
     run_dir = Path(args.runtime)
@@ -146,7 +163,7 @@ def main():
                 wt_event(lane, task, "error", {"error": repr(e), "elapsed_s": round(time.time() - t0, 3)}, rec.get("label"))
             finally:
                 lf.close()
-                if not args.keep_windows:
+                if args.close_windows:
                     try:
                         rec["client"].close()
                     except Exception:
@@ -232,7 +249,7 @@ def main():
         print(f"worktable log: {worktable_path}")
         return 0 if ok else 1
     finally:
-        if not args.keep_windows:
+        if args.close_windows:
             for rec in lanes:
                 try:
                     rec["client"].close()

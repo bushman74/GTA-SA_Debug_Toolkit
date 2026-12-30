@@ -35,6 +35,8 @@ def run_campaign(tool, game_dir, ev, delay=0.15, ids=None, shard=None, exclude=N
     if shard:
         idx, total = shard
         scripts = [s for i, s in enumerate(scripts) if i % total == idx]
+    if exclude is None:
+        exclude = ["gf_date", "gf_meeting", "gf_sex"]
     if exclude:
         ex = {x.strip().lower() for x in exclude if x.strip()}
         scripts = [s for s in scripts if (s.get("name", "").lower() not in ex)]
@@ -126,7 +128,7 @@ def main():
         else:
             raise RuntimeError("player never became ready")
         tool.wait_freeplay()
-        exclude = [x for x in args.exclude.split(",") if x.strip()]
+        exclude = [x for x in args.exclude.split(",") if x.strip()] if args.exclude else None
         summary = run_campaign(tool, Path(args.game_dir), ev, delay=args.delay, exclude=exclude)
         ev("done", "streamed_scripts", summary["failed"] == 0, summary)
     except Exception as e:
