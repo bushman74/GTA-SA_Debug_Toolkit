@@ -143,3 +143,23 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - [`docs/TIMED_RUNNER.md`](docs/TIMED_RUNNER.md) — timed/crash-logged verification model.
 
 - [`docs/PARALLEL_RULES.md`](docs/PARALLEL_RULES.md) — mandatory no-idle-instance and diverse-activity rules.
+
+## Latest verified mechanics (2026-12-31)
+
+- **Menus/input**: `menu_state`, `menu_screens`, `menu_screen_info`, `menu_text`, `menu_open/close/show/screen/option/input`,
+  `script_menu_state/select/clear`, `script_global/local/goto/patch/hold`, `mission_menu`, `start_main_script`,
+  `pad_state/set/clear` (persistent `CPad::UpdatePads` override preserving JustDown/JustUp edges), `key_set/key_clear`
+  (in-process `TempKeyState` mapping, e.g. Tab -> button 4).
+- **Native menu campaigns**: `campaign_original_menus.py` (front-end/pause/options/display/map legend/quit flow),
+  `campaign_barber.py` (HAIRCHO preview + paid haircut), `campaign_carmod.py` (LS garage colour grid/nitro purchase),
+  `campaign_script_menus.py` **14/14 PASS** parallel (clothes/tattoo/ammo/food shops, GYM1_D/E/F/G, IE09, phone,
+  mission menus TORENO1/DESERT5/PIMP/BLOOD/BCOUR81/82/80 with infinite WAIT/GOTO hold), `campaign_gf_phone.py`
+  **6/6 PASS** (real MOB_GF girlfriend call ring, Tab answer, phone_in/phone_talk, answered bit).
+- **Drive-by**: `campaign_driveby.py` verifies driver left/right (`DrivebyL_L/R`, ammo, target damage, Tec-9 no crash) and
+  passenger lean-out (`Gang_DrivebyRHS_Fwd`, `TASK_DRIVE_BY`, FireGun ammo and **target health 100 -> 78**).
+- **SA:COOP optional external probes** (test-only `coop64_test.dll`): `campaign_coop_menus.py` **11/11 PASS** (connect
+  menu/tabs/open games, Players gift, anims, skins, chat) and `campaign_coop_voice.py` **8/8 PASS** with host+partner
+  connected (host peer 0, partner peer 1): players menus, gift target, voice-strip target/response on both sides.
+- **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
+  retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
+  `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.
