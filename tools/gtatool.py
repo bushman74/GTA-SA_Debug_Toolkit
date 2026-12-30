@@ -753,6 +753,12 @@ class Tool:
     def add_score(self, amount: int, player: int = 0) -> dict:
         return self.script(ScriptBuilder().op(265).i(player).i(amount))
 
+    def stat_get(self, index: int) -> dict:
+        return self.c.request("stat_get", index=int(index))
+
+    def stat_set(self, index: int, value: float) -> dict:
+        return self.c.request("stat_set", index=int(index), value=float(value))
+
     def script_global(self, index: int, value: int | None = None, fvalue: float | None = None, text: str | None = None) -> dict:
         kw = {"index": hex(index) if isinstance(index, int) else index}
         if value is not None:

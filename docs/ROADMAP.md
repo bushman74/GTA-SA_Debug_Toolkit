@@ -49,7 +49,7 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [gap] Gym equipment exercise effect (muscle/stamina/respect stats), treadmill/bike/dumbbell completion.
 - [gap] Haircut/tattoo/clothes stat and appearance effects beyond purchase preview (haircut preview/payment covered).
 - [gap] Sex appeal, respect, weapon skill, driving/flying skill and lung capacity progression triggers.
-- [partial] Wasted fade + hospital respawn (health restored, position moved, $100 fee) and car explosion damage covered (`campaign_core_hazards.py` 3/3); [gap] arrest/busted, weapon loss, police station respawn, cheat effects beyond activation list.
+- [partial] Wasted fade + hospital respawn (health restored, position moved, $100 fee), car explosion damage (`campaign_core_hazards.py` 3/3) and arrest/busted police respawn ($200 fine + weapon loss, `campaign_arrest.py` 3/3) covered; [gap] cheat effects beyond activation list, other arrest variants.
 - [covered] Save/load/delete flows with isolated slot 900 (`campaign_menu_file_actions.py` 4/4; file removed/restored,
   real saves untouched); in-game MAP screen 5 active/responsive. The earlier pre-game forced crashes were diagnosed as
   using uninitialized streaming lists / no player before New Game, unreachable through normal menus

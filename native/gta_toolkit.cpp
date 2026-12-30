@@ -1786,6 +1786,18 @@ std::string HandleCommand(const std::string& request) {
         WriteAt<int32_t>(mgr + (uintptr_t)offOption, gi("option", 0));
         return MenuStateJson(false);
     }
+    if (cmd == "stat_get" || cmd == "stat_set") {
+        auto getStat = reinterpret_cast<float(__fastcall*)(uint16_t)>(SymRelocated("?GetStatValue@CStats@@SAMG@Z"));
+        auto setStat = reinterpret_cast<void(__fastcall*)(uint16_t, float)>(SymRelocated("?SetStatValue@CStats@@SAXGM@Z"));
+        if (!getStat || !setStat) return ErrJson("CStats symbols not found");
+        int idx = gi("index", -1);
+        if (idx < 0 || idx >= 400) return ErrJson("stat index out of range");
+        if (cmd == "stat_set") setStat((uint16_t)idx, gf("value"));
+        float v = getStat((uint16_t)idx);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"index\":" << idx << ",\"value\":" << JsonNum(v) << "}";
+        return o.str();
+    }
     if (cmd == "script_global") return ScriptGlobalJson(args);
     if (cmd == "anim_active") return AnimActiveJson(args);
     if (cmd == "camera_set") return CameraSetJson(args);

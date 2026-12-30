@@ -204,3 +204,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_swim.py` teleports to the southern ocean, verifies IS_CHAR_SWIMMING (opcode 2405) at z ~ -0.2, then dives with the LCtrl fire control and W to z -2.47 (Swim_Glide active, health safe) — **3/3 PASS**.
 
 `python tools/mechanics_report.py` validates `mechanics.json` (the toolkit's total known-mechanic checklist) and prints totals, per-category coverage, gaps and partial entries.
+
+`tools/campaign_arrest.py` sets wanted level 2, spawns an LAPD cop, issues TASK_CHAR_ARREST_CHAR and verifies the busted fade and police-station respawn (position moves to 1550.68,-1675.49, health 100, $200 fine, weapon removed) — 3/3 PASS.

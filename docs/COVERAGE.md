@@ -58,3 +58,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Camera photo capture | [x] | `campaign_photo.py` **3/3 PASS**: camera weapon 43 selected, TAKE_PHOTO 1 writes `Gallery/gallery1.jpg` (89,892 bytes, JPEG FF D8), game alive; test JPEG removed/restored. |
 
 | Swimming/diving | [x] | `campaign_swim.py` **3/3 PASS**: teleport to ocean (0,-2700) enters swimming state (`IS_CHAR_SWIMMING`, z -0.197), LCtrl fire + W dives to z -2.474 with Swim_Glide animation, health 100.144 safe. |
+
+| Arrest/busted flow | [x] | `campaign_arrest.py` **3/3 PASS**: wanted level 2 + LAPD cop TASK_CHAR_ARREST_CHAR -> busted fade -> police station respawn (1550.68,-1675.49, health 100), money 5000 -> 4800 ($200), weapon 24 removed. |
