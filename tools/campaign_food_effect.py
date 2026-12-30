@@ -102,6 +102,12 @@ def main():
             time.sleep(0.15); sm = tool.script_menu_state().get("menus", [])
             if sm: break
         check("food_menu_open", bool(sm and sm[0].get("header") == "FOODCHO"), {"interior": area, "menu": sm[0].get("header") if sm else None})
+        item_key = item_cost = None
+        if sm:
+            cols = sm[0].get("columns_data", [])
+            if len(cols) >= 2 and cols[0].get("items") and cols[1].get("items"):
+                item_key = cols[0]["items"][0].get("key"); item_cost = cols[1]["items"][0].get("second")
+        check("food_menu_burlow_cost_2", item_key == "BURLOW" and item_cost == 2, {"item": item_key, "cost": item_cost})
         before = tool.state().get("player", {}) or {}
         health_before = float(before.get("health", 0) or 0)
         money_before = before.get("money")
@@ -114,9 +120,6 @@ def main():
         after = tool.state().get("player", {}) or {}
         health_after = float(after.get("health", 0) or 0)
         money_after = after.get("money")
-        bought_key = (sm2[0].get("items", [{}])[0].get("text") if sm2 else None)
-        check("food_menu_purchase_closed_or_marked", bought_key in (None, "BOUGHT"),
-              {"item0_after": bought_key, "remaining_menus": len(sm2), "money_before": money_before, "money_after": money_after})
         check("food_charged_2", money_before is not None and money_after == money_before - 2,
               {"money_before": money_before, "money_after": money_after})
         check("food_restores_health", health_before <= 50.5 and health_after > health_before + 0.5,
