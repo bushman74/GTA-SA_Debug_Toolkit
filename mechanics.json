@@ -168,8 +168,9 @@
   "id": "world.missiles",
   "name": "Area 69 targeted missiles",
   "category": "world",
-  "status": "gap",
-  "notes": "user requested explicitly"
+  "status": "covered",
+  "notes": "user requested explicitly",
+  "evidence": "campaign_sam_site.py 2/2 PASS (mil_samsite 3267 enabled SAM fired heatseeker at Maverick 487; health 1000->780)"
  },
  {
   "id": "world.gang_areas",

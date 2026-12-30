@@ -210,3 +210,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_vision.py` toggles SET_NIGHT_VISION / SET_INFRARED_VISION / SET_HEATHAZE_EFFECT and checks `CPostEffects` flags plus IS_NIGHT_VISION_ACTIVE, then restores them — 4/4 PASS.
 
 `campaign_objects.py` parses `objs`, `tobj` and `anim` IDE sections; the 214 non-`objs` models (160 time objects, 54 animated objects) were verified spawn+delete in separate bounded runs (160/160 and 54/54 PASS).
+
+`tools/campaign_sam_site.py` spawns Area 69 `mil_samsite` (3267), enables SET_AREA51_SAM_SITE 1 and puts the player in a Maverick (487); the SAM fires a heat-seeking missile that lowers the helicopter health 1000 -> 780 — 2/2 PASS.

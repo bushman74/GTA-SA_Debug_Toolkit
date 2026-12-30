@@ -62,3 +62,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Arrest/busted flow | [x] | `campaign_arrest.py` **3/3 PASS**: wanted level 2 + LAPD cop TASK_CHAR_ARREST_CHAR -> busted fade -> police station respawn (1550.68,-1675.49, health 100), money 5000 -> 4800 ($200), weapon 24 removed. |
 
 | Night/thermal vision + heat haze | [x] | `campaign_vision.py` **4/4 PASS**: SET_NIGHT_VISION sets night_vision true and IS_NIGHT_VISION_ACTIVE cond true; SET_INFRARED_VISION sets infrared true/night false; SET_HEATHAZE_EFFECT sets heat_haze; clear restores all false. |
+
+| Area 69 SAM/heat-seeker | [x] | `campaign_sam_site.py` **2/2 PASS**: mil_samsite 3267 + SET_AREA51_SAM_SITE 1 + Maverick 487; SAM fires and helicopter health 1000 -> 780. |
