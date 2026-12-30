@@ -151,3 +151,12 @@ in), launches all four with the external SA:COOP injector, injects the toolkit i
 and shared world, teleports clients to adjacent points and requires every client's `nearby_peds` to report at least
 three remote players. Result: 9/9 checks PASS including vehicle replication and toolkit weapon actions; all four
 processes and the local server are terminated in `finally`. The server's four-player limit is respected.
+
+
+## Traffic-AI driving campaign and 14-lane worktable
+
+`campaign_vehicle_ai.py` assigns `TASK_CAR_DRIVE_TO_COORD` to every ground vehicle using the player ped as driver,
+waits 0.8 s and verifies displacement/health/cleanup. In a 14-lane run (`runtime/worktable_20261230_201542.jsonl`) eight
+`vehicle_ai:0/8`..`7/8` shards passed 21+21+21+20+20+20+20+20 = **163/163** ground vehicles (38-41 s), alongside
+`world_sweep` x2 (162 points), `interior_markers` (154), `pickup_effects` (31), `planes` (23) and `pickups` (23):
+all 14 lanes done, 0 failures, 0 leftover processes.
