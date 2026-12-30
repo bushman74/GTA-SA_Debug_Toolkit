@@ -113,3 +113,23 @@ python tools\campaign_pickup_effects.py
 Verified 31/31 checks: health pickup types 2/3/4/5/15/22 restore 40→100 health and report `HAS_PICKUP_BEEN_COLLECTED`;
 armour pickup increases armour; Colt45 pickup gives weapon type 24 with ammo; all 23 pickup types survive the update
 tick and delete cleanly (21.1 s).
+
+
+## All-pass 14-lane batch
+
+A mixed 14-lane run with per-task default delays completed all lanes with zero failures and zero leftover game processes
+(`runtime/worktable_20261230_195204.jsonl`):
+
+| lane | task | passed | elapsed |
+|---|---|---:|---:|
+| 1-4 | `vehicle_drive:0/4`..`3/4` (ground vehicles) | 41+41+41+40 | 52-55 s |
+| 5-6 | `world_sweep:0/2`..`1/2` (frozen plane map tour) | 81+81 | 27-28 s |
+| 7 | `interior_markers` (yellow triangles + enter) | 154 | 71.7 s |
+| 8-9 | `cutscene_anims:0/2`..`1/2` (ANPK cuts.img) | 449+525 | 107-119 s |
+| 10-11 | `vehicles:0/2`..`1/2` (spawn/delete) | 106+106 | 18.5 s |
+| 12 | `planes` (frozen physics/axes) | 23 | 20.6 s |
+| 13 | `pickup_effects` (health/armour/weapon/all types) | 31 | 21.6 s |
+| 14 | `all_colours` (all 212 models) | 212 | 228.9 s |
+
+The heaviest lane (all_colours) determined wall time (~229 s); other lanes finish earlier and are terminated immediately.
+A separate six-shard `objects` run completed all 14,045 object models in ~165 s with `object_cycle`.

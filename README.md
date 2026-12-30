@@ -46,6 +46,9 @@ x86-64 v0.4.0.
   placeholder slots (290-299) verified as having no default DFF/TXD (275/275 PASS).
 - Vehicle entry campaign (`tools/campaign_vehicle_enter.py`): every vehicle spawned, player warped in, vehicle model
   verified, player removed and vehicle deleted (212/212 PASS).
+- Vehicle driving campaign (`tools/campaign_vehicle_drive.py`): every ground vehicle (car/truck/bike/BMX/quad; 163
+  models) spawned, warped-in, accelerated with `SET_CAR_FORWARD_SPEED`, checked for real displacement and positive
+  health, then stopped and deleted (163/163 PASS across four shards in 52-55 s).
 - Pickup campaign (`tools/campaign_pickups.py`): all 23 pickup types created and removed (23/23 PASS).
 - Pickup interaction campaign (`tools/campaign_pickup_effects.py`): player-collectible health pickup types
   (2, 3, 4, 5, 15, 22) drop health from 40 to 100 and report collected; armour pickup raises armour; Colt45
@@ -87,7 +90,8 @@ x86-64 v0.4.0.
   installation via arguments/environment, injects the toolkit into both games without linking or modifying SA:COOP,
   and verifies shared-world remote ped replication, partner teleport follow, vehicle replication and toolkit actions
   while paired (10/10 checks PASS with the production `coop64.dll`).
-- Additional mechanics campaigns: `campaign_planes.py` (freeze gravity/mass/coordinates, warp into all 23 planes/heli,
+- Additional mechanics campaigns: `campaign_pickup_effects.py` (actual health/armour/weapon pickup collection,
+  31/31 PASS), `campaign_vehicle_drive.py` (163 ground vehicles driven), `campaign_planes.py` (freeze gravity/mass/coordinates, warp into all 23 planes/heli,
   verify axes and stability), `campaign_world_sweep.py` (frozen plane across a 162-point map grid), `campaign_clothes.py` (all 258 clothing and
   33 haircut items via `CPedClothesDesc::SetTextureAndModel` + `CClothes::RebuildPlayer`), `campaign_animations.py`
   (all 21 `animgrp.dat` groups / 126 animations), `campaign_cheats.py` (all 92 cheat effect slots).

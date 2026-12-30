@@ -18,7 +18,7 @@ import campaign_vehicles, campaign_peds, campaign_vehicle_enter, campaign_pickup
 import campaign_tuning, campaign_all_colours, campaign_interiors, campaign_weapons
 import campaign_planes, campaign_world_sweep, campaign_objects, campaign_clothes
 import campaign_animations, campaign_cheats, campaign_streamed_scripts, campaign_missions
-import campaign_interior_markers, campaign_cutscene_anims, campaign_brains, campaign_weapon_fire, campaign_animations_full, campaign_objects
+import campaign_interior_markers, campaign_cutscene_anims, campaign_vehicle_drive, campaign_pickup_effects, campaign_objects
 
 DEFAULT_DLL = Path(__file__).resolve().parent.parent / "build" / "gta_toolkit.dll"
 DEFAULT_GAME = Path(os.environ.get("GTA_TOOLKIT_GAME_DIR", "gta_sa"))
@@ -45,12 +45,15 @@ TASKS = {
     "missions": campaign_missions.run_campaign,
     "interior_markers": campaign_interior_markers.run_campaign,
     "cutscene_anims": campaign_cutscene_anims.run_campaign,
+    "vehicle_drive": campaign_vehicle_drive.run_campaign,
+    "pickup_effects": campaign_pickup_effects.run_campaign,
 }
 
 DIVERSE_TASKS = [
     "streamed_scripts", "missions", "interiors", "weapons", "peds", "pickups",
     "clothes", "haircuts", "animations", "cheats", "world_sweep", "planes",
     "tuning", "objects", "vehicles", "vehicle_enter", "all_colours",
+    "interior_markers", "cutscene_anims", "vehicle_drive", "pickup_effects",
 ]
 
 
@@ -158,6 +161,7 @@ def main():
                     "objects": 0.002, "vehicles": 0.02, "vehicle_enter": 0.02,
                     "tuning": 0.01, "world_sweep": 0.08, "interior_markers": 0.05,
                     "cutscene_anims": 0.015, "peds": 0.03, "pickups": 0.02, "weapons": 0.06,
+                    "vehicle_drive": 0.35, "pickup_effects": 0.08,
                     "missions": 0.2, "streamed_scripts": 0.15,
                 }.get(task, 0.03)
                 summary = TASKS[task](rec["tool"], Path(args.game_dir), ev, delay=task_delay, shard=rec.get("shard"))
