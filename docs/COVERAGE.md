@@ -30,5 +30,5 @@ toolkit; `[~]` partial; `[ ]` planned.
 | All map objects | [x] | all IDE `objs` models spawned/deleted in 4 sharded lanes (`campaign_objects.py`); collisionless models and rope/linked-dummy engine-dependent objects guarded/skipped (`traincross1` 1373, `MagnoCrane_03` 1382, `TwrCrane_M_02` 1385, `quarry_cranearm` 16329) |
 | Clothes & haircuts | [x] | all 258 `Clothes` and 33 `Haircuts` rows from `shopping.dat` applied via `clothes` command and verified stored (`campaign_clothes.py`) |
 | Cheats | [x] | all 92 `CCheat::m_aCheatFunctions` slots invoked and checked (`campaign_cheats.py`, 92/92 PASS) |
-| Missions / side quests | [ ] | mission script discovery/launch via `main.scm`/streamed script entries; next |
-| Interactive objects (vending/arcade/shops) | [ ] | vending/mini-game object models and scripted interactions; next |
+| Missions / side quests | [~] | 151 mission offsets indexed from `main.scm`; `launch_mission` loads mission bytes and starts/terminates scripts; 10/10 sample missions PASS, full 151-mission run in progress. 79 streamed scripts registered, all 79 preloaded, 76/76 runnable scripts started/observed/stopped (`campaign_streamed_scripts.py`); gf_date/gf_meeting/gf_sex need isolated conversation state |
+| Interactive objects (vending/arcade/shops) | [~] | streamed scripts include `vending_machine`, `arcade`, `slot_machine`, `vidpok`, `barber`, `clothes`, `pool_script`, `roulette`, `blackj`, etc.; all loaded and started/stopped successfully in streamed-script campaign; direct object/attractor interaction next |

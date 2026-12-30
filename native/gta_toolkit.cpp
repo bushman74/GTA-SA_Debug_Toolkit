@@ -431,6 +431,32 @@ void EnsureForegroundFlag() {
     if (sym) WriteAt<int32_t>(sym, 1);
 }
 
+
+bool ReadFileRangeInto(const std::wstring& path, uint64_t offset, size_t maxBytes, uint8_t* dest) {
+    if (!dest || maxBytes == 0) return false;
+    HANDLE h = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return false;
+    LARGE_INTEGER li{};
+    li.QuadPart = (LONGLONG)offset;
+    if (!SetFilePointerEx(h, li, nullptr, FILE_BEGIN)) { CloseHandle(h); return false; }
+    DWORD got = 0;
+    size_t total = 0;
+    while (total < maxBytes) {
+        DWORD want = (DWORD)std::min<size_t>(maxBytes - total, 1u << 20);
+        if (!ReadFile(h, dest + total, want, &got, nullptr) || got == 0) break;
+        total += got;
+    }
+    CloseHandle(h);
+    return total > 0;
+}
+
+std::wstring GameDataPath(const wchar_t* rel) {
+    std::wstring p = g_exeDir;
+    if (!p.empty() && p.back() != L'\\' && p.back() != L'/') p += L'\\';
+    p += rel;
+    return p;
+}
+
 // --------------------------------------------------------------------------------------
 // Script VM command runner
 // --------------------------------------------------------------------------------------
@@ -1068,6 +1094,229 @@ std::string HandleCommand(const std::string& request) {
         bool hasCheated = cheated ? ReadAt<uint8_t>(cheated) != 0 : false;
         return std::string("{\"ok\":true,\"slot\":") + std::to_string(slot) + ",\"has_function\":true,\"active\":" +
                (isActive ? "true" : "false") + ",\"has_cheated\":" + (hasCheated ? "true" : "false") + "}";
+    }
+    if (cmd == "active_scripts") {
+        uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
+        void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;
+        int offNext = FieldOffset("CRunningScript", "pNext", 0);
+        int offName = FieldOffset("CRunningScript", "ScriptName", 16);
+        int offBase = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+        int offPC = FieldOffset("CRunningScript", "PCPointer", 32);
+        int offIS = FieldOffset("CRunningScript", "IsThisAMissionScript", 246);
+        int offSS = FieldOffset("CRunningScript", "bIsThisAStreamedScript", 247);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"scripts\":[";
+        int guard = 0;
+        for (; sc && guard < 512; ++guard) {
+            if (guard) o << ",";
+            char name[16] = {};
+            for (int k = 0; k < 8; ++k) name[k] = ReadAt<char>((uintptr_t)sc + (uintptr_t)offName + (uintptr_t)k);
+            uintptr_t sb = ReadAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offBase);
+            uintptr_t pc = ReadAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offPC);
+            o << "{\"ptr\":\"" << [&]{ char b[32]; snprintf(b, sizeof(b), "0x%llX", (unsigned long long)(uintptr_t)sc); return std::string(b); }()
+              << "\",\"name\":\"" << JsonEscape(name) << "\",\"mission\":" << (int)ReadAt<uint8_t>((uintptr_t)sc + offIS)
+              << ",\"streamed\":" << (int)ReadAt<uint8_t>((uintptr_t)sc + offSS)
+              << ",\"base\":\"0x" << std::hex << (unsigned long long)sb << std::dec
+              << "\",\"pc\":\"0x" << std::hex << (unsigned long long)pc << std::dec << "\"}";
+            void* next = ReadAt<void*>((uintptr_t)sc + (uintptr_t)offNext);
+            if (!next || next == sc) break;
+            sc = next;
+        }
+        o << "]}";
+        return o.str();
+    }
+    if (cmd == "mission_list") {
+        uintptr_t arr = SymRelocated("?MultiScriptArray@CTheScripts@@2PAUmulti_script_struct@@A");
+        uintptr_t numPtr = SymRelocated("?NumberOfMissionScripts@CTheScripts@@2FA");
+        if (!arr || !numPtr) return ErrJson("mission table symbols not found");
+        int count = (int)ReadAt<uint16_t>(numPtr);
+        if (count < 0 || count > 200) count = 200;
+        int stride = ClassSize("multi_script_struct", 4);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"count\":" << count << ",\"missions\":[";
+        for (int i = 0; i < count; ++i) {
+            if (i) o << ",";
+            int off = ReadAt<int32_t>(arr + (uintptr_t)i * (uintptr_t)stride);
+            o << "{\"index\":" << i << ",\"offset\":" << off << "}";
+        }
+        o << "]}";
+        return o.str();
+    }
+    if (cmd == "launch_mission") {
+        int idx = gi("index", -1);
+        uintptr_t arr = SymRelocated("?MultiScriptArray@CTheScripts@@2PAUmulti_script_struct@@A");
+        uintptr_t numPtr = SymRelocated("?NumberOfMissionScripts@CTheScripts@@2FA");
+        uintptr_t space = SymRelocated("?ScriptSpace@CTheScripts@@2PAEA");
+        if (!arr || !numPtr || !space) return ErrJson("mission symbols not found");
+        int count = (int)ReadAt<uint16_t>(numPtr);
+        if (idx < 0 || idx >= count) return ErrJson("mission index out of range");
+        int stride = ClassSize("multi_script_struct", 4);
+        int32_t off = ReadAt<int32_t>(arr + (uintptr_t)idx * (uintptr_t)stride);
+        if (off < 0) return ErrJson("invalid mission offset");
+        const size_t kMain = 200000, kMission = 69000;
+        uint8_t* dest = (uint8_t*)(space + kMain);
+        memset(dest, 0, kMission);
+        std::wstring mainScm = GameDataPath(L"data\\script\\main.scm");
+        if (!ReadFileRangeInto(mainScm, (uint64_t)off, kMission, dest)) return ErrJson("failed to read main.scm mission bytes");
+        auto startFn = reinterpret_cast<void* (__fastcall*)(uint8_t*)>(SymRelocated("?StartNewScript@CTheScripts@@SAPEAVCRunningScript@@PEAE@Z"));
+        if (!startFn) return ErrJson("StartNewScript symbol not found");
+        void* sc = startFn(dest);
+        if (!sc) return ErrJson("no idle script slot");
+        int offIsMission = FieldOffset("CRunningScript", "IsThisAMissionScript", 246);
+        int offOnly = FieldOffset("CRunningScript", "ThisMustBeTheOnlyMissionRunning", 268);
+        int offBase = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+        WriteAt<uint8_t>((uintptr_t)sc + (uintptr_t)offIsMission, 1);
+        WriteAt<uint8_t>((uintptr_t)sc + (uintptr_t)offOnly, 1);
+        WriteAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offBase, (uintptr_t)dest);
+        uintptr_t already = SymRelocated("?bAlreadyRunningAMissionScript@CTheScripts@@2EA");
+        if (already) WriteAt<uint8_t>(already, 1);
+        auto clearSkip = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?ClearSkip@CGameLogic@@SAX_N@Z"));
+        if (clearSkip) clearSkip(false);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"index\":" << idx << ",\"offset\":" << off << ",\"script\":\"0x"
+          << std::hex << (unsigned long long)(uintptr_t)sc << std::dec << "\"}";
+        return o.str();
+    }
+    if (cmd == "terminate_mission") {
+        uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
+        void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;
+        auto proc = reinterpret_cast<int8_t(__fastcall*)(void*, int)>(
+            SymRelocated("?ProcessCommands0To99@CRunningScript@@QEAACH@Z"));
+        int offIsMission = FieldOffset("CRunningScript", "IsThisAMissionScript", 246);
+        int offNext = FieldOffset("CRunningScript", "pNext", 0);
+        int cleared = 0;
+        for (int guard = 0; sc && guard < 512; ++guard) {
+            void* next = ReadAt<void*>((uintptr_t)sc + (uintptr_t)offNext);
+            bool isMission = ReadAt<uint8_t>((uintptr_t)sc + (uintptr_t)offIsMission) != 0;
+            if (isMission && proc) {
+                proc(sc, 0x004E);
+                ++cleared;
+            }
+            if (!next || next == sc) break;
+            sc = next;
+        }
+        uintptr_t already = SymRelocated("?bAlreadyRunningAMissionScript@CTheScripts@@2EA");
+        if (already) WriteAt<uint8_t>(already, 0);
+        uintptr_t onMission = SymRelocated("?OnAMissionFlag@CTheScripts@@2IA");
+        if (onMission) WriteAt<int32_t>(onMission, 0);
+        return std::string("{\"ok\":true,\"terminated\":") + std::to_string(cleared) + "}";
+    }
+    if (cmd == "streamed_list") {
+        uintptr_t base = SymRelocated("CTheScripts::StreamedScripts");
+        if (!base) base = SymRelocated("?StreamedScripts@CTheScripts@@2VCStreamedScripts@@A");
+        if (!base) return ErrJson("StreamedScripts symbol not found");
+        int stride = ClassSize("streamed_script_struct", 40);
+        int nOff = FieldOffset("CStreamedScripts", "NumberOfStreamedScripts", 3284);
+        int offMem = FieldOffset("streamed_script_struct", "pStreamedScriptMemory", 0);
+        int offUsers = FieldOffset("streamed_script_struct", "NumberOfUsers", 8);
+        int offFileIdx = FieldOffset("streamed_script_struct", "IndexUsedByScriptFile", 10);
+        int offName = FieldOffset("streamed_script_struct", "Filename", 12);
+        int offSize = FieldOffset("streamed_script_struct", "SizeInBytes", 32);
+        int n = (int)ReadAt<uint16_t>(base + (uintptr_t)nOff);
+        if (n < 0 || n > 82) n = 82;
+        std::ostringstream o;
+        o << "{\"ok\":true,\"count\":" << n << ",\"scripts\":[";
+        for (int i = 0; i < n; ++i) {
+            uintptr_t e = base + (uintptr_t)i * (uintptr_t)stride;
+            uintptr_t mem = ReadAt<uintptr_t>(e + (uintptr_t)offMem);
+            int users = (int)ReadAt<uint8_t>(e + (uintptr_t)offUsers);
+            int fileIdx = (int)ReadAt<int16_t>(e + (uintptr_t)offFileIdx);
+            char name[24] = {};
+            for (int k = 0; k < 20; ++k) name[k] = ReadAt<char>(e + (uintptr_t)offName + (uintptr_t)k);
+            int size = ReadAt<int32_t>(e + (uintptr_t)offSize);
+            if (i) o << ",";
+            o << "{\"index\":" << i << ",\"name\":\"" << JsonEscape(name) << "\",\"fileIndex\":" << fileIdx
+              << ",\"size\":" << size << ",\"users\":" << users << ",\"loaded\":" << (mem ? "true" : "false") << "}";
+        }
+        o << "]}";
+        return o.str();
+    }
+    if (cmd == "load_streamed_script" || cmd == "start_streamed_script" || cmd == "stop_streamed_script") {
+        uintptr_t base = SymRelocated("CTheScripts::StreamedScripts");
+        if (!base) base = SymRelocated("?StreamedScripts@CTheScripts@@2VCStreamedScripts@@A");
+        if (!base) return ErrJson("StreamedScripts symbol not found");
+        int stride = ClassSize("streamed_script_struct", 40);
+        int nOff = FieldOffset("CStreamedScripts", "NumberOfStreamedScripts", 3284);
+        int offMem = FieldOffset("streamed_script_struct", "pStreamedScriptMemory", 0);
+        int offName = FieldOffset("streamed_script_struct", "Filename", 12);
+        int n = (int)ReadAt<uint16_t>(base + (uintptr_t)nOff);
+        if (n < 0 || n > 82) n = 82;
+        int idx = gi("index", -1);
+        std::string want = arg("name");
+        if (!want.empty() && want.size() > 4) {
+            std::string low = want;
+            for (auto& c : low) c = (char)tolower((unsigned char)c);
+            if (low.size() > 4 && low.substr(low.size() - 4) == ".scm") want = want.substr(0, want.size() - 4);
+        }
+        if (idx < 0 && !want.empty()) {
+            for (int i = 0; i < n; ++i) {
+                char name[24] = {};
+                uintptr_t e = base + (uintptr_t)i * (uintptr_t)stride;
+                for (int k = 0; k < 20; ++k) name[k] = ReadAt<char>(e + (uintptr_t)offName + (uintptr_t)k);
+                if (_stricmp(name, want.c_str()) == 0) { idx = i; break; }
+            }
+        }
+        if (idx < 0 || idx >= n) return ErrJson("streamed script not found");
+        uintptr_t e = base + (uintptr_t)idx * (uintptr_t)stride;
+        char name[24] = {};
+        for (int k = 0; k < 20; ++k) name[k] = ReadAt<char>(e + (uintptr_t)offName + (uintptr_t)k);
+        if (cmd == "load_streamed_script") {
+            uintptr_t mem = ReadAt<uintptr_t>(e + (uintptr_t)offMem);
+            if (!mem) {
+                static auto req = reinterpret_cast<void(__fastcall*)(int, int)>(SymRelocated("?RequestModel@CStreaming@@SAXHH@Z"));
+                static auto load = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?LoadAllRequestedModels@CStreaming@@SAX_N@Z"));
+                if (!req || !load) return ErrJson("streaming symbols not found");
+                for (int attempt = 0; attempt < 4 && !ReadAt<uintptr_t>(e + (uintptr_t)offMem); ++attempt) {
+                    req(26230 + idx, 4);
+                    load(false);
+                }
+                mem = ReadAt<uintptr_t>(e);
+            }
+            return std::string("{\"ok\":") + (mem ? "true" : "false") + ",\"index\":" + std::to_string(idx) +
+                   ",\"name\":\"" + JsonEscape(name) + "\",\"loaded\":" + (mem ? "true" : "false") + "}";
+        }
+        if (cmd == "start_streamed_script") {
+            uintptr_t mem = ReadAt<uintptr_t>(e + (uintptr_t)offMem);
+            if (!mem) {
+                static auto req = reinterpret_cast<void(__fastcall*)(int, int)>(SymRelocated("?RequestModel@CStreaming@@SAXHH@Z"));
+                static auto load = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?LoadAllRequestedModels@CStreaming@@SAX_N@Z"));
+                if (req && load) for (int attempt = 0; attempt < 4 && !ReadAt<uintptr_t>(e + (uintptr_t)offMem); ++attempt) { req(26230 + idx, 4); load(false); }
+                mem = ReadAt<uintptr_t>(e);
+            }
+            if (!mem) return ErrJson("streamed script failed to load");
+            auto startSs = reinterpret_cast<void* (__fastcall*)(void*, int)>(
+                SymRelocated("?StartNewStreamedScript@CStreamedScripts@@QEAAPEAVCRunningScript@@H@Z"));
+            if (!startSs) return ErrJson("StartNewStreamedScript symbol not found");
+            void* sc = startSs((void*)base, idx);
+            if (!sc) return ErrJson("streamed script did not start");
+            std::ostringstream o;
+            o << "{\"ok\":true,\"index\":" << idx << ",\"name\":\"" << JsonEscape(name) << "\",\"script\":\"0x"
+              << std::hex << (unsigned long long)(uintptr_t)sc << std::dec << "\"}";
+            return o.str();
+        }
+        // stop_streamed_script
+        uintptr_t mem = ReadAt<uintptr_t>(e + (uintptr_t)offMem);
+        if (!mem) return "{\"ok\":true,\"terminated\":false,\"reason\":\"not loaded\"}";
+        uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
+        void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;
+        auto proc = reinterpret_cast<int8_t(__fastcall*)(void*, int)>(
+            SymRelocated("?ProcessCommands0To99@CRunningScript@@QEAACH@Z"));
+        int offBase = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+        int offNext = FieldOffset("CRunningScript", "pNext", 0);
+        bool terminated = false;
+        for (int guard = 0; sc && guard < 512; ++guard) {
+            void* next = ReadAt<void*>((uintptr_t)sc + (uintptr_t)offNext);
+            uintptr_t sb = ReadAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offBase);
+            if (sb == mem && proc) {
+                proc(sc, 0x004E);
+                terminated = true;
+                break;
+            }
+            if (!next || next == sc) break;
+            sc = next;
+        }
+        return std::string("{\"ok\":true,\"index\":") + std::to_string(idx) + ",\"name\":\"" + JsonEscape(name) +
+               "\",\"terminated\":" + (terminated ? "true" : "false") + "}";
     }
     if (cmd == "streaming_info") {
         int model = gi("model", -1);

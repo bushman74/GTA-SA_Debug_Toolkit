@@ -55,6 +55,14 @@ Values contain no whitespace. Every response is one JSON object on one line (end
 | `interior_markers` | `[limit=32] [scope=exterior\|interior\|all]` | places up to 32 nearest glowing yellow cone markers (`C3dMarkers::PlaceMarkerCone`) and refreshes them on a game-window timer |
 | `clear_markers` | — | stops the marker timer and clears the toolkit's marker list |
 | `background` | `[enabled=0/1]` | toggles/keeps the game loop running while unfocused for parallel automation |
+| `active_scripts` | — | lists live `CTheScripts::pActiveScripts` chain: pointer, name, mission/streamed flags, base and PC |
+| `mission_list` | — | reads `CTheScripts::MultiScriptArray` / `NumberOfMissionScripts`: mission index and main.scm offset |
+| `launch_mission` | `index=<0..150>` | loads mission bytes from `main.scm` into the mission script space, calls `StartNewScript`, sets mission flags |
+| `terminate_mission` | — | terminates live mission-flagged scripts and clears mission flags |
+| `streamed_list` | — | lists `CTheScripts::StreamedScripts` registry: index, name, file index, size, users, loaded |
+| `load_streamed_script` | `name=<name>` or `index=<id>` | requests/loads a streamed script resource into its script slot |
+| `start_streamed_script` | `name=...` or `index=...` | loads if needed and starts a streamed script via `StartNewStreamedScript` |
+| `stop_streamed_script` | `name=...` or `index=...` | finds the running streamed script by base address and terminates it |
 | `window_pos` | `x= y= [w= h=]` | moves/resizes the game window (`SetWindowPos`) for tiled or cascaded multi-instance layouts |
 | `quit` | — | acknowledges (caller terminates the process) |
 

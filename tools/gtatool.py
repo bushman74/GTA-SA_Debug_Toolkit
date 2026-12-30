@@ -382,6 +382,36 @@ class Tool:
     def delete_vehicle(self, handle: int) -> dict:
         return self.c.request("delete_vehicle", handle=handle)
 
+    def active_scripts(self) -> dict:
+        return self.c.request("active_scripts")
+
+    def mission_list(self) -> dict:
+        return self.c.request("mission_list")
+
+    def launch_mission(self, index: int) -> dict:
+        return self.c.request("launch_mission", index=index)
+
+    def terminate_mission(self) -> dict:
+        return self.c.request("terminate_mission")
+
+    def streamed_list(self) -> dict:
+        return self.c.request("streamed_list")
+
+    def load_streamed_script(self, name: str | None = None, index: int | None = None) -> dict:
+        if index is not None:
+            return self.c.request("load_streamed_script", index=index)
+        return self.c.request("load_streamed_script", name=name or "")
+
+    def start_streamed_script(self, name: str | None = None, index: int | None = None) -> dict:
+        if index is not None:
+            return self.c.request("start_streamed_script", index=index)
+        return self.c.request("start_streamed_script", name=name or "")
+
+    def stop_streamed_script(self, name: str | None = None, index: int | None = None) -> dict:
+        if index is not None:
+            return self.c.request("stop_streamed_script", index=index)
+        return self.c.request("stop_streamed_script", name=name or "")
+
     def cheat(self, slot: int) -> dict:
         return self.c.request("cheat", slot=slot)
 
