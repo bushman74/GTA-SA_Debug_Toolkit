@@ -18,8 +18,8 @@ x86-64 v0.4.0.
   2,638-name opcode table (`tools/opcodes.json`) are included.
 - Built-in commands: `ping`, `info`, `state`, `resolve`, `layout`, `new_game`, `skip_prologue`, `script`, `load_model`,
   `streaming_info`, `teleport`, `set_health`, `set_heading`, `give_weapon`, `select_weapon`, `spawn_vehicle`,
-  `delete_vehicle`, `warp_vehicle`, `spawn_ped`, `delete_ped`, `spawn_object`, `delete_object`, `spawn_pickup`,
-  `entry_exits`, `enter_interior`, `interior_markers`, `clear_markers`, `quit`.
+  `delete_vehicle`, `warp_vehicle`, `leave_vehicle`, `spawn_ped`, `delete_ped`, `spawn_object`, `delete_object`,
+  `spawn_pickup`, `delete_pickup`, `entry_exits`, `enter_interior`, `interior_markers`, `clear_markers`, `quit`.
 - Multi-instance launching: each instance gets a unique `AppClassName` before resuming, allowing up to four game copies
   to run together; `tools/campaign_parallel.py` runs independent campaigns in lanes and records a JSONL work table.
 - Timed JSONL smoke runner (`tools/smoke_basic.py`) launches a clean game process, starts a new game without input,
@@ -31,6 +31,11 @@ x86-64 v0.4.0.
 - Vehicle campaign (`tools/campaign_vehicles.py`): all 212 `vehicles.ide` models spawned and deleted (212/212 PASS).
 - Ped campaign (`tools/campaign_peds.py`): 265 spawnable `peds.ide` models spawned and deleted, plus 10 special
   placeholder slots (290-299) verified as having no default DFF/TXD (275/275 PASS).
+- Vehicle entry campaign (`tools/campaign_vehicle_enter.py`): every vehicle spawned, player warped in, vehicle model
+  verified, player removed and vehicle deleted (212/212 PASS).
+- Pickup campaign (`tools/campaign_pickups.py`): all 23 pickup types created and removed (23/23 PASS).
+- Verified 4-lane parallel run (`vehicle_enter`, `pickups`, `peds`, `vehicles`) with all lanes done and a JSONL work
+  table (`runtime/worktable_*.jsonl`).
 
 ## Quick start
 

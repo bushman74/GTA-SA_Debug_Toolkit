@@ -18,12 +18,13 @@ Values contain no whitespace. Every response is one JSON object on one line (end
 | `info` | — | pid, module base, symbol/class counts, SHA-256, metadata paths, window handle |
 | `resolve` | `name=<symbol>` | resolved address |
 | `layout` | `class=<class> field=<field>` | absolute field offset (follows bases) |
-| `state` | — | player pointer/handle/model, x/y/z, heading, health, armour, money, area, ped_state, active `weapon` (slot/type/clip/total), optional `vehicle` block |
+| `state` | — | player pointer/handle/model, x/y/z, heading, health, armour, money, area, ped_state, active `weapon` (slot/type/clip/total), optional `player.vehicle` block when driving |
 | `new_game` | — | starts a new game through the same menu path as `Start new game` |
 | `skip_prologue` | — | terminates the auto-started intro script and clears its cutscene/camera/interior/control state (same state the game leaves after the prologue) |
 | `streaming_info` | `model=<id>` | model streaming status, flags, image, sizes, TXD/animation state, request-list counts and cutscene flags (diagnostics) |
 | `script` | `hex=<bytecode> [mission=1]` | `cond` plus 32 local values |
 | `load_model` | `model=<id>` | requests and blocking-loads a model; returns `ok`, `model`, `status` (1 = loaded) |
+| `streaming_info` | `model=<id>` | streaming status, flags, image, sizes, TXD/animation state, request-list counts and cutscene flags |
 | `teleport` | `x= y= z= [area=0]` | SET_CHAR_COORDINATES (+ area fields) |
 | `set_health` | `value=<int>` | SET_CHAR_HEALTH |
 | `set_heading` | `degrees=<float>` | SET_CHAR_HEADING |
@@ -32,11 +33,13 @@ Values contain no whitespace. Every response is one JSON object on one line (end
 | `spawn_vehicle` | `model= x= y= z= [heading=]` | CREATE_CAR (+ SET_CAR_HEADING), returns handle |
 | `delete_vehicle` | `handle=<id>` | DELETE_CAR |
 | `warp_vehicle` | `handle=<id>` | WARP_CHAR_INTO_CAR |
+| `leave_vehicle` | — | WARP_CHAR_FROM_CAR_TO_COORD beside the current player position |
 | `spawn_ped` | `pedtype= model= x= y= z=` | CREATE_CHAR, returns handle |
 | `delete_ped` | `handle=<id>` | DELETE_CHAR |
 | `spawn_object` | `model= x= y= z=` | CREATE_OBJECT, returns handle |
 | `delete_object` | `handle=<id>` | DELETE_OBJECT |
 | `spawn_pickup` | `model= type= x= y= z=` | CREATE_PICKUP, returns handle |
+| `delete_pickup` | `handle=<id>` | REMOVE_PICKUP |
 | `entry_exits` | `[limit=N]` | live `CEntryExitManager` pool entries: index, title, entrance/marker centre, rect, spawn/area, flags |
 | `enter_interior` | `index=<pool-index>` or `title=<name>` | teleports to the entry's interior spawn/area and marks the transition just-entered so the exit marker does not immediately undo it |
 | `interior_markers` | `[limit=32] [scope=exterior\|interior\|all]` | places up to 32 nearest glowing yellow cone markers (`C3dMarkers::PlaceMarkerCone`) and refreshes them on a game-window timer |

@@ -26,13 +26,15 @@ starts instances sequentially until each is in free play, then runs one independ
 JSONL work table (`runtime/worktable_<stamp>.jsonl`) plus per-lane event logs. Example:
 
 ```bat
-python tools\campaign_parallel.py --tasks vehicles,peds --max-instances 4
+python tools\campaign_parallel.py --tasks vehicle_enter,pickups,peds,vehicles --max-instances 4
 ```
 
 The work table prints lane, task, pid, port, status, passed/failed counts and elapsed time; every lane event carries its
 lane id and task. Tasks that share no game state (for example vehicles and peds) can run in different processes without
 ambiguity. When more independent tasks are added, each lane is assigned one task and the summary table stays the single
-source of truth.
+source of truth. A 4-lane run (`vehicle_enter`, `pickups`, `peds`, `vehicles`) completed all lanes with 0 failures in this
+workstation (`runtime/worktable_*.jsonl`). Parallel load slows per-command timings (vehicle entry took ~0.6 s/action with
+four instances versus ~0.08 s alone), so the table records lane wall time separately from per-case elapsed time.
 
 The campaign runner to be built on this will cover the remaining rows of the coverage matrix in deterministic order,
 attach a case id and expected outcome, timestamp every stage, snapshot state before/after, and continue or stop with a

@@ -367,6 +367,9 @@ class Tool:
     def warp_vehicle(self, handle: int) -> dict:
         return self.c.request("warp_vehicle", handle=handle)
 
+    def leave_vehicle(self) -> dict:
+        return self.c.request("leave_vehicle")
+
     def delete_vehicle(self, handle: int) -> dict:
         return self.c.request("delete_vehicle", handle=handle)
 
@@ -384,6 +387,9 @@ class Tool:
 
     def spawn_pickup(self, model: int, pickup_type: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_pickup", model=model, type=pickup_type, x=x, y=y, z=z)
+
+    def delete_pickup(self, handle: int) -> dict:
+        return self.c.request("delete_pickup", handle=handle)
 
     def load_model(self, model: int) -> dict:
         return self.c.request("load_model", model=model)

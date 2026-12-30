@@ -1143,6 +1143,14 @@ std::string HandleCommand(const std::string& request) {
         sb.Op(0x036A).I(ph).I(gi("handle", -1));
         return RunHighLevelScript(sb, {});
     }
+    if (cmd == "leave_vehicle") {
+        if (!p || ph < 0) return ErrJson("no player");
+        float x, y, z;
+        GetEntityPos(p, x, y, z, nullptr);
+        ScriptBuf sb;
+        sb.Op(0x0362).I(ph).F(x + 2.0f).F(y).F(z);
+        return RunHighLevelScript(sb, {});
+    }
     if (cmd == "spawn_ped") {
         int pt = gi("pedtype", 4), model = gi("model", -1);
         float x = gf("x"), y = gf("y"), z = gf("z");
@@ -1185,6 +1193,11 @@ std::string HandleCommand(const std::string& request) {
         ScriptResult r = RunScriptBytes(sb.code, false);
         if (!r.ok) return ErrJson(r.error);
         return std::string("{\"ok\":true,\"handle\":") + std::to_string(r.locals[out]) + "}";
+    }
+    if (cmd == "delete_pickup") {
+        ScriptBuf sb;
+        sb.Op(0x0215).I(gi("handle", -1));
+        return RunHighLevelScript(sb, {});
     }
     if (cmd == "quit") {
         // let the response flush before ending; caller can also TerminateProcess

@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gtatool as gt
-import campaign_vehicles, campaign_peds
+import campaign_vehicles, campaign_peds, campaign_vehicle_enter, campaign_pickups
 
 DEFAULT_DLL = Path(__file__).resolve().parent.parent / "build" / "gta_toolkit.dll"
 DEFAULT_GAME = Path(os.environ.get("GTA_TOOLKIT_GAME_DIR", "gta_sa"))
@@ -24,6 +24,8 @@ DEFAULT_RUNTIME = Path(os.environ.get("GTA_TOOLKIT_RUNTIME", str(Path(__file__).
 TASKS = {
     "vehicles": campaign_vehicles.run_campaign,
     "peds": campaign_peds.run_campaign,
+    "vehicle_enter": campaign_vehicle_enter.run_campaign,
+    "pickups": campaign_pickups.run_campaign,
 }
 
 

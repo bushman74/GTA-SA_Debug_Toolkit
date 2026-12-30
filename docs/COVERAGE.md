@@ -11,8 +11,8 @@ toolkit; `[~]` partial; `[ ]` planned.
 | Player state / teleport / health / heading | [x] | Native commands verified in smoke |
 | Weapons: give/select/load model | [x] | API commands; all 47 `eWeaponType` values (0..46) given, selected and active type verified (47/47 PASS, 11.3 s, `tools/campaign_weapons.py`); state returns slot/type/clip/total. Next: firing effects, skills, icons, damage/animations |
 | Peds / skins / models | [x] | `spawn_ped`, `delete_ped`; all 265 spawnable `peds.ide` models spawned/deleted in `tools/campaign_peds.py`; special slots 290-299 verified as placeholders with no default DFF/TXD (275/275 PASS, 10 placeholders, 16.8 s). Custom future skin/model slots still next |
-| Vehicles spawn/delete/warp | [~] | all 212 `vehicles.ide` models spawned/deleted in `tools/campaign_vehicles.py` (212/212 PASS); `warp_vehicle` exists; entering/driving, colours, handling and tuning next |
-| Pickups/objects | [~] | `spawn_pickup`, `spawn_object`, delete; all pickup types and interactions next |
+| Vehicles spawn/delete/warp | [x] | all 212 `vehicles.ide` models spawned/deleted (`campaign_vehicles.py`, 212/212) and spawned/warped/verified/left/deleted (`campaign_vehicle_enter.py`, 212/212); colours, handling and tuning next |
+| Pickups/objects | [~] | `spawn_pickup`/`delete_pickup`: all 23 pickup types created/removed (23/23 PASS); `spawn_object`/`delete_object` exist; all map objects and pickup interactions next |
 | Interiors (all entry exits + glowing upside-down triangle markers) | [x] | `entry_exits` reads live pool (384 entries; 154 interior destinations); `enter_interior` verified over **all 154 interior entries** in `tools/campaign_interiors.py` (154/154 PASS, 28.1 s, 0 failures); `interior_markers` places/refreshes nearest 32 yellow cones via `PlaceMarkerCone` (marker batches tested). Multi-cluster marker sweep / screenshots optional polish |
 | All animations | [ ] | enumerate `animgrp.dat`/IFP blocks, play each via `CAnimManager` |
 | All ped skins/models | [x] | enumerates `peds.ide`; 265 real models spawned/deleted, 10 special placeholder slots verified; dressing/skin variation next |
