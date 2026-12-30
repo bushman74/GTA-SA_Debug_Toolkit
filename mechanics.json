@@ -31,8 +31,8 @@
   "id": "weapons.vision",
   "name": "Night-vision and infrared/thermal vision weapons 44/45 effects",
   "category": "weapons",
-  "status": "gap",
-  "evidence": "weapon give/select covered; visual post-effect not verified",
+  "status": "covered",
+  "evidence": "campaign_vision.py 4/4 PASS (SET_NIGHT_VISION/SET_INFRARED_VISION/SET_HEATHAZE_EFFECT flags + IS_NIGHT_VISION_ACTIVE); weapon 44/45 visual goggles not separately screenshot-checked",
   "notes": "user requested explicitly"
  },
  {

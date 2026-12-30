@@ -1786,6 +1786,17 @@ std::string HandleCommand(const std::string& request) {
         WriteAt<int32_t>(mgr + (uintptr_t)offOption, gi("option", 0));
         return MenuStateJson(false);
     }
+    if (cmd == "vision_state") {
+        uintptr_t nv = SymRelocated("?m_bNightVision@CPostEffects@@2_NA");
+        uintptr_t ir = SymRelocated("?m_bInfraredVision@CPostEffects@@2_NA");
+        uintptr_t hh = SymRelocated("?m_bHeatHazeFX@CPostEffects@@2_NA");
+        if (!nv || !ir || !hh) return ErrJson("CPostEffects vision symbols not found");
+        std::ostringstream o;
+        o << "{\"ok\":true,\"night_vision\":" << (ReadAt<uint8_t>(nv) ? "true" : "false")
+          << ",\"infrared_vision\":" << (ReadAt<uint8_t>(ir) ? "true" : "false")
+          << ",\"heat_haze\":" << (ReadAt<uint8_t>(hh) ? "true" : "false") << "}";
+        return o.str();
+    }
     if (cmd == "stat_get" || cmd == "stat_set") {
         auto getStat = reinterpret_cast<float(__fastcall*)(uint16_t)>(SymRelocated("?GetStatValue@CStats@@SAMG@Z"));
         auto setStat = reinterpret_cast<void(__fastcall*)(uint16_t, float)>(SymRelocated("?SetStatValue@CStats@@SAXGM@Z"));

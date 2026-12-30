@@ -206,3 +206,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `python tools/mechanics_report.py` validates `mechanics.json` (the toolkit's total known-mechanic checklist) and prints totals, per-category coverage, gaps and partial entries.
 
 `tools/campaign_arrest.py` sets wanted level 2, spawns an LAPD cop, issues TASK_CHAR_ARREST_CHAR and verifies the busted fade and police-station respawn (position moves to 1550.68,-1675.49, health 100, $200 fine, weapon removed) — 3/3 PASS.
+
+`tools/campaign_vision.py` toggles SET_NIGHT_VISION / SET_INFRARED_VISION / SET_HEATHAZE_EFFECT and checks `CPostEffects` flags plus IS_NIGHT_VISION_ACTIVE, then restores them — 4/4 PASS.
