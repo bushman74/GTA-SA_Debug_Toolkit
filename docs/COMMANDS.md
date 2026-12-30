@@ -161,3 +161,43 @@ python tools\gtatool.py state
 python tools\gtatool.py cmd state
 python tools\gtatool.py stop <pid>
 ```
+
+## Menus, pad/keyboard overrides and script state
+
+All original `CMenuManager` screens, the native map legend menu and the script-driven `CMenuSystem` menus are
+reachable through these commands. No OS-level keyboard/mouse input is synthesized: pad/key overrides live only in the
+injected process through the `CPad::UpdatePads` hook.
+
+| Command | Arguments | Returns / purpose |
+|---|---|---|
+| `menu_state` | — | current `CMenuManager` state, active screen, current option/entry, key texts |
+| `menu_screens` | `[text=1]` | walk the live `aScreens` table (56 screens), titles and entries with resolved GXT text |
+| `menu_screen_info` | `screen=<0..55>` | one screen's title/entries/targets |
+| `menu_text` | `key=<GXT key>` | resolved text via `CText::Get` (also loads mission text when active) |
+| `menu_open`, `menu_close` | — | request open/close through the menu manager flags |
+| `menu_input` | `[down=] [up=] [enter=] [back=] [leftright=]` | calls the real `CMenuManager::ProcessUserInput` |
+| `menu_option` | `option=<index>` | selects a menu row before real input |
+| `menu_show` | `screen=<0..55> [option=]` | direct screen write (when the game's own auto-transition is not required) |
+| `menu_screen` | `screen=<0..55> [option=]` | `SwitchToNewScreen` transition |
+| `menu_state` | — | includes `displaying_map`, `in_options`, entries and key names |
+| `pad_state` | — | `CPad::GetPad(0)` Mode, DisablePlayerControls, NewState/OldState fields, keyboard state |
+| `pad_set` | `ButtonCross=255 LeftShoulder2=255 ...` | persistent in-process CPad NewState override applied by the UpdatePads hook; preserves JustDown/JustUp edges |
+| `pad_clear` | — | drops all pad overrides (next UpdatePads produces the release edge) |
+| `key_set` / `key_clear` | `key=tab|space|enter|esc|up|down|left|right|<char>` | writes `CPad::TempKeyState` before UpdatePads so controller-config mappings (e.g. Tab -> PED_ANSWER_PHONE -> LeftShoulder1) see real keyboard actions |
+| `script_global` | `index=<bit offset> [value=] [fvalue=] [text=]` | read/write `CTheScripts::ScriptSpace` global variables |
+| `script_local` | `index=<n> [value=] [fvalue=] [name=<script>]` | read/write active mission or named script locals (mission array or streamed/main script locals) |
+| `script_goto` | `rel=<offset> [name=<script>]` | park/redirect a mission or named script PC (supports main.scm's null base -> ScriptSpace) |
+| `script_patch` | `rel=<offset> hex=<bytes> [name=<script>]` | test instrumentation of loaded script bytes (used to freeze menu blocks for inspection) |
+| `script_hold` | — | parks a mission in its unused tail with a WAIT loop (keeps menu/mission alive) |
+| `mission_menu` | `index=<mission> start_rel=<rel> [patch_rel=] [text=<table>]` | loads main.scm mission bytes, optional mission text, patches a WAIT loop, starts at a menu block |
+| `script_menu_state` | — | live `CMenuSystem` menus: id, type, header, input, total, columns, selected/option, items, per-column data, grid_colors for MENU_TYPE_GRID |
+| `script_menu_select` | `item=<index|grid cell> [id=] [accept=1]` | changes CurrentSelectedItem (and resets CurrentOptionInUse unless accept=1) |
+| `script_menu_clear` | — | calls `CMenuSystem::SwitchOffMenu` for live menus |
+| `anim_active` | `name=<anim> block=<ifp>` | tests whether the player's clump has an active `CAnimBlendAssociation` for the animation |
+| `camera_set` | `[mode=] [front=fx fy fz] [source=sx sy sz]` | writes active `CCam` fields; returns mode and LookingLeft/Right |
+| `driveby_driver` | `side=left|right` | temporary pad/camera call into `CVehicle::DoDriveByShootings` (diagnostic helper) |
+| `driveby_task_step` | — | sets camera mode 55, calls `CTaskSimpleGangDriveBy::ProcessPed` for the active TASK_DRIVE_BY |
+| `driveby_task_fire` | — | sets camera mode 55 and calls the active drive-by task's `FireGun`, reporting ammo before/after |
+| `clothes_state` | — | reads ped model/texture hashes, fat and strength |
+| `script_menu_clear` | — | closes live script menus |
+

@@ -891,7 +891,17 @@ std::string StateJson() {
     int handle = GetPedRefFn(p);
     float health = FieldFloat(p, "CPed", "m_nHealth", 1700);
     float armour = FieldFloat(p, "CPed", "m_nArmour", 1708);
-    int money = FieldInt(p, "CPed", "m_MoneyCarried", 2338) & 0xFFFF;
+    int money = 0;
+    {
+        uintptr_t players = SymRelocated("?Players@CWorld@@2PAVCPlayerInfo@@A");
+        uintptr_t focusAddr = SymRelocated("?PlayerInFocus@CWorld@@2EA");
+        int focus = focusAddr ? (int)(*reinterpret_cast<uint8_t*>(focusAddr)) : 0;
+        if (focus < 0 || focus > 3) focus = 0;
+        int stride = ClassSize("CPlayerInfo", 464);
+        int scoreOff = FieldOffset("CPlayerInfo", "Score", 240);
+        if (players && stride > 0) money = ReadAt<int32_t>(players + (uintptr_t)focus * (uintptr_t)stride + (uintptr_t)scoreOff);
+        else money = FieldInt(p, "CPed", "m_MoneyCarried", 2338) & 0xFFFF;
+    }
     int model = FieldInt(p, "CEntity", "m_nModelIndex", 46) & 0xFFFF;
     int area = (int8_t)FieldInt(p, "CEntity", "m_areaCode", 67);
     int pedState = FieldInt(p, "CPed", "m_nPedState", 1684);
@@ -931,6 +941,402 @@ std::string StateJson() {
 
 std::string ErrJson(const std::string& e) { return "{\"ok\":false,\"error\":" + JsonStr(e) + "}"; }
 
+// --------------------------------------------------------------------------------------
+// Original frontend menus (CMenuManager) and script menus (CMenuSystem)
+// --------------------------------------------------------------------------------------
+std::string CStringAt(uintptr_t addr, int maxLen) {
+    std::string s;
+    for (int i = 0; i < maxLen; ++i) {
+        char c = ReadAt<char>(addr + (uintptr_t)i);
+        if (!c) break;
+        s.push_back(c);
+    }
+    return s;
+}
+
+const char* TextGet(const char* key) {
+    static auto get = reinterpret_cast<const char* (__fastcall*)(void*, const char*)>(
+        SymRelocated("?Get@CText@@QEAAPEADPEBD@Z"));
+    static uintptr_t text = SymRelocated("?TheText@@3VCText@@A");
+    if (!get || !text || !key || !*key) return nullptr;
+    return get((void*)text, key);
+}
+
+uintptr_t ScreensTable() {
+    uintptr_t sym = SymRelocated("aScreens");
+    uintptr_t p = sym ? ReadAt<uintptr_t>(sym) : 0;
+    uintptr_t base = (uintptr_t)GetModuleHandleW(nullptr);
+    if (p && p < base) p = base + (p - g_headerBase);
+    if (!p) p = SymRelocated("aScreensPC");
+    return p;
+}
+
+std::string MenuEntriesJson(uintptr_t base, bool withText) {
+    int offAction = FieldOffset("sMenuEntry", "m_nAction", 0);
+    int offName = FieldOffset("sMenuEntry", "m_szName", 1);
+    int offTextType = FieldOffset("sMenuEntry", "m_nTextType", 9);
+    int offTarget = FieldOffset("sMenuEntry", "m_nTargetMenu", 10);
+    int offX = FieldOffset("sMenuEntry", "m_nX", 12);
+    int offY = FieldOffset("sMenuEntry", "m_nY", 14);
+    int offAlign = FieldOffset("sMenuEntry", "m_nAlign", 16);
+    int stride = ClassSize("sMenuEntry", 18);
+    std::ostringstream o;
+    o << "[";
+    bool first = true;
+    for (int i = 0; i < 12; ++i) {
+        uintptr_t e = base + (uintptr_t)offName + (uintptr_t)i * (uintptr_t)stride;
+        int action = (int)(uint8_t)ReadAt<uint8_t>(e + (uintptr_t)(offAction - offName));
+        int textType = (int)(int8_t)ReadAt<int8_t>(e + (uintptr_t)(offTextType - offName));
+        int target = (int)(int8_t)ReadAt<int8_t>(e + (uintptr_t)(offTarget - offName));
+        int x = (int)ReadAt<int16_t>(e + (uintptr_t)(offX - offName));
+        int y = (int)ReadAt<int16_t>(e + (uintptr_t)(offY - offName));
+        int align = (int)(int8_t)ReadAt<int8_t>(e + (uintptr_t)(offAlign - offName));
+        char keyChars[16] = {};
+        for (int k = 0; k < 8; ++k) keyChars[k] = ReadAt<char>(e + (uintptr_t)k);
+        std::string key(keyChars);
+        if (action == 0 && key.empty()) continue;
+        if (!first) o << ",";
+        first = false;
+        const char* text = (withText && !key.empty()) ? TextGet(key.c_str()) : nullptr;
+        o << "{\"index\":" << i << ",\"action\":" << action << ",\"key\":" << JsonStr(key)
+          << ",\"text\":" << (text ? JsonStr(text) : "null")
+          << ",\"textType\":" << textType << ",\"target\":" << target
+          << ",\"x\":" << x << ",\"y\":" << y << ",\"align\":" << align << "}";
+    }
+    o << "]";
+    return o.str();
+}
+
+std::string MenuScreenJson(uintptr_t table, int screen, bool withText) {
+    int stride = ClassSize("sMenuScreen", 226);
+    uintptr_t base = table + (uintptr_t)screen * (uintptr_t)stride;
+    int offTitle = FieldOffset("sMenuScreen", "m_szTitle", 0);
+    int offParent = FieldOffset("sMenuScreen", "m_nParentScreen", 8);
+    int offParentOpt = FieldOffset("sMenuScreen", "m_nParentOption", 9);
+    int offEntries = FieldOffset("sMenuScreen", "m_aEntries", 10);
+    char titleChars[16] = {};
+    for (int k = 0; k < 8; ++k) titleChars[k] = ReadAt<char>(base + (uintptr_t)offTitle + (uintptr_t)k);
+    std::string title(titleChars);
+    int parent = (int)(int8_t)ReadAt<int8_t>(base + (uintptr_t)offParent);
+    int parentOpt = (int)(int8_t)ReadAt<int8_t>(base + (uintptr_t)offParentOpt);
+    const char* text = (withText && !title.empty()) ? TextGet(title.c_str()) : nullptr;
+    std::ostringstream o;
+    o << "{\"screen\":" << screen << ",\"titleKey\":" << JsonStr(title)
+      << ",\"title\":" << (text ? JsonStr(text) : "null")
+      << ",\"parent\":" << parent << ",\"parentOption\":" << parentOpt
+      << ",\"entries\":" << MenuEntriesJson(base + (uintptr_t)offEntries, withText) << "}";
+    return o.str();
+}
+
+std::string MenuStateJson(bool full) {
+    uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+    if (!mgr) return ErrJson("FrontEndMenuManager symbol not found");
+    auto off = [](const char* f, int fb) { return FieldOffset("CMenuManager", f, fb); };
+    bool active = ReadAt<uint8_t>(mgr + (uintptr_t)off("m_bMenuActive", 88)) != 0;
+    bool mainMenu = ReadAt<uint8_t>(mgr + (uintptr_t)off("m_MainMenu", 241)) != 0;
+    bool inOptions = ReadAt<uint8_t>(mgr + (uintptr_t)off("InOptionsMenu", 116)) != 0;
+    bool map = ReadAt<uint8_t>(mgr + (uintptr_t)off("DisplayingMap", 85)) != 0;
+    bool textures = ReadAt<uint8_t>(mgr + (uintptr_t)off("TexturesLoaded", 472)) != 0;
+    bool wantsOpen = ReadAt<uint8_t>(mgr + (uintptr_t)off("m_bWantsToOpenMenu", 47)) != 0;
+    bool wantsClose = ReadAt<uint8_t>(mgr + (uintptr_t)off("m_bWantsToCloseMenu", 46)) != 0;
+    int screen = (int)(int8_t)ReadAt<int8_t>(mgr + (uintptr_t)off("CurrentScreen", 473));
+    int prev = (int)(int8_t)ReadAt<int8_t>(mgr + (uintptr_t)off("PreviousScreen", 474));
+    int option = ReadAt<int32_t>(mgr + (uintptr_t)off("CurrentOption", 80));
+    int helper = ReadAt<int32_t>(mgr + (uintptr_t)off("CurrentHelperMessage", 7060));
+    int lang = ReadAt<uint8_t>(mgr + (uintptr_t)off("m_PrefsLanguage", 128));
+    int maxScreen = 56;
+    bool validScreen = screen >= 0 && screen < maxScreen;
+    std::ostringstream o;
+    o << "{\"ok\":true,\"active\":" << (active ? "true" : "false")
+      << ",\"main_menu\":" << (mainMenu ? "true" : "false")
+      << ",\"in_options\":" << (inOptions ? "true" : "false")
+      << ",\"displaying_map\":" << (map ? "true" : "false")
+      << ",\"textures_loaded\":" << (textures ? "true" : "false")
+      << ",\"wants_open\":" << (wantsOpen ? "true" : "false")
+      << ",\"wants_close\":" << (wantsClose ? "true" : "false")
+      << ",\"current_screen\":" << screen << ",\"previous_screen\":" << prev
+      << ",\"current_option\":" << option << ",\"helper\":" << helper << ",\"language\":" << lang;
+    uintptr_t table = ScreensTable();
+    if (validScreen && table) {
+        o << ",\"screen\":" << MenuScreenJson(table, screen, true);
+        // convenience fields for current option
+        int stride = ClassSize("sMenuEntry", 18);
+        uintptr_t entBase = table + (uintptr_t)screen * (uintptr_t)ClassSize("sMenuScreen", 226)
+                            + (uintptr_t)FieldOffset("sMenuScreen", "m_aEntries", 10);
+        if (option >= 0 && option < 12) {
+            uintptr_t e = entBase + (uintptr_t)option * (uintptr_t)stride;
+            char keyChars[16] = {};
+            for (int k = 0; k < 8; ++k) keyChars[k] = ReadAt<char>(e + (uintptr_t)FieldOffset("sMenuEntry", "m_szName", 1) + (uintptr_t)k);
+            std::string key(keyChars);
+            int action = (int)(uint8_t)ReadAt<uint8_t>(e + (uintptr_t)FieldOffset("sMenuEntry", "m_nAction", 0));
+            o << ",\"current_entry\":{\"index\":" << option << ",\"action\":" << action << ",\"key\":" << JsonStr(key) << "}";
+        }
+    }
+    o << "}";
+    return o.str();
+}
+
+std::string MenuScreensJson(bool withText) {
+    uintptr_t table = ScreensTable();
+    if (!table) return ErrJson("aScreens table not found");
+    std::ostringstream o;
+    o << "{\"ok\":true,\"count\":56,\"screens\":[";
+    for (int i = 0; i < 56; ++i) {
+        if (i) o << ",";
+        o << MenuScreenJson(table, i, withText);
+    }
+    o << "]}";
+    return o.str();
+}
+
+std::string ScriptMenuStateJson() {
+    uintptr_t inUseSym = SymRelocated("?MenuInUse@CMenuSystem@@2PAEA");
+    uintptr_t numSym = SymRelocated("?MenuNumber@@3PAPEAVCSelectableMenu@@A");
+    uintptr_t curSym = SymRelocated("?CurrentMenuInUse@CMenuSystem@@2CA");
+    if (!inUseSym || !numSym) return ErrJson("CMenuSystem symbols not found");
+    int stride = ClassSize("CSelectableMenu", 1048);
+    auto off = [](const char* f, int fb) { return FieldOffset("CSelectableMenu", f, fb); };
+    int offType = off("type", 64), offItem = off("Item", 65), offHeader = off("MainHeader", 972);
+    int offItemActive = off("ItemActive", 982), offFirstNum = off("FirstNumberToInsert", 548);
+    int offTotalItems = off("TotalItemsInThisMenu", 1014), offTotalCols = off("TotalColumnsInThisMenu", 1015);
+    int offInput = off("InputEnabled", 1016), offSelected = off("CurrentSelectedItem", 1045);
+    int offOption = off("CurrentOptionInUse", 1046);
+    int current = (int)(int8_t)ReadAt<int8_t>(curSym);
+    std::ostringstream o;
+    o << "{\"ok\":true,\"current\":" << current << ",\"menus\":[";
+    bool first = true;
+    for (int id = 0; id < 2; ++id) {
+        bool used = ReadAt<uint8_t>(inUseSym + (uintptr_t)id) != 0;
+        uintptr_t m = used ? ReadAt<uintptr_t>(numSym + (uintptr_t)id * sizeof(uintptr_t)) : 0;
+        if (!used || !m) continue;
+        if (!first) o << ",";
+        first = false;
+        int type = (int)ReadAt<uint8_t>(m + (uintptr_t)offType);
+        int total = (int)ReadAt<uint8_t>(m + (uintptr_t)offTotalItems);
+        int cols = (int)ReadAt<uint8_t>(m + (uintptr_t)offTotalCols);
+        int sel = (int)(int8_t)ReadAt<int8_t>(m + (uintptr_t)offSelected);
+        int opt = (int)(int8_t)ReadAt<int8_t>(m + (uintptr_t)offOption);
+        bool input = ReadAt<uint8_t>(m + (uintptr_t)offInput) != 0;
+        char header[16] = {};
+        for (int k = 0; k < 10; ++k) header[k] = ReadAt<char>(m + (uintptr_t)offHeader + (uintptr_t)k);
+        o << "{\"id\":" << id << ",\"ptr\":\"" << [&]{ char b[32]; snprintf(b, sizeof(b), "0x%llX", (unsigned long long)m); return std::string(b); }()
+          << "\",\"type\":" << type << ",\"header\":" << JsonStr(std::string(header))
+          << ",\"input\":" << (input ? "true" : "false") << ",\"total\":" << total << ",\"columns\":" << cols
+          << ",\"selected\":" << sel << ",\"option\":" << opt;
+        if (type == 1) {
+            // Grid menu: the first 64 bytes are the car-colour indexes of its cells (8x8).
+            o << ",\"grid_colors\":[";
+            for (int i = 0; i < 64; ++i) {
+                if (i) o << ",";
+                o << (int)ReadAt<uint8_t>(m + (uintptr_t)i);
+            }
+            o << "],\"items\":[],\"columns_data\":[]}";
+            continue;
+        }
+        o << ",\"items\":[";
+        for (int i = 0; i < 12; ++i) {
+            if (i) o << ",";
+            char text[16] = {};
+            for (int k = 0; k < 10; ++k) text[k] = ReadAt<char>(m + (uintptr_t)offItem + (uintptr_t)i * 10 + (uintptr_t)k);
+            bool active = ReadAt<uint8_t>(m + (uintptr_t)offItemActive + (uintptr_t)i) != 0;
+            int firstNum = ReadAt<int32_t>(m + (uintptr_t)offFirstNum + (uintptr_t)i * 4);
+            o << "{\"index\":" << i << ",\"text\":" << JsonStr(std::string(text))
+              << ",\"active\":" << (active ? "true" : "false") << ",\"first\":" << firstNum << "}";
+        }
+        o << "],\"columns_data\":[";
+        for (int col = 0; col < cols && col < 4; ++col) {
+            if (col) o << ",";
+            char chead[16] = {};
+            int offColHead = FieldOffset("CSelectableMenu", "ColumnHeader", 932);
+            if (offColHead >= 0)
+                for (int k = 0; k < 10; ++k) chead[k] = ReadAt<char>(m + (uintptr_t)offColHead + (uintptr_t)col * 10 + (uintptr_t)k);
+            o << "{\"header\":" << JsonStr(std::string(chead)) << ",\"items\":[";
+            for (int row = 0; row < 12 && row < total; ++row) {
+                if (row) o << ",";
+                char text[16] = {};
+                for (int k = 0; k < 10; ++k)
+                    text[k] = ReadAt<char>(m + (uintptr_t)offItem + (uintptr_t)(col * 12 + row) * 10 + (uintptr_t)k);
+                int firstNum = ReadAt<int32_t>(m + (uintptr_t)offFirstNum + (uintptr_t)(col * 12 + row) * 4);
+                int secondNum = ReadAt<int32_t>(m + (uintptr_t)FieldOffset("CSelectableMenu", "SecondNumberToInsert", 740) + (uintptr_t)(col * 12 + row) * 4);
+                o << "{\"text\":" << JsonStr(std::string(text)) << ",\"first\":" << firstNum << ",\"second\":" << secondNum << "}";
+            }
+            o << "]}";
+        }
+        o << "]}";
+    }
+    o << "]}";
+    return o.str();
+}
+
+
+
+uintptr_t PadPtr();
+
+struct PadFieldDef { const char* name; int fallback; };
+constexpr int kPadFieldCount = 24;
+const PadFieldDef kPadFields[kPadFieldCount] = {
+    {"LeftStickX", 0}, {"LeftStickY", 2}, {"RightStickX", 4}, {"RightStickY", 6},
+    {"LeftShoulder1", 8}, {"LeftShoulder2", 10}, {"RightShoulder1", 12}, {"RightShoulder2", 14},
+    {"DPadUp", 16}, {"DPadDown", 18}, {"DPadLeft", 20}, {"DPadRight", 22}, {"Start", 24}, {"Select", 26},
+    {"ButtonSquare", 28}, {"ButtonTriangle", 30}, {"ButtonCross", 32}, {"ButtonCircle", 34},
+    {"ShockButtonL", 36}, {"ShockButtonR", 38}, {"m_bChatIndicated", 40}, {"m_bPedWalk", 42},
+    {"m_bVehicleMouseLook", 44}, {"m_bRadioTrackSkip", 46},
+};
+int16_t g_padOverride[kPadFieldCount] = {};
+uint8_t g_padOverrideOn[kPadFieldCount] = {};
+int g_padFieldOff[kPadFieldCount] = {};
+int16_t g_keyOverride[16] = {};
+int g_keyFieldOff[16] = {};
+uint8_t g_keyOverrideOn[16] = {};
+int g_keyCount = 0;
+uintptr_t g_padUpdateAddr = 0;
+uint8_t g_padOriginal[14] = {};
+bool g_padHookInstalled = false;
+
+int KeyFieldOffset(const std::string& name) {
+    int ascii = FieldOffset("CKeyboardState", "kAscii", 24);
+    if (name.size() == 1) return ascii + (int)(unsigned char)name[0] * 2;
+    if (name == "space") return ascii + 32 * 2;
+    struct K { const char* n; const char* f; int fb; };
+    static const K table[] = {
+        {"tab", "kTAB", 598}, {"enter", "kENTER", 602}, {"numpad_enter", "kNUMPAD_ENTER", 572},
+        {"esc", "kESC", 536}, {"up", "kUP", 550}, {"down", "kDOWN", 552},
+        {"left", "kLEFT", 554}, {"right", "kRIGHT", 556}, {"backspace", "kBACKSP", 596},
+        {"lshift", "kLSHIFT", 604}, {"rshift", "kRSHIFT", 606}, {"lalt", "kLALT", 614},
+        {"lctrl", "kLCTRL", 610}, {"f1", "kFunc", 0},
+    };
+    for (const auto& k : table) {
+        if (name == k.n) {
+            if (std::string(k.n) == "f1") return 0;
+            return FieldOffset("CKeyboardState", k.f, k.fb);
+        }
+    }
+    return -1;
+}
+void ApplyKeyOverridesToTemp() {
+    uintptr_t temp = SymRelocated("?TempKeyState@CPad@@2VCKeyboardState@@A");
+    if (!temp) return;
+    for (int i = 0; i < g_keyCount; ++i) {
+        if (!g_keyOverrideOn[i]) continue;
+        int off = g_keyFieldOff[i];
+        if (off >= 0) memcpy((void*)(temp + (uintptr_t)off), &g_keyOverride[i], sizeof(int16_t));
+    }
+}
+
+void __fastcall PadUpdateHook();
+void PadWriteJump() {
+    if (!g_padUpdateAddr) return;
+    uint8_t code[14] = {0xFF, 0x25, 0x00, 0x00, 0x00, 0x00};
+    void* dest = (void*)&PadUpdateHook;
+    memcpy(code + 6, &dest, sizeof(dest));
+    memcpy((void*)g_padUpdateAddr, code, sizeof(code));
+    FlushInstructionCache(GetCurrentProcess(), (void*)g_padUpdateAddr, sizeof(code));
+}
+void ApplyPadOverrides() {
+    uintptr_t pad = PadPtr();
+    if (!pad) return;
+    int newOff = FieldOffset("CPad", "NewState", 0);
+    for (int i = 0; i < kPadFieldCount; ++i) {
+        if (!g_padFieldOff[i]) g_padFieldOff[i] = FieldOffset("CControllerState", kPadFields[i].name, kPadFields[i].fallback);
+        if (g_padOverrideOn[i]) {
+            int16_t v = g_padOverride[i];
+            memcpy((void*)(pad + (uintptr_t)newOff + (uintptr_t)g_padFieldOff[i]), &v, sizeof(v));
+        }
+    }
+}
+void __fastcall PadUpdateHook() {
+    ApplyKeyOverridesToTemp();
+    memcpy((void*)g_padUpdateAddr, g_padOriginal, sizeof(g_padOriginal));
+    ((void (__cdecl*)())g_padUpdateAddr)();
+    PadWriteJump();
+    ApplyPadOverrides();
+}
+void InstallPadHook() {
+    if (g_padHookInstalled) return;
+    g_padUpdateAddr = SymRelocated("?UpdatePads@CPad@@SAXXZ");
+    if (!g_padUpdateAddr) return;
+    DWORD old = 0;
+    if (!VirtualProtect((void*)g_padUpdateAddr, 14, PAGE_EXECUTE_READWRITE, &old)) return;
+    memcpy(g_padOriginal, (void*)g_padUpdateAddr, sizeof(g_padOriginal));
+    PadWriteJump();
+    g_padHookInstalled = true;
+    for (int i = 0; i < kPadFieldCount; ++i)
+        g_padFieldOff[i] = FieldOffset("CControllerState", kPadFields[i].name, kPadFields[i].fallback);
+    Log("pad: override hook installed at 0x%llX", (unsigned long long)g_padUpdateAddr);
+}
+
+uintptr_t PadPtr() {
+    static auto get = reinterpret_cast<uintptr_t(__fastcall*)(int)>(SymRelocated("?GetPad@CPad@@SAPEAV1@H@Z"));
+    return get ? get(0) : 0;
+}
+
+std::string PadStateJson() {
+    uintptr_t pad = PadPtr();
+    if (!pad) return ErrJson("GetPad(0) unavailable");
+    auto off = [](const char* f, int fb) { return FieldOffset("CControllerState", f, fb); };
+    auto offp = [](const char* f, int fb) { return FieldOffset("CPad", f, fb); };
+    std::ostringstream o;
+    o << "{\"ok\":true,\"pad\":{\"mode\":" << (int)ReadAt<int16_t>(pad + (uintptr_t)offp("Mode", 266))
+      << ",\"disable_controls\":" << (int)ReadAt<int16_t>(pad + (uintptr_t)offp("DisablePlayerControls", 270))
+      << ",\"new\":{";
+    static const char* const fields[] = {
+        "LeftStickX", "LeftStickY", "RightStickX", "RightStickY", "LeftShoulder1", "LeftShoulder2",
+        "RightShoulder1", "RightShoulder2", "DPadUp", "DPadDown", "DPadLeft", "DPadRight", "Start", "Select",
+        "ButtonSquare", "ButtonTriangle", "ButtonCross", "ButtonCircle", "ShockButtonL", "ShockButtonR",
+        "m_bChatIndicated", "m_bPedWalk", "m_bVehicleMouseLook", "m_bRadioTrackSkip"};
+    for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
+        if (i) o << ",";
+        int fo = off(fields[i], (int)i * 2);
+        o << "\"" << fields[i] << "\":" << (int)ReadAt<int16_t>(pad + (uintptr_t)fo);
+    }
+    o << "},\"old\":{";
+    int stride = ClassSize("CControllerState", 48);
+    for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
+        if (i) o << ",";
+        int fo = off(fields[i], (int)i * 2);
+        o << "\"" << fields[i] << "\":" << (int)ReadAt<int16_t>(pad + (uintptr_t)stride + (uintptr_t)fo);
+    }
+    o << "}},\"keys\":{";
+    uintptr_t nk = SymRelocated("?NewKeyState@CPad@@2VCKeyboardState@@A");
+    uintptr_t ok = SymRelocated("?OldKeyState@CPad@@2VCKeyboardState@@A");
+    int kenter = FieldOffset("CKeyboardState", "kENTER", 602);
+    int kdown = FieldOffset("CKeyboardState", "kDOWN", 552);
+    int kup = FieldOffset("CKeyboardState", "kUP", 550);
+    int kleft = FieldOffset("CKeyboardState", "kLEFT", 554);
+    int kright = FieldOffset("CKeyboardState", "kRIGHT", 556);
+    int kesc = FieldOffset("CKeyboardState", "kESC", 536);
+    o << "\"enter\":[" << (int)ReadAt<int16_t>(nk + (uintptr_t)kenter) << "," << (int)ReadAt<int16_t>(ok + (uintptr_t)kenter) << "]"
+      << ",\"down\":[" << (int)ReadAt<int16_t>(nk + (uintptr_t)kdown) << "," << (int)ReadAt<int16_t>(ok + (uintptr_t)kdown) << "]"
+      << ",\"up\":[" << (int)ReadAt<int16_t>(nk + (uintptr_t)kup) << "," << (int)ReadAt<int16_t>(ok + (uintptr_t)kup) << "]"
+      << ",\"left\":[" << (int)ReadAt<int16_t>(nk + (uintptr_t)kleft) << "," << (int)ReadAt<int16_t>(ok + (uintptr_t)kleft) << "]"
+      << ",\"right\":[" << (int)ReadAt<int16_t>(nk + (uintptr_t)kright) << "," << (int)ReadAt<int16_t>(ok + (uintptr_t)kright) << "]"
+      << ",\"esc\":[" << (int)ReadAt<int16_t>(nk + (uintptr_t)kesc) << "," << (int)ReadAt<int16_t>(ok + (uintptr_t)kesc) << "]}}";
+    return o.str();
+}
+
+std::string MenuScreenInfoJson(int screen) {
+    if (screen < 0 || screen >= 56) return ErrJson("screen out of range");
+    uintptr_t table = ScreensTable();
+    if (!table) return ErrJson("aScreens table not found");
+    return std::string("{\"ok\":true,\"info\":") + MenuScreenJson(table, screen, true) + "}";
+}
+std::string ScriptMenuSelectJson(int id, int item, bool accept = false) {
+    uintptr_t inUseSym = SymRelocated("?MenuInUse@CMenuSystem@@2PAEA");
+    uintptr_t numSym = SymRelocated("?MenuNumber@@3PAPEAVCSelectableMenu@@A");
+    if (!inUseSym || !numSym) return ErrJson("CMenuSystem symbols not found");
+    if (id < 0 || id >= 2) return ErrJson("script menu id out of range");
+    if (ReadAt<uint8_t>(inUseSym + (uintptr_t)id) == 0) return ErrJson("script menu is not open");
+    uintptr_t m = ReadAt<uintptr_t>(numSym + (uintptr_t)id * sizeof(uintptr_t));
+    if (!m) return ErrJson("script menu pointer null");
+    int total = (int)ReadAt<uint8_t>(m + (uintptr_t)FieldOffset("CSelectableMenu", "TotalItemsInThisMenu", 1014));
+    if (item < 0 || item >= total) return ErrJson("script menu item out of range");
+    int offSelected = FieldOffset("CSelectableMenu", "CurrentSelectedItem", 1045);
+    int offOption = FieldOffset("CSelectableMenu", "CurrentOptionInUse", 1046);
+    WriteAt<int8_t>(m + (uintptr_t)offSelected, (int8_t)item);
+    WriteAt<int8_t>(m + (uintptr_t)offOption, accept ? (int8_t)item : (int8_t)-99);
+    return ScriptMenuStateJson();
+}
+
 std::string RunHighLevelScript(const ScriptBuf& sb, std::vector<uint16_t> outs, int* condOut = nullptr) {
     ScriptResult r = RunScriptBytes(sb.code, false);
     if (!r.ok) return ErrJson(r.error);
@@ -943,6 +1349,250 @@ std::string RunHighLevelScript(const ScriptBuf& sb, std::vector<uint16_t> outs, 
     return o.str();
 }
 
+
+
+void ReadWeaponAmmo(void* ped, int& type, int& clip, int& total) {
+    type = clip = total = 0;
+    if (!ped) return;
+    int curSlot = (int)(int8_t)ReadAt<int8_t>((uintptr_t)ped + (uintptr_t)FieldOffset("CPed", "m_nCurrentWeapon", 2260));
+    int slotsOff = FieldOffset("CPed", "m_WeaponSlots", 1832);
+    int wStride = ClassSize("CWeapon", 32);
+    if (curSlot >= 0 && curSlot < 13) {
+        uintptr_t w = (uintptr_t)ped + (uintptr_t)slotsOff + (uintptr_t)curSlot * (uintptr_t)wStride;
+        type = (int)ReadAt<int32_t>(w + (uintptr_t)FieldOffset("CWeapon", "m_eWeaponType", 0));
+        clip = ReadAt<int32_t>(w + (uintptr_t)FieldOffset("CWeapon", "m_nAmmoInClip", 8));
+        total = ReadAt<int32_t>(w + (uintptr_t)FieldOffset("CWeapon", "m_nAmmoTotal", 12));
+    }
+}
+
+std::string AnimActiveJson(const std::map<std::string, std::string>& args) {
+    auto itB = args.find("block"), itN = args.find("name");
+    std::string block = itB == args.end() ? "ped" : itB->second;
+    std::string name = itN == args.end() ? "" : itN->second;
+    if (name.empty()) return ErrJson("anim_active needs name=");
+    void* p = FindPlayerPedFn();
+    if (!p) return ErrJson("no player");
+    void* clump = ReadAt<void*>((uintptr_t)p + (uintptr_t)FieldOffset("CEntity", "m_pRwObject", 32));
+    if (!clump) return ErrJson("player has no clump");
+    static auto getIdx = reinterpret_cast<int(__fastcall*)(const char*)>(SymRelocated("?GetAnimationBlockIndex@CAnimManager@@SAHPEBD@Z"));
+    static auto getAnim = reinterpret_cast<void*(__fastcall*)(const char*, const void*)>(SymRelocated("?GetAnimation@CAnimManager@@SAPEAVCAnimBlendHierarchy@@PEBDPEBVCAnimBlock@@@Z"));
+    uintptr_t blocksBase = SymRelocated("CAnimManager::ms_aAnimBlocks");
+    if (!getIdx || !getAnim || !blocksBase) return ErrJson("animation symbols not found");
+    int idx = getIdx(block.c_str());
+    if (idx < 0) return ErrJson("animation block not registered");
+    int strideB = ClassSize("CAnimBlock", 32);
+    void* h = getAnim(name.c_str(), (void*)(blocksBase + (uintptr_t)idx * (uintptr_t)strideB));
+    if (!h) return std::string("{\"ok\":true,\"found\":false,\"exists\":false,\"block\":\"") + JsonEscape(block) + "\",\"name\":\"" + JsonEscape(name) + "\"}";
+    static auto first = reinterpret_cast<void*(*)(void*)>(SymRelocated("?RpAnimBlendClumpGetFirstAssociation@@YAPEAVCAnimBlendAssociation@@PEAURpClump@@@Z"));
+    static auto next = reinterpret_cast<void*(*)(void*)>(SymRelocated("?RpAnimBlendGetNextAssociation@@YAPEAVCAnimBlendAssociation@@PEAV1@@Z"));
+    bool found = false; float blend = 0.0f, delta = 0.0f, t = 0.0f; int total = 0;
+    if (first && next) {
+        for (void* a = first(clump); a; a = next(a)) {
+            ++total;
+            uintptr_t ah = ReadAt<uintptr_t>((uintptr_t)a + (uintptr_t)FieldOffset("CAnimBlendAssociation", "m_pAnimBlendHierarchy", 40));
+            if (ah == (uintptr_t)h) {
+                found = true;
+                float ba = ReadAt<float>((uintptr_t)a + (uintptr_t)FieldOffset("CAnimBlendAssociation", "m_fBlendAmount", 48));
+                float bd = ReadAt<float>((uintptr_t)a + (uintptr_t)FieldOffset("CAnimBlendAssociation", "m_fBlendDelta", 52));
+                float ct = ReadAt<float>((uintptr_t)a + (uintptr_t)FieldOffset("CAnimBlendAssociation", "m_fCurrentTime", 56));
+                if (ba > blend) blend = ba, delta = bd, t = ct;
+            }
+        }
+    }
+    std::ostringstream o;
+    o << "{\"ok\":true,\"found\":" << (found ? "true" : "false") << ",\"exists\":true,\"active\":"
+      << ((found && blend > 0.01f) ? "true" : "false")
+      << ",\"block\":\"" << JsonEscape(block) << "\",\"name\":\"" << JsonEscape(name)
+      << "\",\"blend\":" << JsonNum(blend) << ",\"delta\":" << JsonNum(delta)
+      << ",\"time\":" << JsonNum(t) << ",\"associations\":" << total << "}";
+    return o.str();
+}
+
+uintptr_t TheCameraPtr() { return SymRelocated("?TheCamera@@3VCCamera@@A"); }
+
+uintptr_t ActiveCamPtr() {
+    uintptr_t cam = TheCameraPtr();
+    if (!cam) return 0;
+    int active = (int)ReadAt<uint8_t>(cam + (uintptr_t)FieldOffset("CCamera", "ActiveCam", 97));
+    int camsBase = FieldOffset("CCamera", "Cams", 384);
+    if (active < 0 || active >= 4) active = 0;
+    return cam + (uintptr_t)camsBase + (uintptr_t)active * (uintptr_t)ClassSize("CCam", 576);
+}
+
+std::string CameraSetJson(const std::map<std::string, std::string>& args) {
+    uintptr_t cc = ActiveCamPtr();
+    if (!cc) return ErrJson("camera not found");
+    auto it = args.find("mode");
+    if (it != args.end()) WriteAt<int32_t>(cc + (uintptr_t)FieldOffset("CCam", "Mode", 12), atoi(it->second.c_str()));
+    auto getf = [&](const char* k) -> float {
+        auto i = args.find(k);
+        return i == args.end() ? 0.0f : (float)atof(i->second.c_str());
+    };
+    if (args.count("fx") || args.count("fy") || args.count("fz")) {
+        uintptr_t f = cc + (uintptr_t)FieldOffset("CCam", "Front", 388);
+        WriteAt<float>(f + 0, getf("fx")); WriteAt<float>(f + 4, getf("fy")); WriteAt<float>(f + 8, getf("fz"));
+    }
+    if (args.count("sx") || args.count("sy") || args.count("sz")) {
+        uintptr_t f = cc + (uintptr_t)FieldOffset("CCam", "Source", 400);
+        WriteAt<float>(f + 0, getf("sx")); WriteAt<float>(f + 4, getf("sy")); WriteAt<float>(f + 8, getf("sz"));
+    }
+    int mode = ReadAt<int32_t>(cc + (uintptr_t)FieldOffset("CCam", "Mode", 12));
+    int ll = ReadAt<uint8_t>(cc + (uintptr_t)FieldOffset("CCam", "LookingLeft", 8));
+    int lr = ReadAt<uint8_t>(cc + (uintptr_t)FieldOffset("CCam", "LookingRight", 9));
+    return std::string("{\"ok\":true,\"mode\":") + std::to_string(mode) + ",\"looking_left\":" + std::to_string(ll) +
+           ",\"looking_right\":" + std::to_string(lr) + "}";
+}
+
+std::string DriveByDriverJson(const std::map<std::string, std::string>& args) {
+    void* p = FindPlayerPedFn();
+    if (!p) return ErrJson("no player");
+    uintptr_t v = ReadAt<uintptr_t>((uintptr_t)p + (uintptr_t)FieldOffset("CPed", "m_pMyVehicle", 1792));
+    if (!v) return ErrJson("player is not in a vehicle");
+    if (ReadAt<uintptr_t>(v + (uintptr_t)FieldOffset("CVehicle", "pDriver", 1432)) != (uintptr_t)p)
+        return ErrJson("player is not the driver");
+    std::string side = "left";
+    auto it = args.find("side");
+    if (it != args.end()) side = it->second;
+    uintptr_t pad = PadPtr();
+    uintptr_t cc = ActiveCamPtr();
+    if (!pad || !cc) return ErrJson("pad or camera unavailable");
+    int newOff = FieldOffset("CPad", "NewState", 0);
+    int offCircle = FieldOffset("CControllerState", "ButtonCircle", 34);
+    int offL2 = FieldOffset("CControllerState", "LeftShoulder2", 10);
+    int offR2 = FieldOffset("CControllerState", "RightShoulder2", 14);
+    int16_t oldCircle = ReadAt<int16_t>(pad + (uintptr_t)newOff + (uintptr_t)offCircle);
+    int16_t oldL2 = ReadAt<int16_t>(pad + (uintptr_t)newOff + (uintptr_t)offL2);
+    int16_t oldR2 = ReadAt<int16_t>(pad + (uintptr_t)newOff + (uintptr_t)offR2);
+    int offLL = FieldOffset("CCam", "LookingLeft", 8), offLR = FieldOffset("CCam", "LookingRight", 9);
+    uint8_t oldLL = ReadAt<uint8_t>(cc + (uintptr_t)offLL), oldLR = ReadAt<uint8_t>(cc + (uintptr_t)offLR);
+    WriteAt<int16_t>(pad + (uintptr_t)newOff + (uintptr_t)offCircle, 255);
+    bool left = side != "right";
+    WriteAt<int16_t>(pad + (uintptr_t)newOff + (uintptr_t)offL2, left ? 255 : 0);
+    WriteAt<int16_t>(pad + (uintptr_t)newOff + (uintptr_t)offR2, left ? 0 : 255);
+    WriteAt<uint8_t>(cc + (uintptr_t)offLL, left ? 1 : 0);
+    WriteAt<uint8_t>(cc + (uintptr_t)offLR, left ? 0 : 1);
+    int type0, clip0, total0, type1, clip1, total1;
+    ReadWeaponAmmo(p, type0, clip0, total0);
+    static auto shoot = reinterpret_cast<void(__fastcall*)(void*)>(SymRelocated("?DoDriveByShootings@CVehicle@@QEAAXXZ"));
+    if (!shoot) { WriteAt<uint8_t>(cc + (uintptr_t)offLL, oldLL); WriteAt<uint8_t>(cc + (uintptr_t)offLR, oldLR); return ErrJson("DoDriveByShootings symbol not found"); }
+    shoot((void*)v);
+    ReadWeaponAmmo(p, type1, clip1, total1);
+    WriteAt<int16_t>(pad + (uintptr_t)newOff + (uintptr_t)offCircle, oldCircle);
+    WriteAt<int16_t>(pad + (uintptr_t)newOff + (uintptr_t)offL2, oldL2);
+    WriteAt<int16_t>(pad + (uintptr_t)newOff + (uintptr_t)offR2, oldR2);
+    WriteAt<uint8_t>(cc + (uintptr_t)offLL, oldLL);
+    WriteAt<uint8_t>(cc + (uintptr_t)offLR, oldLR);
+    std::ostringstream o;
+    o << "{\"ok\":true,\"side\":\"" << JsonEscape(side) << "\",\"weapon\":" << type1
+      << ",\"clip_before\":" << clip0 << ",\"clip_after\":" << clip1
+      << ",\"total_before\":" << total0 << ",\"total_after\":" << total1 << "}";
+    return o.str();
+}
+
+std::string DriveByTaskFireJson() {
+    void* p = FindPlayerPedFn();
+    if (!p) return ErrJson("no player");
+    uintptr_t intel = ReadAt<uintptr_t>((uintptr_t)p + (uintptr_t)FieldOffset("CPed", "m_pPedIntelligence", 1392));
+    if (!intel) return ErrJson("player has no intelligence");
+    uintptr_t taskMgr = intel + (uintptr_t)FieldOffset("CPedIntelligence", "m_taskManager", 8);
+    static auto findTask = reinterpret_cast<void*(__fastcall*)(void*, int)>(SymRelocated("?FindActiveTaskByType@CTaskManager@@QEBAPEAVCTask@@H@Z"));
+    if (!findTask) return ErrJson("FindActiveTaskByType symbol not found");
+    void* task = findTask((void*)taskMgr, 1022);
+    if (!task) return ErrJson("no active drive-by task");
+    void* wi = ReadAt<void*>((uintptr_t)task + (uintptr_t)FieldOffset("CTaskSimpleGangDriveBy", "m_pWeaponInfo", 64));
+    static auto fire = reinterpret_cast<void(__fastcall*)(void*, void*)>(SymRelocated("?FireGun@CTaskSimpleGangDriveBy@@QEAAXPEAVCPed@@@Z"));
+    if (!fire) return ErrJson("FireGun symbol not found");
+    uintptr_t cc = ActiveCamPtr();
+    int oldMode = -1; float oldFx = 0, oldFy = 0, oldFz = 0;
+    if (cc) {
+        int offMode = FieldOffset("CCam", "Mode", 12);
+        int offFront = FieldOffset("CCam", "Front", 388);
+        oldMode = ReadAt<int32_t>(cc + (uintptr_t)offMode);
+        oldFx = ReadAt<float>(cc + (uintptr_t)offFront);
+        oldFy = ReadAt<float>(cc + (uintptr_t)offFront + 4);
+        oldFz = ReadAt<float>(cc + (uintptr_t)offFront + 8);
+        WriteAt<int32_t>(cc + (uintptr_t)offMode, 55);
+        WriteAt<float>(cc + (uintptr_t)offFront, 1.0f);
+        WriteAt<float>(cc + (uintptr_t)offFront + 4, 0.0f);
+        WriteAt<float>(cc + (uintptr_t)offFront + 8, 0.0f);
+    }
+    int type0, clip0, total0, type1, clip1, total1;
+    ReadWeaponAmmo(p, type0, clip0, total0);
+    fire(task, p);
+    ReadWeaponAmmo(p, type1, clip1, total1);
+    std::ostringstream o;
+    o << "{\"ok\":true,\"task\":\"" << [&]{ char b[32]; snprintf(b, sizeof(b), "0x%llX", (unsigned long long)(uintptr_t)task); return std::string(b); }()
+      << "\",\"weapon\":\"" << [&]{ char b[32]; snprintf(b, sizeof(b), "0x%llX", (unsigned long long)(uintptr_t)wi); return std::string(b); }()
+      << "\",\"weapon_info_set\":" << (wi ? "true" : "false")
+      << ",\"clip_before\":" << clip0 << ",\"clip_after\":" << clip1
+      << ",\"total_before\":" << total0 << ",\"total_after\":" << total1 << "}";
+    return o.str();
+}
+std::string DriveByTaskStepJson() {
+    void* p = FindPlayerPedFn();
+    if (!p) return ErrJson("no player");
+    uintptr_t intel = ReadAt<uintptr_t>((uintptr_t)p + (uintptr_t)FieldOffset("CPed", "m_pPedIntelligence", 1392));
+    if (!intel) return ErrJson("player has no intelligence");
+    uintptr_t taskMgr = intel + (uintptr_t)FieldOffset("CPedIntelligence", "m_taskManager", 8);
+    static auto findTask = reinterpret_cast<void*(__fastcall*)(void*, int)>(SymRelocated("?FindActiveTaskByType@CTaskManager@@QEBAPEAVCTask@@H@Z"));
+    if (!findTask) return ErrJson("FindActiveTaskByType symbol not found");
+    void* task = findTask((void*)taskMgr, 1022);
+    if (!task) return ErrJson("no active drive-by task");
+    uintptr_t cc = ActiveCamPtr();
+    int mode = -1;
+    if (cc) {
+        int offMode = FieldOffset("CCam", "Mode", 12);
+        int offFront = FieldOffset("CCam", "Front", 388);
+        WriteAt<int32_t>(cc + (uintptr_t)offMode, 55);
+        WriteAt<float>(cc + (uintptr_t)offFront, 1.0f);
+        WriteAt<float>(cc + (uintptr_t)offFront + 4, 0.0f);
+        WriteAt<float>(cc + (uintptr_t)offFront + 8, 0.0f);
+        mode = ReadAt<int32_t>(cc + (uintptr_t)offMode);
+    }
+    static auto process = reinterpret_cast<uint8_t(__fastcall*)(void*, void*)>(SymRelocated("?ProcessPed@CTaskSimpleGangDriveBy@@UEAA_NPEAVCPed@@@Z"));
+    if (!process) return ErrJson("ProcessPed symbol not found");
+    uint8_t r = process(task, p);
+    std::ostringstream o;
+    o << "{\"ok\":true,\"process_ret\":" << (int)r << ",\"camera_mode\":" << mode << "}";
+    return o.str();
+}
+
+std::string ScriptGlobalJson(const std::map<std::string, std::string>& args) {
+    uintptr_t space = SymRelocated("?ScriptSpace@CTheScripts@@2PAEA");
+    if (!space) return ErrJson("ScriptSpace symbol not found");
+    auto it = args.find("index");
+    if (it == args.end()) return ErrJson("script_global needs index=");
+    char* end = nullptr;
+    long idx = strtol(it->second.c_str(), &end, 0);
+    if (end == it->second.c_str() || idx < 0 || idx > 0x400000) return ErrJson("bad script_global index");
+    uintptr_t at = space + (uintptr_t)idx;
+    auto vit = args.find("value");
+    if (vit != args.end()) {
+        int32_t v = (int32_t)strtol(vit->second.c_str(), nullptr, 0);
+        WriteAt<int32_t>(at, v);
+    }
+    auto fit = args.find("fvalue");
+    if (fit != args.end()) {
+        float v = (float)atof(fit->second.c_str());
+        WriteAt<float>(at, v);
+    }
+    auto tit = args.find("text");
+    if (tit != args.end()) {
+        const std::string& text = tit->second;
+        for (int i = 0; i < 8; ++i) {
+            char c = i < (int)text.size() ? text[(size_t)i] : '\0';
+            WriteAt<char>(at + (uintptr_t)i, c);
+        }
+    }
+    int32_t v = ReadAt<int32_t>(at);
+    float f = ReadAt<float>(at);
+    char text[16] = {};
+    for (int i = 0; i < 8; ++i) text[i] = ReadAt<char>(at + (uintptr_t)i);
+    std::ostringstream o;
+    o << "{\"ok\":true,\"index\":" << idx << ",\"address\":\"" << [&]{ char b[32]; snprintf(b, sizeof(b), "0x%llX", (unsigned long long)at); return std::string(b); }()
+      << "\",\"int\":" << v << ",\"float\":" << JsonNum(f) << ",\"text\":" << JsonStr(std::string(text)) << "}";
+    return o.str();
+}
 std::string HandleCommand(const std::string& request) {
     std::istringstream iss(request);
     std::string cmd;
@@ -994,6 +1644,163 @@ std::string HandleCommand(const std::string& request) {
         int off = FieldOffsetRec(cls, field, 0);
         if (off < 0) return ErrJson("field not found: " + cls + "::" + field);
         return std::string("{\"ok\":true,\"class\":") + JsonStr(cls) + ",\"field\":" + JsonStr(field) + ",\"offset\":" + std::to_string(off) + "}";
+    }
+    if (cmd == "key_set" || cmd == "key_clear") {
+        InstallPadHook();
+        uintptr_t temp = SymRelocated("?TempKeyState@CPad@@2VCKeyboardState@@A");
+        if (!temp) return ErrJson("TempKeyState symbol not found");
+        if (cmd == "key_clear") {
+            for (int i = 0; i < g_keyCount; ++i) {
+                if (g_keyOverrideOn[i] && g_keyFieldOff[i] >= 0) {
+                    int16_t zero = 0;
+                    memcpy((void*)(temp + (uintptr_t)g_keyFieldOff[i]), &zero, sizeof(zero));
+                }
+                g_keyOverrideOn[i] = 0;
+            }
+            return "{\"ok\":true,\"cleared\":true}";
+        }
+        std::string name = arg("key", "");
+        if (name.empty()) name = arg("name", "");
+        if (name.empty()) return ErrJson("key_set needs key=");
+        int off = KeyFieldOffset(name);
+        if (off < 0) return ErrJson("unknown key name");
+        int idx = -1;
+        for (int i = 0; i < g_keyCount; ++i) if (g_keyFieldOff[i] == off) { idx = i; break; }
+        if (idx < 0) {
+            if (g_keyCount >= 16) return ErrJson("too many key overrides");
+            idx = g_keyCount++;
+            g_keyFieldOff[idx] = off;
+        }
+        g_keyOverride[idx] = (int16_t)gi("value", 1);
+        g_keyOverrideOn[idx] = 1;
+        memcpy((void*)(temp + (uintptr_t)off), &g_keyOverride[idx], sizeof(int16_t));
+        return "{\"ok\":true,\"key\":\"" + JsonEscape(name) + "\"}";
+    }
+    if (cmd == "menu_state") return MenuStateJson(true);
+    if (cmd == "menu_screen_info") return MenuScreenInfoJson(gi("screen", -1));
+    if (cmd == "pad_state") return PadStateJson();
+    if (cmd == "pad_set" || cmd == "pad_clear") {
+        uintptr_t pad = PadPtr();
+        if (!pad) return ErrJson("GetPad(0) unavailable");
+        InstallPadHook();
+        int newOff = FieldOffset("CPad", "NewState", 0);
+        if (cmd == "pad_clear") {
+            for (int i = 0; i < kPadFieldCount; ++i) { g_padOverrideOn[i] = 0; g_padOverride[i] = 0; }
+            // Let the next CPad::UpdatePads move the pressed NewState into OldState and clear NewState,
+            // preserving the real JustUp edge for game code.
+        } else {
+            for (const auto& kv : args) {
+                for (int i = 0; i < kPadFieldCount; ++i) {
+                    if (kv.first == kPadFields[i].name) {
+                        g_padOverride[i] = (int16_t)atoi(kv.second.c_str());
+                        g_padOverrideOn[i] = 1;
+                        break;
+                    }
+                }
+            }
+            // The hook applies the override right after the next CPad::UpdatePads. Applying it here
+            // would make UpdatePads copy the override into OldState and lose the JustDown edge.
+        }
+        return PadStateJson();
+    }
+    if (cmd == "menu_input") {
+        uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        if (!mgr) return ErrJson("FrontEndMenuManager symbol not found");
+        static auto input = reinterpret_cast<void(__fastcall*)(void*, uint8_t, uint8_t, uint8_t, uint8_t, int8_t)>(
+            SymRelocated("?ProcessUserInput@CMenuManager@@QEAAXEEEEC@Z"));
+        if (!input) return ErrJson("ProcessUserInput symbol not found");
+        int down = gi("down", 0), up = gi("up", 0), enter = gi("enter", 0), back = gi("back", 0), lr = gi("leftright", 0);
+        input((void*)mgr, (uint8_t)down, (uint8_t)up, (uint8_t)enter, (uint8_t)back, (int8_t)lr);
+        return MenuStateJson(true);
+    }
+    if (cmd == "menu_screens") return MenuScreensJson(gi("text", 1) != 0);
+    if (cmd == "menu_text") {
+        const char* text = TextGet(arg("key").c_str());
+        return std::string("{\"ok\":true,\"text\":") + (text ? JsonStr(text) : "null") + "}";
+    }
+    if (cmd == "menu_open" || cmd == "menu_close") {
+        uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        if (!mgr) return ErrJson("FrontEndMenuManager symbol not found");
+        if (cmd == "menu_open") {
+            WriteAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_bWantsToOpenMenu", 47), 1);
+            WriteAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_bWantsToCloseMenu", 46), 0);
+        } else {
+            WriteAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_bWantsToCloseMenu", 46), 1);
+        }
+        return MenuStateJson(false);
+    }
+    if (cmd == "menu_screen") {
+        uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        if (!mgr) return ErrJson("FrontEndMenuManager symbol not found");
+        if (ReadAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_bMenuActive", 88)) == 0)
+            return ErrJson("menu is not active");
+        int screen = gi("screen", -1);
+        if (screen < 0 || screen >= 56) return ErrJson("screen out of range");
+        int option = gi("option", 0);
+        int offScreen = FieldOffset("CMenuManager", "CurrentScreen", 473);
+        int offPrev = FieldOffset("CMenuManager", "PreviousScreen", 474);
+        int offOption = FieldOffset("CMenuManager", "CurrentOption", 80);
+        static auto sw = reinterpret_cast<void(__fastcall*)(void*, int)>(SymRelocated("?SwitchToNewScreen@CMenuManager@@QEAAXC@Z"));
+        if (screen == 0 || !sw) {
+            WriteAt<int8_t>(mgr + (uintptr_t)offPrev, ReadAt<int8_t>(mgr + (uintptr_t)offScreen));
+            WriteAt<int8_t>(mgr + (uintptr_t)offScreen, (int8_t)screen);
+            WriteAt<int32_t>(mgr + (uintptr_t)offOption, 0);
+        } else {
+            sw((void*)mgr, screen);
+        }
+        if (option > 0) {
+            WriteAt<int32_t>(mgr + (uintptr_t)offOption, option);
+        }
+        return MenuStateJson(false);
+    }
+    if (cmd == "menu_option") {
+        uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        if (!mgr) return ErrJson("FrontEndMenuManager symbol not found");
+        WriteAt<int32_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "CurrentOption", 80), gi("option", 0));
+        return MenuStateJson(true);
+    }
+    if (cmd == "menu_show") {
+        // Display a screen directly without running its transition/action side effects.
+        uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        if (!mgr) return ErrJson("FrontEndMenuManager symbol not found");
+        int screen = gi("screen", -1);
+        if (screen < 0 || screen >= 56) return ErrJson("screen out of range");
+        int offScreen = FieldOffset("CMenuManager", "CurrentScreen", 473);
+        int offPrev = FieldOffset("CMenuManager", "PreviousScreen", 474);
+        int offOption = FieldOffset("CMenuManager", "CurrentOption", 80);
+        WriteAt<int8_t>(mgr + (uintptr_t)offPrev, ReadAt<int8_t>(mgr + (uintptr_t)offScreen));
+        WriteAt<int8_t>(mgr + (uintptr_t)offScreen, (int8_t)screen);
+        WriteAt<int32_t>(mgr + (uintptr_t)offOption, gi("option", 0));
+        return MenuStateJson(false);
+    }
+    if (cmd == "script_global") return ScriptGlobalJson(args);
+    if (cmd == "anim_active") return AnimActiveJson(args);
+    if (cmd == "camera_set") return CameraSetJson(args);
+    if (cmd == "driveby_driver") return DriveByDriverJson(args);
+    if (cmd == "driveby_task_fire") return DriveByTaskFireJson();
+    if (cmd == "driveby_task_step") return DriveByTaskStepJson();
+    if (cmd == "script_menu_clear") {
+        uintptr_t inUseSym = SymRelocated("?MenuInUse@CMenuSystem@@2PAEA");
+        auto off = reinterpret_cast<void(__fastcall*)(uint8_t)>(SymRelocated("?SwitchOffMenu@CMenuSystem@@SAXE@Z"));
+        int cleared = 0;
+        if (inUseSym && off) {
+            for (int id = 0; id < 2; ++id) {
+                if (ReadAt<uint8_t>(inUseSym + (uintptr_t)id)) { off((uint8_t)id); ++cleared; }
+            }
+        }
+        return std::string("{\"ok\":true,\"cleared\":") + std::to_string(cleared) + "}";
+    }
+    if (cmd == "script_menu_state") return ScriptMenuStateJson();
+    if (cmd == "script_menu_select") {
+        std::string ids = arg("id", "");
+        int id = -1;
+        if (!ids.empty()) id = gi("id", -1);
+        else {
+            uintptr_t inUseSym = SymRelocated("?MenuInUse@CMenuSystem@@2PAEA");
+            for (int k = 0; k < 2 && inUseSym; ++k)
+                if (ReadAt<uint8_t>(inUseSym + (uintptr_t)k)) { id = k; break; }
+        }
+        return ScriptMenuSelectJson(id, gi("item", 0), gi("accept", 0) != 0);
     }
     if (cmd == "entry_exits") {
         return EntryExitsJson(gi("limit", 0));
@@ -1326,6 +2133,25 @@ std::string HandleCommand(const std::string& request) {
         if (camPtr && fade) fade(reinterpret_cast<void*>(camPtr), 0.0f, 1);
         return std::string("{\"ok\":true,\"cleared\":") + std::to_string(cleared) + "}";
     }
+    if (cmd == "clothes_state") {
+        uintptr_t players = SymRelocated("?Players@CWorld@@2PAVCPlayerInfo@@A");
+        if (!players) players = SymRelocated("CWorld::Players");
+        if (!players) return ErrJson("player infos symbol not found");
+        int offData = FieldOffset("CPlayerInfo", "PlayerPedData", 8);
+        int offClothes = FieldOffset("CPlayerPedData", "m_pClothes", 8);
+        uintptr_t cl = ReadAt<uintptr_t>(players + (uintptr_t)offData + (uintptr_t)offClothes);
+        if (!cl) return ErrJson("player clothes description not found");
+        int modelsOff = FieldOffset("CPedClothesDesc", "modelsKeyArray", 0);
+        int texOff = FieldOffset("CPedClothesDesc", "texturesKeyArray", 40);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"models\":[";
+        for (int i = 0; i < 10; ++i) { if (i) o << ","; o << ReadAt<uint32_t>(cl + (uintptr_t)modelsOff + (uintptr_t)i * 4); }
+        o << "],\"textures\":[";
+        for (int i = 0; i < 18; ++i) { if (i) o << ","; o << ReadAt<uint32_t>(cl + (uintptr_t)texOff + (uintptr_t)i * 4); }
+        o << "],\"fat\":" << JsonNum(ReadAt<float>(cl + (uintptr_t)FieldOffset("CPedClothesDesc", "m_fatStat", 112)))
+          << ",\"strength\":" << JsonNum(ReadAt<float>(cl + (uintptr_t)FieldOffset("CPedClothesDesc", "m_strengthStat", 116))) << "}";
+        return o.str();
+    }
     if (cmd == "clothes") {
         std::string tex = arg("texture"), mod = arg("model");
         int type = gi("type", 0);
@@ -1489,6 +2315,195 @@ std::string HandleCommand(const std::string& request) {
             sc = next;
         }
         o << "]}";
+        return o.str();
+    }
+    if (cmd == "script_goto") {
+        uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
+        void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;
+        int offNext = FieldOffset("CRunningScript", "pNext", 0);
+        int offBase = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+        int offPC = FieldOffset("CRunningScript", "PCPointer", 32);
+        int offIS = FieldOffset("CRunningScript", "IsThisAMissionScript", 246);
+        int offName = FieldOffset("CRunningScript", "ScriptName", 16);
+        int offAndOr = FieldOffset("CRunningScript", "AndOrState", 256);
+        int offCmp = FieldOffset("CRunningScript", "CmpFlag", 245);
+        std::string want = arg("name", "");
+        void* target = nullptr;
+        for (int guard = 0; sc && guard < 512; ++guard) {
+            bool match = false;
+            if (want.empty()) match = ReadAt<uint8_t>((uintptr_t)sc + (uintptr_t)offIS) != 0;
+            else {
+                char nm[16] = {};
+                for (int k = 0; k < 15; ++k) nm[k] = ReadAt<char>((uintptr_t)sc + (uintptr_t)offName + (uintptr_t)k);
+                match = _stricmp(nm, want.c_str()) == 0;
+            }
+            if (match) { target = sc; break; }
+            void* next = ReadAt<void*>((uintptr_t)sc + (uintptr_t)offNext);
+            if (!next || next == sc) break;
+            sc = next;
+        }
+        if (!target) return ErrJson(want.empty() ? "no active mission script" : "script not active");
+        uintptr_t base = ReadAt<uintptr_t>((uintptr_t)target + (uintptr_t)offBase);
+        if (!base) {
+            // main.scm runs directly from ScriptSpace with a null base and absolute offsets.
+            base = SymRelocated("?ScriptSpace@CTheScripts@@2PAEA");
+            if (!base) return ErrJson("ScriptSpace symbol not found");
+        }
+        int rel = gi("rel", 0);
+        uintptr_t pc = base + (uintptr_t)(intptr_t)rel;
+        WriteAt<uintptr_t>((uintptr_t)target + (uintptr_t)offPC, pc);
+        if (offAndOr >= 0) WriteAt<int16_t>((uintptr_t)target + (uintptr_t)offAndOr, 0);
+        if (offCmp >= 0) WriteAt<uint8_t>((uintptr_t)target + (uintptr_t)offCmp, 0);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"rel\":" << rel << ",\"base\":\"0x" << std::hex << (unsigned long long)base
+          << "\",\"pc\":\"0x" << (unsigned long long)pc << "\"}";
+        return o.str();
+    }
+    if (cmd == "script_local") {
+        uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
+        void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;
+        int offNext = FieldOffset("CRunningScript", "pNext", 0);
+        int offIS = FieldOffset("CRunningScript", "IsThisAMissionScript", 246);
+        int offName = FieldOffset("CRunningScript", "ScriptName", 16);
+        int offOnly = FieldOffset("CRunningScript", "ThisMustBeTheOnlyMissionRunning", 268);
+        int offLocals = FieldOffset("CRunningScript", "Locals", 108);
+        std::string want = arg("name", "");
+        void* target = nullptr;
+        for (int guard = 0; sc && guard < 512; ++guard) {
+            bool match = false;
+            if (want.empty()) match = ReadAt<uint8_t>((uintptr_t)sc + (uintptr_t)offIS) != 0;
+            else {
+                char nm[16] = {};
+                for (int k = 0; k < 15; ++k) nm[k] = ReadAt<char>((uintptr_t)sc + (uintptr_t)offName + (uintptr_t)k);
+                match = _stricmp(nm, want.c_str()) == 0;
+            }
+            if (match) { target = sc; break; }
+            void* next = ReadAt<void*>((uintptr_t)sc + (uintptr_t)offNext);
+            if (!next || next == sc) break;
+            sc = next;
+        }
+        if (!target) return ErrJson(want.empty() ? "no active mission script" : "script not active");
+        int idx = gi("index", -1);
+        if (idx < 0 || idx >= 1024) return ErrJson("local index out of range");
+        uintptr_t addr = 0;
+        if (ReadAt<uint8_t>((uintptr_t)target + (uintptr_t)offOnly) != 0) {
+            uintptr_t arr = SymRelocated("?LocalVariablesForCurrentMission@CTheScripts@@2PAHA");
+            if (!arr) arr = SymRelocated("?LocalVariablesForCurrentMission@CTheScripts@@2PAHA");
+            if (!arr) return ErrJson("LocalVariablesForCurrentMission symbol not found");
+            addr = arr + (uintptr_t)idx * 4;
+        } else {
+            addr = (uintptr_t)target + (uintptr_t)offLocals + (uintptr_t)idx * 4;
+        }
+        if (args.count("value")) WriteAt<int32_t>(addr, gi("value", 0));
+        if (args.count("fvalue")) WriteAt<float>(addr, gf("fvalue", 0.0f));
+        std::ostringstream o;
+        o << "{\"ok\":true,\"index\":" << idx << ",\"int\":" << ReadAt<int32_t>(addr)
+          << ",\"float\":" << JsonNum(ReadAt<float>(addr)) << "}";
+        return o.str();
+    }
+    if (cmd == "script_patch" || cmd == "script_hold") {
+        uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
+        void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;
+        int offNext = FieldOffset("CRunningScript", "pNext", 0);
+        int offBase = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+        int offPC = FieldOffset("CRunningScript", "PCPointer", 32);
+        int offIS = FieldOffset("CRunningScript", "IsThisAMissionScript", 246);
+        int offName = FieldOffset("CRunningScript", "ScriptName", 16);
+        std::string want = arg("name", "");
+        void* target = nullptr;
+        for (int guard = 0; sc && guard < 512; ++guard) {
+            bool match = false;
+            if (want.empty()) match = ReadAt<uint8_t>((uintptr_t)sc + (uintptr_t)offIS) != 0;
+            else {
+                char nm[16] = {};
+                for (int k = 0; k < 15; ++k) nm[k] = ReadAt<char>((uintptr_t)sc + (uintptr_t)offName + (uintptr_t)k);
+                match = _stricmp(nm, want.c_str()) == 0;
+            }
+            if (match) { target = sc; break; }
+            void* next = ReadAt<void*>((uintptr_t)sc + (uintptr_t)offNext);
+            if (!next || next == sc) break;
+            sc = next;
+        }
+        if (!target) return ErrJson(want.empty() ? "no active mission script" : "script not active");
+        uintptr_t base = ReadAt<uintptr_t>((uintptr_t)target + (uintptr_t)offBase);
+        if (!base) return ErrJson("mission base null");
+        if (cmd == "script_hold") {
+            // Keep BaseAddressOfThisScript unchanged; park the mission in an unused tail
+            // of its 69000-byte buffer filled with WAIT 0.
+            uintptr_t at = base + 68000;
+            static const uint8_t wait0[4] = {0x01, 0x00, 0x04, 0x00};
+            for (int i = 0; i < 128; ++i) WriteAt<uint8_t>(at + (uintptr_t)i * 4 + 0, wait0[0]);
+            for (int i = 0; i < 128; ++i) {
+                WriteAt<uint8_t>(at + (uintptr_t)i * 4 + 1, wait0[1]);
+                WriteAt<uint8_t>(at + (uintptr_t)i * 4 + 2, wait0[2]);
+                WriteAt<uint8_t>(at + (uintptr_t)i * 4 + 3, wait0[3]);
+            }
+            WriteAt<uintptr_t>((uintptr_t)target + (uintptr_t)offPC, at);
+            return "{\"ok\":true,\"held\":true}";
+        }
+        int rel = gi("rel", 0);
+        std::string hex = arg("hex", "");
+        if (rel < 0 || hex.empty() || (hex.size() % 2) != 0) return ErrJson("bad rel/hex");
+        uintptr_t dst = base + (uintptr_t)rel;
+        for (size_t i = 0; i + 1 < hex.size(); i += 2) {
+            auto hc = [](char c) -> int { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; };
+            int a = hc(hex[i]), b = hc(hex[i + 1]);
+            if (a < 0 || b < 0) return ErrJson("bad hex");
+            WriteAt<uint8_t>(dst + (size_t)(i / 2), (uint8_t)((a << 4) | b));
+        }
+        return std::string("{\"ok\":true,\"wrote\":") + std::to_string(hex.size() / 2) + "}";
+    }
+    if (cmd == "mission_menu") {
+        int idx = gi("index", -1);
+        uintptr_t arr = SymRelocated("?MultiScriptArray@CTheScripts@@2PAUmulti_script_struct@@A");
+        uintptr_t numPtr = SymRelocated("?NumberOfMissionScripts@CTheScripts@@2FA");
+        uintptr_t space = SymRelocated("?ScriptSpace@CTheScripts@@2PAEA");
+        if (!arr || !numPtr || !space) return ErrJson("mission symbols not found");
+        int count = (int)ReadAt<uint16_t>(numPtr);
+        if (idx < 0 || idx >= count) return ErrJson("mission index out of range");
+        int stride = ClassSize("multi_script_struct", 4);
+        int32_t off = ReadAt<int32_t>(arr + (uintptr_t)idx * (uintptr_t)stride);
+        if (off < 0) return ErrJson("invalid mission offset");
+        const size_t kMain = 200000, kMission = 69000;
+        uint8_t* dest = (uint8_t*)(space + kMain);
+        memset(dest, 0, kMission);
+        std::wstring mainScm = GameDataPath(L"data\\script\\main.scm");
+        if (!ReadFileRangeInto(mainScm, (uint64_t)off, kMission, dest)) return ErrJson("failed to read main.scm mission bytes");
+        std::string text = arg("text", "");
+        if (!text.empty()) {
+            uintptr_t txt = SymRelocated("?TheText@@3VCText@@A");
+            auto loadText = reinterpret_cast<void(__fastcall*)(void*, char*)>(SymRelocated("?LoadMissionText@CText@@QEAAXPEAD@Z"));
+            if (txt && loadText) {
+                char buf[32] = {};
+                strncpy(buf, text.c_str(), sizeof(buf) - 1);
+                loadText((void*)txt, buf);
+            }
+        }
+        int patchRel = gi("patch_rel", -1);
+        if (patchRel >= 0 && patchRel + 512 <= (int)kMission) {
+            uint8_t* at = dest + patchRel;
+            for (int i = 0; i < 128; ++i) { at[i * 4] = 0x01; at[i * 4 + 1] = 0x00; at[i * 4 + 2] = 0x04; at[i * 4 + 3] = 0x00; }
+        }
+        auto startFn = reinterpret_cast<void* (__fastcall*)(uint8_t*)>(SymRelocated("?StartNewScript@CTheScripts@@SAPEAVCRunningScript@@PEAE@Z"));
+        if (!startFn) return ErrJson("StartNewScript symbol not found");
+        void* sc = startFn(dest);
+        if (!sc) return ErrJson("no idle script slot");
+        int offIsMission = FieldOffset("CRunningScript", "IsThisAMissionScript", 246);
+        int offOnly = FieldOffset("CRunningScript", "ThisMustBeTheOnlyMissionRunning", 268);
+        int offBase = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+        int offPC = FieldOffset("CRunningScript", "PCPointer", 32);
+        WriteAt<uint8_t>((uintptr_t)sc + (uintptr_t)offIsMission, 1);
+        WriteAt<uint8_t>((uintptr_t)sc + (uintptr_t)offOnly, 1);
+        WriteAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offBase, (uintptr_t)dest);
+        int startRel = gi("start_rel", 0);
+        WriteAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offPC, (uintptr_t)(dest + startRel));
+        uintptr_t already = SymRelocated("?bAlreadyRunningAMissionScript@CTheScripts@@2EA");
+        if (already) WriteAt<uint8_t>(already, 1);
+        auto clearSkip = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?ClearSkip@CGameLogic@@SAX_N@Z"));
+        if (clearSkip) clearSkip(false);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"index\":" << idx << ",\"offset\":" << off << ",\"start_rel\":" << startRel
+          << ",\"script\":\"0x" << std::hex << (unsigned long long)(uintptr_t)sc << "\"}";
         return o.str();
     }
     if (cmd == "mission_list") {
@@ -1826,9 +2841,24 @@ std::string HandleCommand(const std::string& request) {
             int model = FieldInt(info, "CWeaponInfo", "m_modelId", 12);
             if (model > 0 && !LoadModelNow(model)) return ErrJson("weapon model not loaded");
         }
+        // Set the player's chosen weapon through the script command, then apply it directly
+        // to the ped so the current weapon updates immediately even while in a vehicle.
         ScriptBuf sb;
         sb.Op(0x01B9).I(ph).I(w);
-        return RunHighLevelScript(sb, {});
+        RunHighLevelScript(sb, {});
+        int slot = -1;
+        int slotsOff = FieldOffset("CPed", "m_WeaponSlots", 1832);
+        int wStride = ClassSize("CWeapon", 32);
+        int wTypeOff = FieldOffset("CWeapon", "m_eWeaponType", 0);
+        for (int i = 0; i < 13; ++i) {
+            int t = ReadAt<int32_t>((uintptr_t)p + (uintptr_t)slotsOff + (uintptr_t)i * (uintptr_t)wStride + (uintptr_t)wTypeOff);
+            if (t == w) { slot = i; break; }
+        }
+        if (slot < 0) return ErrJson("weapon not in ped slots");
+        static auto setCur = reinterpret_cast<void(__fastcall*)(void*, int)>(SymRelocated("?SetCurrentWeapon@CPed@@QEAAXH@Z"));
+        if (setCur) setCur(p, slot);
+        WriteAt<uint8_t>((uintptr_t)p + (uintptr_t)FieldOffset("CPed", "m_nCurrentWeapon", 2260), (uint8_t)slot);
+        return std::string("{\"ok\":true,\"weapon\":") + std::to_string(w) + ",\"slot\":" + std::to_string(slot) + "}";
     }
     if (cmd == "spawn_vehicle") {
         int model = gi("model", -1);
@@ -2241,7 +3271,7 @@ BOOL CALLBACK EnumProcFindGame(HWND hwnd, LPARAM lparam) {
     auto* data = reinterpret_cast<FindWindowData*>(lparam);
     DWORD pid = 0;
     GetWindowThreadProcessId(hwnd, &pid);
-    if (pid != data->pid || !IsWindowVisible(hwnd)) return TRUE;
+    if (pid != data->pid) return TRUE;
     char title[256] = {};
     GetWindowTextA(hwnd, title, sizeof(title) - 1);
     RECT r{};

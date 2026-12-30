@@ -277,11 +277,12 @@ def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = D
     si = STARTUPINFOW()
     si.cb = ctypes.sizeof(STARTUPINFOW)
     pi = PROCESS_INFORMATION()
+    renderer = os.environ.get("GTA_TOOLKIT_RENDERER", "d3d9")
     env_keys = ("GTA_TOOLKIT_PORT", "GTASA_PORT_NO_MESSAGE_BOX", "GTASA_RENDERER")
     env_backup = {k: os.environ.get(k) for k in env_keys}
     os.environ["GTA_TOOLKIT_PORT"] = str(port)
     os.environ["GTASA_PORT_NO_MESSAGE_BOX"] = "1"
-    os.environ["GTASA_RENDERER"] = "d3d9"
+    os.environ["GTASA_RENDERER"] = renderer
     try:
         if not _kernel32.CreateProcessW(str(exe), command, None, None, False, CREATE_SUSPENDED, None, str(game_dir), ctypes.byref(si), ctypes.byref(pi)):
             raise OSError(f"CreateProcessW failed: {ctypes.get_last_error()}")
@@ -319,6 +320,7 @@ def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = D
         except Exception as e:
             last = e
         time.sleep(0.25)
+    terminate_pid(pid)
     raise TimeoutError(f"toolkit did not answer on port {port}: {last!r}")
 
 
@@ -446,6 +448,36 @@ class Tool:
     def active_scripts(self) -> dict:
         return self.c.request("active_scripts")
 
+    def script_goto(self, rel: int, name: str | None = None) -> dict:
+        kw = {"rel": rel}
+        if name: kw["name"] = name
+        return self.c.request("script_goto", **kw)
+
+    def script_patch(self, rel: int, data: bytes, name: str | None = None) -> dict:
+        kw = {"rel": rel, "hex": data.hex()}
+        if name: kw["name"] = name
+        return self.c.request("script_patch", **kw)
+
+    def mission_menu(self, index: int, start_rel: int = 0, patch_rel: int | None = None,
+                     text: str | None = None) -> dict:
+        kw = {"index": index, "start_rel": start_rel}
+        if patch_rel is not None:
+            kw["patch_rel"] = patch_rel
+        if text:
+            kw["text"] = text
+        return self.c.request("mission_menu", **kw)
+
+    def script_hold(self) -> dict:
+        return self.c.request("script_hold")
+
+    def script_local(self, index: int, value: int | None = None, fvalue: float | None = None,
+                     name: str | None = None) -> dict:
+        kw = {"index": index}
+        if value is not None: kw["value"] = value
+        if fvalue is not None: kw["fvalue"] = fvalue
+        if name: kw["name"] = name
+        return self.c.request("script_local", **kw)
+
     def mission_list(self) -> dict:
         return self.c.request("mission_list")
 
@@ -475,6 +507,9 @@ class Tool:
 
     def cheat(self, slot: int) -> dict:
         return self.c.request("cheat", slot=slot)
+
+    def clothes_state(self) -> dict:
+        return self.c.request("clothes_state")
 
     def clothes(self, texture: str, model: str, type: int = 0) -> dict:
         return self.c.request("clothes", texture=texture, model=model, type=type)
@@ -576,6 +611,102 @@ class Tool:
             if info.get("ok") and info.get("cutsceneProcessing") == 0:
                 return {"ok": True, "cleared": last.get("cleared", 0), "cutscene_processing": 0}
         raise TimeoutError(f"cutscene state did not clear: last={last!r}")
+
+    def menu_state(self) -> dict:
+        return self.c.request("menu_state")
+
+    def menu_screens(self, text: bool = True) -> dict:
+        return self.c.request("menu_screens", text=text)
+
+    def menu_screen_info(self, screen: int) -> dict:
+        return self.c.request("menu_screen_info", screen=screen)
+
+    def menu_open(self) -> dict:
+        return self.c.request("menu_open")
+
+    def menu_close(self) -> dict:
+        return self.c.request("menu_close")
+
+    def menu_show(self, screen: int, option: int = 0) -> dict:
+        return self.c.request("menu_show", screen=screen, option=option)
+
+    def menu_screen(self, screen: int, option: int = 0) -> dict:
+        return self.c.request("menu_screen", screen=screen, option=option)
+
+    def menu_option(self, option: int) -> dict:
+        return self.c.request("menu_option", option=option)
+
+    def menu_input(self, down: int = 0, up: int = 0, enter: int = 0, back: int = 0, leftright: int = 0) -> dict:
+        return self.c.request("menu_input", down=down, up=up, enter=enter, back=back, leftright=leftright)
+
+    def menu_text(self, key: str) -> dict:
+        return self.c.request("menu_text", key=key)
+
+    def script_menu_clear(self) -> dict:
+        return self.c.request("script_menu_clear")
+
+    def script_menu_state(self) -> dict:
+        return self.c.request("script_menu_state")
+
+    def script_menu_select(self, item: int, menu_id: int | None = None, accept: bool = False) -> dict:
+        kw = {"item": item}
+        if menu_id is not None:
+            kw["id"] = menu_id
+        if accept:
+            kw["accept"] = 1
+        return self.c.request("script_menu_select", **kw)
+
+    def add_score(self, amount: int, player: int = 0) -> dict:
+        return self.script(ScriptBuilder().op(265).i(player).i(amount))
+
+    def script_global(self, index: int, value: int | None = None, fvalue: float | None = None, text: str | None = None) -> dict:
+        kw = {"index": hex(index) if isinstance(index, int) else index}
+        if value is not None:
+            kw["value"] = value
+        if fvalue is not None:
+            kw["fvalue"] = fvalue
+        if text is not None:
+            kw["text"] = text
+        return self.c.request("script_global", **kw)
+
+    def anim_active(self, name: str, block: str = "ped") -> dict:
+        return self.c.request("anim_active", block=block, name=name)
+
+    def camera_set(self, mode: int | None = None, front: tuple[float, float, float] | None = None,
+                   source: tuple[float, float, float] | None = None) -> dict:
+        kw = {}
+        if mode is not None:
+            kw["mode"] = mode
+        if front is not None:
+            kw["fx"], kw["fy"], kw["fz"] = front
+        if source is not None:
+            kw["sx"], kw["sy"], kw["sz"] = source
+        return self.c.request("camera_set", **kw)
+
+    def driveby_driver(self, side: str = "left") -> dict:
+        return self.c.request("driveby_driver", side=side)
+
+    def driveby_task_fire(self) -> dict:
+        return self.c.request("driveby_task_fire")
+
+    def driveby_task_step(self) -> dict:
+        return self.c.request("driveby_task_step")
+    def driveby_task_fire(self) -> dict:
+        return self.c.request("driveby_task_fire")
+
+    def key_set(self, key: str, value: int = 1) -> dict:
+        return self.c.request("key_set", key=key, value=value)
+
+    def key_clear(self) -> dict:
+        return self.c.request("key_clear")
+    def pad_state(self) -> dict:
+        return self.c.request("pad_state")
+
+    def pad_set(self, **fields) -> dict:
+        return self.c.request("pad_set", **fields)
+
+    def pad_clear(self) -> dict:
+        return self.c.request("pad_clear")
 
     def entry_exits(self, limit: int = 0) -> dict:
         return self.c.request("entry_exits", limit=limit)
