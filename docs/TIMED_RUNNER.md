@@ -168,3 +168,12 @@ all 14 lanes done, 0 failures, 0 leftover processes.
 `campaign_train_rails.py` creates all 16 mission-train configurations via `CREATE_MISSION_TRAIN` at a track coordinate,
 accelerates with `SET_TRAIN_SPEED` and checks real rail displacement/health/cleanup (`DELETE_MISSION_TRAINS`):
 16/16 PASS in 23.3 s, exercising engine and carriage models 449/537/538/569/570.
+
+
+## Vehicle collision campaign
+
+`campaign_vehicle_collision.py` spawns each non-RC ground vehicle plus a stationary Blista obstacle 10 m ahead,
+accelerates the target at speed 80 and checks collision evidence (target or obstacle health drop, or obstacle
+displacement) with target survival (heavy vehicles such as Rhino may destroy the obstacle). Eight shards passed
+159/159 in 41-43 s (`runtime/worktable_20261230_203027.jsonl`). RC toy cars (441/464/564/594) are excluded as they do
+not collide like standard cars.

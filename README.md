@@ -55,6 +55,9 @@ x86-64 v0.4.0.
   checks. A separate `campaign_vehicle_ai.py` assigns `TASK_CAR_DRIVE_TO_COORD` to every ground vehicle
   (163 models) toward a diagonal target (steering), then clears the task, brakes with speed 0 and verifies velocity
   stops: **163/163 PASS** across eight shards (45-49 s), verifying steering, braking, health and cleanup.
+  `campaign_vehicle_collision.py` drives every non-RC ground vehicle (159; RC toy cars have no normal car collision)
+  into a stationary Blista at speed 80 and verifies collision damage/displacement and target survival: **159/159 PASS**
+  across eight shards (41-43 s), including heavy vehicles that destroy the obstacle (Rhino).
 - Pickup campaign (`tools/campaign_pickups.py`): all 23 pickup types created and removed (23/23 PASS).
 - Pickup interaction campaign (`tools/campaign_pickup_effects.py`): player-collectible health pickup types
   (2, 3, 4, 5, 15, 22) drop health from 40 to 100 and report collected; armour pickup raises armour; Colt45
