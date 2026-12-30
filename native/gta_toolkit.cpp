@@ -1186,6 +1186,9 @@ std::string HandleCommand(const std::string& request) {
                 }
             }
             if (!objPtr) return ErrJson("object allocation failed");
+            // Object script brains (e.g. vending_machine/arcade) test their activation range through
+            // CObject::StreamedScriptBrainToLoad; set it to our brain index before starting.
+            WriteAt<int16_t>(objPtr + (uintptr_t)FieldOffset("CObject", "StreamedScriptBrainToLoad", 464), (int16_t)index);
             startFn((void*)sfb, (uint8_t)index, (void*)objPtr, 0);
             return std::string("{\"ok\":true,\"brain_index\":") + std::to_string(index) + ",\"streamed_index\":" +
                    std::to_string(idx) + ",\"type\":" + std::to_string(type) + ",\"object_handle\":" +

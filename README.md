@@ -47,6 +47,9 @@ x86-64 v0.4.0.
 - Vehicle entry campaign (`tools/campaign_vehicle_enter.py`): every vehicle spawned, player warped in, vehicle model
   verified, player removed and vehicle deleted (212/212 PASS).
 - Pickup campaign (`tools/campaign_pickups.py`): all 23 pickup types created and removed (23/23 PASS).
+- Pickup interaction campaign (`tools/campaign_pickup_effects.py`): player-collectible health pickup types
+  (2, 3, 4, 5, 15, 22) drop health from 40 to 100 and report collected; armour pickup raises armour; Colt45
+  weapon pickup gives weapon type 24 with ammo; all 23 pickup types survive update and cleanup (31/31 PASS).
 - Tuning campaign (`tools/campaign_tuning.py`): all 77 tunable vehicles exercised across every `carmods.dat` upgrade,
   their `carcols.dat` colour pairs, all 17 wheel upgrades, stereo/hydraulics/nitro and paintjobs 0-3; verified in four
   sharded parallel lanes (`tuning:0/4`..`tuning:3/4`) with 0 failures.
@@ -58,10 +61,12 @@ x86-64 v0.4.0.
 - Script-brain campaign (`tools/campaign_brains.py`): `brain_list` enumerates all 62 registered
   `CScriptsForBrains` entries (object brains for vending machines, arcade/slot/roulette/blackjack/wheel machines,
   gym equipment, basketball, pool, video poker, food vendors and gates; ped brains for dealers/hotdog sellers;
-  code-ped/attractor brains). The campaign spawns the linked object/ped model for each entry, starts the brain via
-  `StartNewStreamedScriptBrain`, observes active scripts, stops active ones and deletes the spawned entity:
-  62/62 entries passed in 18.5 s, with 10 scripts staying active (gymtread, vidpok x2, burg_brains, stripw,
-  prisonr, dealer x4). Direct 2D-attractor input interactions remain next.
+  code-ped/attractor brains). `start_brain` sets `CObject::StreamedScriptBrainToLoad` before starting an object
+  brain so activation-range checks work. The campaign spawns the linked object/ped model for each entry, starts
+  the brain, observes active scripts, stops active ones and deletes the entity: 62/62 PASS, **34 scripts stay
+  active** (all 7 vending machines, all 7 arcade machines, slot_machine, roulette, otb_script, gates x2, gym
+  equipment x4, vidpok x2, blackjack, wheel of fortune, burg_brains, stripw, prisonr, dealer x4). Direct
+  key/attractor input interactions remain next.
 - Mission campaigns (`tools/campaign_missions.py`, `campaign_missions_fresh.py`): enumerate 151 `main.scm` mission
   offsets, launch mission scripts from `data/script/main.scm`, check live script state and terminate them. Shared
   resilient run passed 141/151 with crash recovery; isolated fresh-instance retries passed 9 of the 10 failures, so

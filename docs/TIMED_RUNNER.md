@@ -102,3 +102,14 @@ vehicles:0/2,vehicles:1/2,planes
 The 4-lane repair check (`vehicles:0/2,vehicles:1/2,planes,interior_markers`) passed 106+106+23+154 with 0 failures
 after the vehicle load retry (`runtime/worktable_20261230_193940.jsonl`). Batch completion time is bounded by the
 heaviest shard; six object shards plus other lanes ran in ~165 s on this machine.
+
+
+## Pickup interaction campaign
+
+```bat
+python tools\campaign_pickup_effects.py
+```
+
+Verified 31/31 checks: health pickup types 2/3/4/5/15/22 restore 40→100 health and report `HAS_PICKUP_BEEN_COLLECTED`;
+armour pickup increases armour; Colt45 pickup gives weapon type 24 with ammo; all 23 pickup types survive the update
+tick and delete cleanly (21.1 s).

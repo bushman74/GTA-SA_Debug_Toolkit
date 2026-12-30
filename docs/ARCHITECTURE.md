@@ -88,3 +88,12 @@ the roadsign-text flag between them; no render frame occurs while the temporary 
 `load_ifp_file` opens a file with `RwStreamOpen`, calls `CAnimManager::LoadAnimFile(stream, true, nullptr)` and closes
 the stream; `unload_last_anim_file` calls `CAnimManager::RemoveLastAnimFile` after `CLEAR_CHAR_TASKS` on the test ped,
 keeping the temporary cutscene block within the fixed 180-block animation array.
+
+
+## Object script brain activation
+
+Before calling `StartNewStreamedScriptBrain` for an object brain, `start_brain` writes the brain index into
+`CObject::StreamedScriptBrainToLoad`. Object scripts use `IS_OBJECT_WITHIN_BRAIN_ACTIVATION_RANGE`, which reads that
+field; without it the range lookup uses -1 and most interactive scripts terminate immediately instead of staying
+active. With the field set, 34 of 62 registered brains remain running after start (vending machines, arcade machines,
+casino tables/slots, gym equipment, video poker, gates, dealers, etc.).
