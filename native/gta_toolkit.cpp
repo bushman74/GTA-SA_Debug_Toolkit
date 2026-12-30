@@ -632,14 +632,36 @@ void* GetWeaponInfoFn(int type, uint8_t skill) {
     return fn ? fn(type, skill) : nullptr;
 }
 
+int ModelStatus(int model) {
+    if (model < 0) return -1;
+    uintptr_t base = SymRelocated("?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A");
+    if (!base) return -1;
+    int stride = ClassSize("CStreamingInfo", 20);
+    int off = FieldOffset("CStreamingInfo", "m_status", 16);
+    return (int)ReadAt<uint8_t>(base + (uintptr_t)model * (uintptr_t)stride + (uintptr_t)off);
+}
+
 bool LoadModelNow(int model) {
     if (model < 0) return false;
     static auto req = reinterpret_cast<void(__fastcall*)(int, int)>(SymRelocated("?RequestModel@CStreaming@@SAXHH@Z"));
     static auto load = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?LoadAllRequestedModels@CStreaming@@SAX_N@Z"));
     if (!req || !load) return false;
-    req(model, 2 | 0x10);
-    load(false);
-    return true;
+    // Model 7 (MALE01) gates animation-file loads; keep it loaded and pinned.
+    if (model != 7) {
+        if (ModelStatus(7) != 1) {
+            req(7, 2);
+            load(false);
+        } else {
+            req(7, 2);
+        }
+    }
+    if (ModelStatus(model) == 1) return true;
+    for (int attempt = 0; attempt < 4; ++attempt) {
+        req(model, 0);
+        load(false);
+        if (ModelStatus(model) == 1) return true;
+    }
+    return false;
 }
 
 void GetEntityPos(void* entity, float& x, float& y, float& z, float* heading) {
@@ -888,7 +910,137 @@ std::string HandleCommand(const std::string& request) {
     if (cmd == "load_model") {
         int model = gi("model", -1);
         bool ok = LoadModelNow(model);
-        return std::string("{\"ok\":true,\"model\":") + std::to_string(model) + ",\"loaded\":" + (ok ? "true" : "false") + "}";
+        return std::string("{\"ok\":") + (ok ? "true" : "false") + ",\"model\":" + std::to_string(model) + ",\"status\":" + std::to_string(ModelStatus(model)) + "}";
+    }
+    if (cmd == "skip_prologue") {
+        int cleared = 0;
+        uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
+        void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;
+        auto process0To99 = reinterpret_cast<int8_t(__fastcall*)(void*, int)>(
+            SymRelocated("?ProcessCommands0To99@CRunningScript@@QEAACH@Z"));
+        int offName = FieldOffset("CRunningScript", "ScriptName", 16);
+        int offNext = FieldOffset("CRunningScript", "pNext", 0);
+        int offOnly = FieldOffset("CRunningScript", "ThisMustBeTheOnlyMissionRunning", 268);
+        for (int guard = 0; sc && guard < 512; ++guard) {
+            const char* label = reinterpret_cast<const char*>(reinterpret_cast<uintptr_t>(sc) + (uintptr_t)offName);
+            if (label && _strnicmp(label, "intro", 5) == 0) {
+                if (process0To99) process0To99(sc, 0x004E);
+                else WriteAt<uint8_t>(reinterpret_cast<uintptr_t>(sc) + (uintptr_t)offOnly, 0);
+                ++cleared;
+            }
+            void* next = ReadAt<void*>(reinterpret_cast<uintptr_t>(sc) + (uintptr_t)offNext);
+            if (!next || next == sc) break;
+            sc = next;
+        }
+        uintptr_t onMission = SymRelocated("?OnAMissionFlag@CTheScripts@@2IA");
+        if (onMission) WriteAt<int32_t>(onMission, 0);
+        auto runNoArg = [&](uint16_t op) {
+            ScriptBuf sb;
+            sb.Op(op);
+            RunScriptBytes(sb.code, false);
+        };
+        runNoArg(0x02EA); // CLEAR_CUTSCENE
+        runNoArg(0x02EB); // RESTORE_CAMERA_JUMPCUT
+        {
+            ScriptBuf sb; sb.Op(0x04BB).I(0); RunScriptBytes(sb.code, false); // SET_AREA_VISIBLE 0
+        }
+        if (void* p = FindPlayerPedFn()) {
+            int ph = GetPedRefFn(p);
+            {
+                ScriptBuf sb; sb.Op(0x0860).I(ph).I(0); RunScriptBytes(sb.code, false); // SET_CHAR_AREA_VISIBLE
+            }
+            int offArea = FieldOffset("CEntity", "m_areaCode", 67);
+            WriteAt<uint8_t>(reinterpret_cast<uintptr_t>(p) + (uintptr_t)offArea, 0);
+            {
+                ScriptBuf sb; sb.Op(0x01B4).I(0).I(1); RunScriptBytes(sb.code, false); // SET_PLAYER_CONTROL on
+            }
+        }
+        uintptr_t currAreaPtr = SymRelocated("?currArea@CGame@@2HA");
+        if (currAreaPtr) WriteAt<int32_t>(currAreaPtr, 0);
+        static auto getPad = reinterpret_cast<void* (__fastcall*)(int)>(SymRelocated("?GetPad@CPad@@SAPEAV1@H@Z"));
+        if (getPad) {
+            if (void* pad = getPad(0)) {
+                int offDisable = FieldOffset("CPad", "DisablePlayerControls", 270);
+                WriteAt<uint16_t>(reinterpret_cast<uintptr_t>(pad) + (uintptr_t)offDisable, 0);
+            }
+        }
+        uintptr_t camPtr = SymRelocated("?TheCamera@@3VCCamera@@A");
+        static auto fade = reinterpret_cast<void(__fastcall*)(void*, float, int16_t)>(SymRelocated("?Fade@CCamera@@QEAAXMF@Z"));
+        if (camPtr && fade) fade(reinterpret_cast<void*>(camPtr), 0.0f, 1);
+        return std::string("{\"ok\":true,\"cleared\":") + std::to_string(cleared) + "}";
+    }
+    if (cmd == "streaming_info") {
+        int model = gi("model", -1);
+        uintptr_t infoBase = SymRelocated("?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A");
+        int status = ModelStatus(model);
+        int flags = -1, image = -1, cdSize = 0;
+        if (infoBase && model >= 0) {
+            uintptr_t e = infoBase + (uintptr_t)model * (uintptr_t)ClassSize("CStreamingInfo", 20);
+            flags = ReadAt<uint8_t>(e + (uintptr_t)FieldOffset("CStreamingInfo", "m_flags", 6));
+            image = ReadAt<uint8_t>(e + (uintptr_t)FieldOffset("CStreamingInfo", "m_image", 7));
+            cdSize = ReadAt<int32_t>(e + (uintptr_t)FieldOffset("CStreamingInfo", "m_cdSize", 12));
+        }
+        uintptr_t memUsedPtr = SymRelocated("?ms_memoryUsed@CStreaming@@0HA");
+        uintptr_t memAvailPtr = SymRelocated("?ms_memoryAvailable@CStreaming@@2IA");
+        int memUsed = memUsedPtr ? ReadAt<int32_t>(memUsedPtr) : -1;
+        int memAvail = memAvailPtr ? ReadAt<uint32_t>(memAvailPtr) : 0;
+        int txdIdx = -1, animIdx = -1;
+        uintptr_t miPtrs = SymRelocated("?ms_modelInfoPtrs@CModelInfo@@0PAPEAVCBaseModelInfo@@A");
+        if (miPtrs && model >= 0) {
+            uintptr_t mi = ReadAt<uintptr_t>(miPtrs + (uintptr_t)model * sizeof(void*));
+            if (mi) {
+                txdIdx = (int)ReadAt<int16_t>(mi + (uintptr_t)FieldOffset("CBaseModelInfo", "m_txdIndex", 14));
+                animIdx = ReadAt<int32_t>(mi + (uintptr_t)FieldOffset("CClumpModelInfo", "m_animFileIndex", 48));
+            }
+        }
+        auto infoFor = [&](int idx, int& st, int& fl, int& sz) {
+            st = fl = -1; sz = 0;
+            if (infoBase && idx >= 0) {
+                uintptr_t e = infoBase + (uintptr_t)idx * (uintptr_t)ClassSize("CStreamingInfo", 20);
+                st = (int)ReadAt<uint8_t>(e + (uintptr_t)FieldOffset("CStreamingInfo", "m_status", 16));
+                fl = (int)ReadAt<uint8_t>(e + (uintptr_t)FieldOffset("CStreamingInfo", "m_flags", 6));
+                sz = ReadAt<int32_t>(e + (uintptr_t)FieldOffset("CStreamingInfo", "m_cdSize", 12));
+            }
+        };
+        int txdSt = -1, txdFl = -1, txdSz = 0, animSt = -1, animFl = -1, animSz = 0;
+        int animNext = -999, animPrev = -999;
+        if (txdIdx >= 0) infoFor(txdIdx + 20000, txdSt, txdFl, txdSz);
+        if (animIdx >= 0) {
+            infoFor(animIdx + 25575, animSt, animFl, animSz);
+            if (infoBase) {
+                uintptr_t ae = infoBase + (uintptr_t)(animIdx + 25575) * (uintptr_t)ClassSize("CStreamingInfo", 20);
+                animNext = (int)ReadAt<int16_t>(ae + (uintptr_t)FieldOffset("CStreamingInfo", "m_nextIndex", 0));
+                animPrev = (int)ReadAt<int16_t>(ae + (uintptr_t)FieldOffset("CStreamingInfo", "m_prevIndex", 2));
+            }
+        }
+        uintptr_t nreqPtr = SymRelocated("?ms_numModelsRequested@CStreaming@@0HA");
+        uintptr_t npriPtr = SymRelocated("?ms_numPriorityRequests@CStreaming@@0HA");
+        uintptr_t sListPtr = SymRelocated("?ms_pStartRequestedList@CStreaming@@0PEAVCStreamingInfo@@EA");
+        uintptr_t eListPtr = SymRelocated("?ms_pEndRequestedList@CStreaming@@0PEAVCStreamingInfo@@EA");
+        int nreq = nreqPtr ? ReadAt<int32_t>(nreqPtr) : -1;
+        int npri = npriPtr ? ReadAt<int32_t>(npriPtr) : -1;
+        long long sList = sListPtr ? (long long)ReadAt<uintptr_t>(sListPtr) : 0;
+        long long eList = eListPtr ? (long long)ReadAt<uintptr_t>(eListPtr) : 0;
+        int big = 0;
+        uintptr_t bigPtr = SymRelocated("?ms_bLoadingBigModel@CStreaming@@0_NA");
+        if (bigPtr) big = (int)ReadAt<uint8_t>(bigPtr);
+        uintptr_t cutProcPtr = SymRelocated("?ms_cutsceneProcessing@CCutsceneMgr@@0_NA");
+        uintptr_t cutRunPtr = SymRelocated("?ms_running@CCutsceneMgr@@0_NA");
+        uintptr_t procCutOnlyPtr = SymRelocated("?bProcessCutsceneOnly@CWorld@@2EA");
+        int cutProc = cutProcPtr ? (int)ReadAt<uint8_t>(cutProcPtr) : -1;
+        int cutRun = cutRunPtr ? (int)ReadAt<uint8_t>(cutRunPtr) : -1;
+        int procCutOnly = procCutOnlyPtr ? (int)ReadAt<uint8_t>(procCutOnlyPtr) : -1;
+        std::ostringstream o;
+        o << "{\"ok\":true,\"model\":" << model << ",\"status\":" << status << ",\"flags\":" << flags
+          << ",\"image\":" << image << ",\"cdSize\":" << cdSize << ",\"txdIndex\":" << txdIdx
+          << ",\"txdStatus\":" << txdSt << ",\"txdFlags\":" << txdFl << ",\"txdCdSize\":" << txdSz
+          << ",\"animIndex\":" << animIdx << ",\"animStatus\":" << animSt << ",\"animFlags\":" << animFl
+          << ",\"animCdSize\":" << animSz << ",\"animNext\":" << animNext << ",\"animPrev\":" << animPrev
+          << ",\"numReq\":" << nreq << ",\"numPri\":" << npri << ",\"bigModel\":" << big
+          << ",\"startList\":" << sList << ",\"endList\":" << eList
+          << ",\"cutsceneProcessing\":" << cutProc << ",\"cutsceneRunning\":" << cutRun << ",\"bProcessCutsceneOnly\":" << procCutOnly
+          << ",\"memoryUsed\":" << memUsed << ",\"memoryAvailable\":" << memAvail << "}";
+        return o.str();
     }
     if (cmd == "script") {
         std::string hex = arg("hex");
@@ -945,7 +1097,7 @@ std::string HandleCommand(const std::string& request) {
         void* info = GetWeaponInfoFn(w, 1);
         if (info) {
             int model = FieldInt(info, "CWeaponInfo", "m_modelId", 12);
-            if (model > 0) LoadModelNow(model);
+            if (model > 0 && !LoadModelNow(model)) return ErrJson("weapon model not loaded");
         }
         ScriptBuf sb;
         sb.Op(0x01B2).I(ph).I(w).I(ammo);
@@ -957,7 +1109,7 @@ std::string HandleCommand(const std::string& request) {
         void* info = GetWeaponInfoFn(w, 1);
         if (info) {
             int model = FieldInt(info, "CWeaponInfo", "m_modelId", 12);
-            if (model > 0) LoadModelNow(model);
+            if (model > 0 && !LoadModelNow(model)) return ErrJson("weapon model not loaded");
         }
         ScriptBuf sb;
         sb.Op(0x01B9).I(ph).I(w);
@@ -966,7 +1118,7 @@ std::string HandleCommand(const std::string& request) {
     if (cmd == "spawn_vehicle") {
         int model = gi("model", -1);
         float x = gf("x"), y = gf("y"), z = gf("z"), heading = gf("heading", 0.0f);
-        LoadModelNow(model);
+        if (!LoadModelNow(model)) return ErrJson("vehicle model not loaded");
         ScriptBuf sb;
         uint16_t out = sb.OutLocal();
         sb.Op(0x00A5).I(model).F(x).F(y).F(z).Out(out);
@@ -994,7 +1146,7 @@ std::string HandleCommand(const std::string& request) {
     if (cmd == "spawn_ped") {
         int pt = gi("pedtype", 4), model = gi("model", -1);
         float x = gf("x"), y = gf("y"), z = gf("z");
-        LoadModelNow(model);
+        if (!LoadModelNow(model)) return ErrJson("ped model not loaded (status " + std::to_string(ModelStatus(model)) + ")");
         ScriptBuf sb;
         uint16_t out = sb.OutLocal();
         sb.Op(0x009A).I(pt).I(model).F(x).F(y).F(z - 1.0f).Out(out);
@@ -1010,7 +1162,7 @@ std::string HandleCommand(const std::string& request) {
     if (cmd == "spawn_object") {
         int model = gi("model", -1);
         float x = gf("x"), y = gf("y"), z = gf("z");
-        LoadModelNow(model);
+        if (!LoadModelNow(model)) return ErrJson("object model not loaded");
         ScriptBuf sb;
         uint16_t out = sb.OutLocal();
         sb.Op(0x0107).I(model).F(x).F(y).F(z).Out(out);
@@ -1026,7 +1178,7 @@ std::string HandleCommand(const std::string& request) {
     if (cmd == "spawn_pickup") {
         int model = gi("model", -1), type = gi("type", 2);
         float x = gf("x"), y = gf("y"), z = gf("z");
-        LoadModelNow(model);
+        if (!LoadModelNow(model)) return ErrJson("pickup model not loaded");
         ScriptBuf sb;
         uint16_t out = sb.OutLocal();
         sb.Op(0x0213).I(model).I(type).F(x).F(y).F(z).Out(out);

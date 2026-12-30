@@ -68,6 +68,7 @@ def main():
             time.sleep(0.5)
         else:
             raise RuntimeError("player never became ready")
+        tool.wait_freeplay()
         for w in range(47):
             start = time.time()
             g = tool.give_weapon(w, 100)

@@ -10,13 +10,13 @@ toolkit; `[~]` partial; `[ ]` planned.
 | Foundation: metadata-driven symbols/layouts | [x] | 47k symbols, 3,346 classes; fallback paths and env overrides |
 | Player state / teleport / health / heading | [x] | Native commands verified in smoke |
 | Weapons: give/select/load model | [x] | API commands; all 47 `eWeaponType` values (0..46) given, selected and active type verified (47/47 PASS, 11.3 s, `tools/campaign_weapons.py`); state returns slot/type/clip/total. Next: firing effects, skills, icons, damage/animations |
-| Peds / skins / models | [~] | `spawn_ped`, `delete_ped`; skin/custom model enumeration next |
-| Vehicles spawn/delete/warp | [~] | `spawn_vehicle`, `delete_vehicle`, `warp_vehicle`; all models/colors/handling/tuning next |
+| Peds / skins / models | [x] | `spawn_ped`, `delete_ped`; all 265 spawnable `peds.ide` models spawned/deleted in `tools/campaign_peds.py`; special slots 290-299 verified as placeholders with no default DFF/TXD (275/275 PASS, 10 placeholders, 16.8 s). Custom future skin/model slots still next |
+| Vehicles spawn/delete/warp | [~] | all 212 `vehicles.ide` models spawned/deleted in `tools/campaign_vehicles.py` (212/212 PASS); `warp_vehicle` exists; entering/driving, colours, handling and tuning next |
 | Pickups/objects | [~] | `spawn_pickup`, `spawn_object`, delete; all pickup types and interactions next |
 | Interiors (all entry exits + glowing upside-down triangle markers) | [x] | `entry_exits` reads live pool (384 entries; 154 interior destinations); `enter_interior` verified over **all 154 interior entries** in `tools/campaign_interiors.py` (154/154 PASS, 28.1 s, 0 failures); `interior_markers` places/refreshes nearest 32 yellow cones via `PlaceMarkerCone` (marker batches tested). Multi-cluster marker sweep / screenshots optional polish |
 | All animations | [ ] | enumerate `animgrp.dat`/IFP blocks, play each via `CAnimManager` |
-| All ped skins/models | [ ] | enumerate `peds.ide`, spawn/dress, verify |
-| All vehicles | [ ] | enumerate `vehicles.ide/default.ide`, spawn/drive/verify |
+| All ped skins/models | [x] | enumerates `peds.ide`; 265 real models spawned/deleted, 10 special placeholder slots verified; dressing/skin variation next |
+| All vehicles | [x] | enumerates `vehicles.ide` (212 models) and spawns/deletes every model; drive/tuning next |
 | All tuning variations | [ ] | `carmods.dat`, colours, wheels, spoilers, nitro, nos, hydraulics, verify mod slots |
 | Side quests | [ ] | enumerate mission scripts/side jobs, start via mission script runner, timed logs |
 | Interactive objects (vending/arcade/etc.) | [ ] | map objects/models/scripts, trigger/verify effects |
@@ -24,5 +24,5 @@ toolkit; `[~]` partial; `[ ]` planned.
 | Haircuts & CJ clothes | [ ] | barber/clothes data + direct apply/inspect |
 | Planes / gravity / axis probes | [ ] | direct memory module to freeze gravity/motion and inspect axes |
 | Multiplayer-related mechanics | [ ] | integrate optional SA:COOP launch/state probes without coupling repos |
-| Timed verification runner & crash tracking | [~] | JSONL `smoke_basic.py` with elapsed per stage; crash artifact collection and full campaign next |
+| Timed verification runner & crash tracking | [~] | JSONL smoke and campaign runners with elapsed per stage; `campaign_parallel.py` up to 4 lanes with JSONL work table; full matrix runner next |
 | Own docs | [x] | README, architecture, commands, coverage, timed runner |

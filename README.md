@@ -16,16 +16,21 @@ x86-64 v0.4.0.
   `gta_sa.layouts.txt` and optional supplemental files beside `gta_sa.exe` (or via environment variables).
 - Script VM bridge runs arbitrary SCM opcodes through `CRunningScript::Init` / `Process`; `ScriptBuilder` and a
   2,638-name opcode table (`tools/opcodes.json`) are included.
-- Built-in commands: `ping`, `info`, `state`, `resolve`, `layout`, `new_game`, `script`, `load_model`, `teleport`,
-  `set_health`, `set_heading`, `give_weapon`, `select_weapon`, `spawn_vehicle`, `delete_vehicle`, `warp_vehicle`,
-  `spawn_ped`, `delete_ped`, `spawn_object`, `delete_object`, `spawn_pickup`, `entry_exits`, `enter_interior`,
-  `interior_markers`, `clear_markers`, `quit`.
+- Built-in commands: `ping`, `info`, `state`, `resolve`, `layout`, `new_game`, `skip_prologue`, `script`, `load_model`,
+  `streaming_info`, `teleport`, `set_health`, `set_heading`, `give_weapon`, `select_weapon`, `spawn_vehicle`,
+  `delete_vehicle`, `warp_vehicle`, `spawn_ped`, `delete_ped`, `spawn_object`, `delete_object`, `spawn_pickup`,
+  `entry_exits`, `enter_interior`, `interior_markers`, `clear_markers`, `quit`.
+- Multi-instance launching: each instance gets a unique `AppClassName` before resuming, allowing up to four game copies
+  to run together; `tools/campaign_parallel.py` runs independent campaigns in lanes and records a JSONL work table.
 - Timed JSONL smoke runner (`tools/smoke_basic.py`) launches a clean game process, starts a new game without input,
   exercises direct script/API commands, records elapsed time per stage and terminates the process.
 - Interior campaign (`tools/campaign_interiors.py`): all 154 interior destinations verified through live entry exits
   (154/154 PASS in 28.1 s); marker batches tested.
 - Weapon campaign (`tools/campaign_weapons.py`): all 47 weapon types given and selected, with active slot, type and
   ammo verified (47/47 PASS in 11.3 s).
+- Vehicle campaign (`tools/campaign_vehicles.py`): all 212 `vehicles.ide` models spawned and deleted (212/212 PASS).
+- Ped campaign (`tools/campaign_peds.py`): 265 spawnable `peds.ide` models spawned and deleted, plus 10 special
+  placeholder slots (290-299) verified as having no default DFF/TXD (275/275 PASS).
 
 ## Quick start
 

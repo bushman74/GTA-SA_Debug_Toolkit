@@ -112,6 +112,7 @@ def main():
         log.event("check", "player_ready", player is not None, player)
         if not player:
             raise RuntimeError("new_game did not produce a player")
+        tool.wait_freeplay()
         handle = player["handle"]
         log.event("observe", "initial_player", detail=player)
         start = time.time()

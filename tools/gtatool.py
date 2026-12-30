@@ -95,6 +95,7 @@ class ScriptBuilder:
 # Win32 injector / process launcher
 # ---------------------------------------------------------------------------
 _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+_ntdll = ctypes.WinDLL("ntdll")
 _kernel32.CreateProcessW.argtypes = [wt.LPCWSTR, wt.LPWSTR, ctypes.c_void_p, ctypes.c_void_p, wt.BOOL, wt.DWORD, ctypes.c_void_p, wt.LPCWSTR, ctypes.c_void_p, ctypes.c_void_p]
 _kernel32.CreateProcessW.restype = wt.BOOL
 _kernel32.VirtualAllocEx.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wt.DWORD, wt.DWORD]
@@ -121,6 +122,8 @@ _kernel32.TerminateProcess.argtypes = [wt.HANDLE, wt.UINT]
 _kernel32.TerminateProcess.restype = wt.BOOL
 _kernel32.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
 _kernel32.OpenProcess.restype = wt.HANDLE
+_kernel32.ReadProcessMemory.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
+_kernel32.ReadProcessMemory.restype = wt.BOOL
 
 MEM_COMMIT = 0x1000
 MEM_RESERVE = 0x2000
@@ -172,7 +175,70 @@ def _inject_into_process(process_handle: int, dll_path: Path) -> bool:
     return True
 
 
-def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = DEFAULT_PORT, timeout: float = 60.0, extra_args: list[str] | None = None) -> tuple[int, int]:
+class _PROCESS_BASIC_INFORMATION(ctypes.Structure):
+    _fields_ = [
+        ("ExitStatus", ctypes.c_long),
+        ("PebBaseAddress", ctypes.c_void_p),
+        ("AffinityMask", ctypes.c_void_p),
+        ("BasePriority", ctypes.c_long),
+        ("UniqueProcessId", ctypes.c_void_p),
+        ("InheritedFromUniqueProcessId", ctypes.c_void_p),
+    ]
+
+
+def _module_base(process_handle: int) -> int:
+    pbi = _PROCESS_BASIC_INFORMATION()
+    status = _ntdll.NtQueryInformationProcess(process_handle, 0, ctypes.byref(pbi), ctypes.sizeof(pbi), None)
+    if status != 0 or not pbi.PebBaseAddress:
+        raise OSError(f"NtQueryInformationProcess failed: 0x{status & 0xFFFFFFFF:x}")
+    base = ctypes.c_uint64(0)
+    read = ctypes.c_size_t(0)
+    peb = int(pbi.PebBaseAddress)
+    # x64 PEB.ImageBaseAddress is at offset 0x10.
+    if not _kernel32.ReadProcessMemory(process_handle, ctypes.c_void_p(peb + 0x10), ctypes.byref(base), ctypes.sizeof(base), ctypes.byref(read)):
+        raise OSError(f"ReadProcessMemory PEB failed: {ctypes.get_last_error()}")
+    return int(base.value)
+
+
+def _patch_app_class_name(process_handle: int, game_dir: Path, tag: str) -> bool:
+    """Give a process a unique AppClassName so sa_modern's isAlreadyRunning allows parallel instances."""
+    sym_path = game_dir / "gta_sa.symbols.txt"
+    if not sym_path.exists():
+        return False
+    header_base = None
+    sym_addr = None
+    for line in sym_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if line.startswith("#") and "base 0x" in line:
+            try:
+                header_base = int(line.split("base 0x", 1)[1].split(",", 1)[0].split()[0], 16)
+            except Exception:
+                pass
+            continue
+        parts = line.split()
+        if len(parts) >= 2 and parts[1] == "AppClassName":
+            try:
+                sym_addr = int(parts[0], 16)
+            except Exception:
+                pass
+            break
+    if header_base is None or sym_addr is None:
+        return False
+    target = _module_base(process_handle) + (sym_addr - header_base)
+    text = f"Grand theft auto San Andreas - {tag}\0".encode("ascii")
+    remote = _kernel32.VirtualAllocEx(process_handle, None, len(text), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE)
+    if not remote:
+        return False
+    written = ctypes.c_size_t(0)
+    if not _kernel32.WriteProcessMemory(process_handle, remote, text, len(text), ctypes.byref(written)):
+        _kernel32.VirtualFreeEx(process_handle, remote, 0, MEM_RELEASE)
+        return False
+    ptr = ctypes.c_uint64(remote)
+    if not _kernel32.WriteProcessMemory(process_handle, target, ctypes.byref(ptr), ctypes.sizeof(ptr), ctypes.byref(written)):
+        return False
+    return True
+
+
+def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = DEFAULT_PORT, timeout: float = 60.0, extra_args: list[str] | None = None, multi_instance: bool = True) -> tuple[int, int]:
     """Start gta_sa.exe cleanly (no SA:COOP), inject the toolkit DLL and wait for ping."""
     game_dir = Path(game_dir)
     exe = game_dir / "gta_sa.exe"
@@ -196,6 +262,8 @@ def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = D
         else:
             os.environ["GTA_TOOLKIT_PORT"] = env_backup
     try:
+        if multi_instance:
+            _patch_app_class_name(pi.hProcess, game_dir, f"{port}-{int(pi.dwProcessId)}")
         _inject_into_process(pi.hProcess, Path(dll))
         _kernel32.ResumeThread(pi.hThread)
     finally:
@@ -305,8 +373,14 @@ class Tool:
     def spawn_ped(self, pedtype: int, model: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_ped", pedtype=pedtype, model=model, x=x, y=y, z=z)
 
+    def delete_ped(self, handle: int) -> dict:
+        return self.c.request("delete_ped", handle=handle)
+
     def spawn_object(self, model: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_object", model=model, x=x, y=y, z=z)
+
+    def delete_object(self, handle: int) -> dict:
+        return self.c.request("delete_object", handle=handle)
 
     def spawn_pickup(self, model: int, pickup_type: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_pickup", model=model, type=pickup_type, x=x, y=y, z=z)
@@ -314,8 +388,25 @@ class Tool:
     def load_model(self, model: int) -> dict:
         return self.c.request("load_model", model=model)
 
+
     def new_game(self) -> dict:
         return self.c.request("new_game")
+
+    def skip_prologue(self) -> dict:
+        return self.c.request("skip_prologue")
+
+    def wait_freeplay(self, initial_wait: float = 3.2, timeout: float = 20.0) -> dict:
+        """Wait for the auto-started intro mission, then clear it and its cutscene state."""
+        time.sleep(initial_wait)
+        deadline = time.time() + timeout
+        last = {}
+        while time.time() < deadline:
+            last = self.skip_prologue()
+            time.sleep(0.25)
+            info = self.c.request("streaming_info", model=7)
+            if info.get("ok") and info.get("cutsceneProcessing") == 0:
+                return {"ok": True, "cleared": last.get("cleared", 0), "cutscene_processing": 0}
+        raise TimeoutError(f"cutscene state did not clear: last={last!r}")
 
     def entry_exits(self, limit: int = 0) -> dict:
         return self.c.request("entry_exits", limit=limit)

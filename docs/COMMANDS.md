@@ -20,8 +20,10 @@ Values contain no whitespace. Every response is one JSON object on one line (end
 | `layout` | `class=<class> field=<field>` | absolute field offset (follows bases) |
 | `state` | — | player pointer/handle/model, x/y/z, heading, health, armour, money, area, ped_state, active `weapon` (slot/type/clip/total), optional `vehicle` block |
 | `new_game` | — | starts a new game through the same menu path as `Start new game` |
+| `skip_prologue` | — | terminates the auto-started intro script and clears its cutscene/camera/interior/control state (same state the game leaves after the prologue) |
+| `streaming_info` | `model=<id>` | model streaming status, flags, image, sizes, TXD/animation state, request-list counts and cutscene flags (diagnostics) |
 | `script` | `hex=<bytecode> [mission=1]` | `cond` plus 32 local values |
-| `load_model` | `model=<id>` | requests and blocking-loads a model |
+| `load_model` | `model=<id>` | requests and blocking-loads a model; returns `ok`, `model`, `status` (1 = loaded) |
 | `teleport` | `x= y= z= [area=0]` | SET_CHAR_COORDINATES (+ area fields) |
 | `set_health` | `value=<int>` | SET_CHAR_HEALTH |
 | `set_heading` | `degrees=<float>` | SET_CHAR_HEADING |
@@ -56,6 +58,8 @@ t.new_game()
 t.teleport(2495.0, -1665.0, 13.5, area=0)
 t.give_weapon(22, 100); t.select_weapon(22)
 car = t.spawn_vehicle(411, 2499.0, -1665.0, 13.5, 90.0)
+# after a fresh new game, clear the auto-started intro mission/cutscene state:
+t.wait_freeplay()
 ```
 
 ### Generic SCM commands

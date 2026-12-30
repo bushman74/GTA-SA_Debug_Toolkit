@@ -3,9 +3,10 @@
 `tools/smoke_basic.py` is the first runner built on the toolkit. It:
 
 1. Backs up the configured `sa.ini` and temporarily switches to windowed 800×600, skips the device dialog and intro.
-2. Starts `gta_sa.exe` suspended, injects `gta_toolkit.dll`, resumes, and waits for the loopback control server.
-3. Creates a new game directly (no keyboard/mouse input), waits for the player, and runs each stage with a monotonic
-   start timestamp.
+2. Starts `gta_sa.exe` suspended, patches `AppClassName` for a unique window class (parallel instances), injects
+   `gta_toolkit.dll`, resumes, and waits for the loopback control server.
+3. Creates a new game directly (no keyboard/mouse input), waits for the player, waits for the auto-started intro
+   mission and clears it with `wait_freeplay()` (`skip_prologue`), then runs each stage with a monotonic start timestamp.
 4. Writes one JSON object per event to `runtime/smoke_<stamp>.jsonl`:
    `t` (epoch seconds), `kind` (`launch`/`check`/`observe`/`error`/`done`), `name`, `ok`, `elapsed_s`, `detail`.
 5. On process failure or crash, the stage and elapsed time remain in the JSONL; `process_alive_final` catches a dead
@@ -17,6 +18,22 @@ The latest verified smoke (`runtime/smoke_*.jsonl`): launch, info, new_game, pla
 set_health, spawn_vehicle, weapon commands, generic script opcode, spawn_ped, spawn_object, spawn_pickup and final
 process alive — all PASS, 15.9 s total.
 
-The campaign runner to be built on this will run cases from the coverage matrix in deterministic order, attach a case
-id and expected outcome, timestamp every stage, snapshot state before/after, and continue or stop with a recorded crash
-stage so failures point to the exact mechanic and moment.
+## Parallel instances and work table
+
+Up to four game instances can be launched together (reduce to 3, then 2, if memory pressure causes failures). Each
+instance gets its own loopback port, unique window class (`AppClassName`) and client connection. `tools/campaign_parallel.py`
+starts instances sequentially until each is in free play, then runs one independent task per lane in parallel and writes a
+JSONL work table (`runtime/worktable_<stamp>.jsonl`) plus per-lane event logs. Example:
+
+```bat
+python tools\campaign_parallel.py --tasks vehicles,peds --max-instances 4
+```
+
+The work table prints lane, task, pid, port, status, passed/failed counts and elapsed time; every lane event carries its
+lane id and task. Tasks that share no game state (for example vehicles and peds) can run in different processes without
+ambiguity. When more independent tasks are added, each lane is assigned one task and the summary table stays the single
+source of truth.
+
+The campaign runner to be built on this will cover the remaining rows of the coverage matrix in deterministic order,
+attach a case id and expected outcome, timestamp every stage, snapshot state before/after, and continue or stop with a
+recorded crash stage so failures point to the exact mechanic and moment.
