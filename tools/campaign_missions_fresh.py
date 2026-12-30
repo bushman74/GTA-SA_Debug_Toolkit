@@ -19,6 +19,8 @@ def main():
     ap.add_argument("--runtime", default=str(DEFAULT_RUNTIME))
     ap.add_argument("--ids", default="19,36,48,61,75,86,91,95,108,114")
     ap.add_argument("--delay", type=float, default=0.35)
+    ap.add_argument("--in-vehicle", action="store_true",
+                    help="warp the player into a Banshee before launching (CESAR1 calls STORE_CAR_CHAR_IS_IN on foot)")
     args = ap.parse_args()
     stamp = time.strftime("%Y%m%d_%H%M%S")
     runtime = Path(args.runtime)
@@ -65,6 +67,15 @@ def main():
                     raise RuntimeError(f"mission {idx} not found")
                 off = m.get("offset", 0)
                 name = mission_name(main_bytes, off)
+                veh_handle = None
+                if args.in_vehicle:
+                    st0 = tool.state().get("player") or {}
+                    v = tool.spawn_vehicle(411, float(st0.get("x", 2495.0)) + 2.0,
+                                           float(st0.get("y", -1670.0)), float(st0.get("z", 14.0)), 0.0)
+                    veh_handle = v.get("handle")
+                    if v.get("ok"):
+                        tool.warp_vehicle(int(veh_handle))
+                        time.sleep(0.25)
                 r = tool.launch_mission(idx)
                 ok = bool(r.get("ok"))
                 stayed = False
@@ -89,6 +100,12 @@ def main():
                     summary["passed"] += 1
                 else:
                     summary["failed"] += 1
+                if veh_handle is not None:
+                    try:
+                        tool.leave_vehicle()
+                        tool.delete_vehicle(int(veh_handle))
+                    except Exception:
+                        pass
                 ev("mission_fresh", f"{idx} {name}", bool(alive), res, start)
             except Exception as e:
                 summary["failed"] += 1

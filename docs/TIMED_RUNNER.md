@@ -133,3 +133,12 @@ A mixed 14-lane run with per-task default delays completed all lanes with zero f
 
 The heaviest lane (all_colours) determined wall time (~229 s); other lanes finish earlier and are terminated immediately.
 A separate six-shard `objects` run completed all 14,045 object models in ~165 s with `object_cycle`.
+
+
+## CESAR1 and all missions
+
+`campaign_missions_fresh.py --ids 36 --in-vehicle` spawns a Banshee and warps the player into it before launching
+CESAR1, because the script calls `STORE_CAR_CHAR_IS_IN` while the player is normally expected to be in a car;
+`CPools::GetIndex(nullptr)` otherwise crashes in sa_modern's inlined pool lookup. CESAR1 then stays active and
+terminates cleanly; combined with the resilient run and the other nine fresh retries, **151/151 mission scripts are
+verified**.

@@ -72,8 +72,9 @@ x86-64 v0.4.0.
   key/attractor input interactions remain next.
 - Mission campaigns (`tools/campaign_missions.py`, `campaign_missions_fresh.py`): enumerate 151 `main.scm` mission
   offsets, launch mission scripts from `data/script/main.scm`, check live script state and terminate them. Shared
-  resilient run passed 141/151 with crash recovery; isolated fresh-instance retries passed 9 of the 10 failures, so
-  **150/151 mission scripts are verified**; only CESAR1 still crashes raw without story script state. The 21
+  resilient run passed 141/151 with crash recovery; isolated fresh-instance retries passed 9 of the 10 failures and
+  CESAR1 passed when the player is warped into a vehicle first (avoiding sa_modern's `CPools::GetIndex(nullptr)` in
+  `STORE_CAR_CHAR_IS_IN`), so **all 151/151 mission scripts are verified**. The 21
   side-quest mission scripts (POOL2, LOWR, DSKOOL, GYMSF/LV, TRUCK, QUARRY, BOAT, BSKOOL, TAXIODD, BURGJB,
   FREIGHT, PIMP, BLOOD, KICKSTA, BCOUR, RAM_2P, BIKE_2P, CARS_2P, HELI_2P, PEDS_2P) were also run together:
   21/21 PASS in 34.0 s (`campaign_missions.py --ids ...`).
