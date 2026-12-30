@@ -34,9 +34,9 @@ def run_campaign(tool, game_dir, ev, delay=0.08, ids=None, shard=None):
         weapon = p.get("weapon") or {}
         ts = None
         if w != 0 and sel.get("ok"):
-            # TASK_SHOOT_AT_COORD (opcode 0x668): ped, x, y, z, duration
-            handle = p.get("handle", 1)
-            b = gt.ScriptBuilder().op(0x0668).i(handle).f(2495.0).f(-1650.0).f(14.0).i(300)
+            # FIRE_SINGLE_BULLET (opcode 0x6BC): start xyz, end xyz, damage
+            b = (gt.ScriptBuilder().op(0x06BC).f(2495.0).f(-1650.0).f(14.0)
+                 .f(2500.0).f(-1640.0).f(14.0).i(20))
             ts = tool.script(b)
             time.sleep(delay)
             p2 = (tool.state().get("player") or {})

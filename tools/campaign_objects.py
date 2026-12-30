@@ -94,6 +94,7 @@ def main():
     ap.add_argument("--delay", type=float, default=0.002)
     ap.add_argument("--ids", default="")
     ap.add_argument("--shard", default="")
+    ap.add_argument("--min-id", type=int, default=0)
     args = ap.parse_args()
     shard = None
     if args.shard:
@@ -143,6 +144,9 @@ def main():
             raise RuntimeError("player never became ready")
         tool.wait_freeplay()
         ids = [int(x) for x in args.ids.split(",") if x.strip()] if args.ids else None
+        if args.min_id:
+            all_objs = parse_objects(Path(args.game_dir))
+            ids = [mid for mid, _ in all_objs if mid >= args.min_id]
         summary = run_campaign(tool, Path(args.game_dir), ev, delay=args.delay, ids=ids, shard=shard)
         ev("done", "objects", summary["failed"] == 0, summary)
     except Exception as e:

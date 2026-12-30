@@ -64,7 +64,6 @@ def main():
     ap.add_argument("--start-timeout", type=float, default=45.0)
     ap.add_argument("--no-cascade", action="store_true", help="do not position lane windows on screen")
     ap.add_argument("--keep-sa-ini", action="store_true", help="do not modify or restore sa.ini")
-    ap.add_argument("--close-windows", action="store_true", help="terminate lane processes after completion (default: keep windows visible)")
     ap.add_argument("--allow-shards", action="store_true", help="allow multiple lanes of the same base task (explicit shards)")
     ap.add_argument("--sequential-start", action="store_true", help="wait for each lane before launching the next (default: concurrent startup)")
     args = ap.parse_args()
@@ -163,15 +162,15 @@ def main():
                 wt_event(lane, task, "error", {"error": repr(e), "elapsed_s": round(time.time() - t0, 3)}, rec.get("label"))
             finally:
                 lf.close()
-                if args.close_windows or rec["status"] != "done":
-                    try:
-                        rec["client"].close()
-                    except Exception:
-                        pass
-                    try:
-                        gt.terminate_pid(rec["pid"])
-                    except Exception:
-                        pass
+                # No idle/stale game instance may stay alive after its lane ends.
+                try:
+                    rec["client"].close()
+                except Exception:
+                    pass
+                try:
+                    gt.terminate_pid(rec["pid"])
+                except Exception:
+                    pass
 
         def start_lane(idx, item):
             task = item["task"]
@@ -266,18 +265,17 @@ def main():
         print(f"worktable log: {worktable_path}")
         return 0 if ok else 1
     finally:
-        if args.close_windows:
-            for rec in lanes:
-                try:
-                    rec["client"].close()
-                except Exception:
-                    pass
-                try:
-                    gt.terminate_pid(rec["pid"])
-                except Exception:
-                    pass
-            if lanes:
-                time.sleep(0.3)
+        for rec in lanes:
+            try:
+                rec["client"].close()
+            except Exception:
+                pass
+            try:
+                gt.terminate_pid(rec["pid"])
+            except Exception:
+                pass
+        if lanes:
+            time.sleep(0.3)
         if sa_backup is not None:
             sa_path.write_text(sa_backup, encoding="utf-8")
         wt.close()

@@ -89,3 +89,5 @@ skipped, and restore the file in a `finally` block.
 - [`docs/COMMANDS.md`](docs/COMMANDS.md) — protocol and Python API reference.
 - [`docs/COVERAGE.md`](docs/COVERAGE.md) — requested mechanics coverage matrix and next milestones.
 - [`docs/TIMED_RUNNER.md`](docs/TIMED_RUNNER.md) — timed/crash-logged verification model.
+
+- [`docs/PARALLEL_RULES.md`](docs/PARALLEL_RULES.md) — mandatory no-idle-instance and diverse-activity rules.
