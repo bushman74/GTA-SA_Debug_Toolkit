@@ -2428,16 +2428,12 @@ std::string HandleCommand(const std::string& request) {
         uintptr_t base = ReadAt<uintptr_t>((uintptr_t)target + (uintptr_t)offBase);
         if (!base) return ErrJson("mission base null");
         if (cmd == "script_hold") {
-            // Keep BaseAddressOfThisScript unchanged; park the mission in an unused tail
-            // of its 69000-byte buffer filled with WAIT 0.
+            // Keep BaseAddressOfThisScript unchanged; park the mission in an unused tail with an infinite wait loop.
             uintptr_t at = base + 68000;
-            static const uint8_t wait0[4] = {0x01, 0x00, 0x04, 0x00};
-            for (int i = 0; i < 128; ++i) WriteAt<uint8_t>(at + (uintptr_t)i * 4 + 0, wait0[0]);
-            for (int i = 0; i < 128; ++i) {
-                WriteAt<uint8_t>(at + (uintptr_t)i * 4 + 1, wait0[1]);
-                WriteAt<uint8_t>(at + (uintptr_t)i * 4 + 2, wait0[2]);
-                WriteAt<uint8_t>(at + (uintptr_t)i * 4 + 3, wait0[3]);
-            }
+            static const uint8_t loop[11] = {0x01, 0x00, 0x04, 0x00, 0x02, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00};
+            int32_t back = -68000;
+            memcpy((void*)(at + 7), &back, 4);
+            for (size_t i = 0; i < sizeof(loop); ++i) WriteAt<uint8_t>(at + (uintptr_t)i, loop[i]);
             WriteAt<uintptr_t>((uintptr_t)target + (uintptr_t)offPC, at);
             return "{\"ok\":true,\"held\":true}";
         }
@@ -2480,9 +2476,13 @@ std::string HandleCommand(const std::string& request) {
             }
         }
         int patchRel = gi("patch_rel", -1);
-        if (patchRel >= 0 && patchRel + 512 <= (int)kMission) {
+        if (patchRel >= 0 && patchRel + 11 <= (int)kMission) {
+            // Infinite hold loop: WAIT 0; GOTO -patchRel (target = Base - (-patchRel) = Base + patchRel).
             uint8_t* at = dest + patchRel;
-            for (int i = 0; i < 128; ++i) { at[i * 4] = 0x01; at[i * 4 + 1] = 0x00; at[i * 4 + 2] = 0x04; at[i * 4 + 3] = 0x00; }
+            at[0] = 0x01; at[1] = 0x00; at[2] = 0x04; at[3] = 0x00;
+            at[4] = 0x02; at[5] = 0x00; at[6] = 0x01;
+            int32_t back = -patchRel;
+            memcpy(at + 7, &back, 4);
         }
         auto startFn = reinterpret_cast<void* (__fastcall*)(uint8_t*)>(SymRelocated("?StartNewScript@CTheScripts@@SAPEAVCRunningScript@@PEAE@Z"));
         if (!startFn) return ErrJson("StartNewScript symbol not found");

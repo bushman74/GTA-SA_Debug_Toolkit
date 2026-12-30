@@ -190,8 +190,8 @@ def main():
     ap.add_argument("--sa-ini", default=str(DEFAULT_SA_INI))
     ap.add_argument("--runtime", default=str(DEFAULT_RUNTIME))
     ap.add_argument("--port-base", type=int, default=56700)
-    ap.add_argument("--max-instances", type=int, default=6)
-    ap.add_argument("--only", default="", help="comma-separated task stems: shops,gym,ie,phone")
+    ap.add_argument("--max-instances", type=int, default=10)
+    ap.add_argument("--only", default="", help="comma-separated task stems: shops,gym,ie,phone,missions")
     args = ap.parse_args()
     only = {x.strip() for x in args.only.split(",") if x.strip()}
     stamp = time.strftime("%Y%m%d_%H%M%S")
@@ -224,6 +224,18 @@ def main():
         jobs.append(("ie", task_ie))
     if not only or "phone" in only:
         jobs.append(("phone", task_phone))
+    if not only or "missions" in only:
+        for name, idx, start_rel, patch_rel, text, hdr in [
+            ("TORENO1", 75, 0x20FD, 0x23D1, "TORENO1", "DES1_34"),
+            ("DESERT5", 83, 0x6E5E, 0x7251, "DSERT5", ""),
+            ("PIMP", 127, 0x72A0, 0x73B7, "PIMP", "PIMP_70"),
+            ("BLOOD", 128, 0x42C6, 0x444C, "BLOOD", "BLOD_06"),
+            ("BCOUR81", 131, 0x29B6, 0x2B7F, "BCOU", "BCOU_81"),
+            ("BCOUR82", 131, 0x2A04, 0x2B7F, "BCOU", "BCOU_82"),
+            ("BCOUR80", 131, 0x2A52, 0x2B7F, "BCOU", "BCOU_80")]:
+            jobs.append((f"missions:{name}",
+                         lambda ctx, n=name, i=idx, s=start_rel, pr=patch_rel, t=text, h=hdr:
+                         task_mission(ctx, n, i, s, pr, t, h)))
     results = []
     def run_one(index, name, fn):
         ctx = Ctx(Path(args.game_dir), Path(args.dll), args.port_base + index)
