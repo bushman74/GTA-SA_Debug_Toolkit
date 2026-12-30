@@ -1,0 +1,1225 @@
+// gta_toolkit - standalone in-process debug/automation toolkit for GTA San Andreas
+// (sa_modern x86-64 first). It attaches a small TCP JSON-line server and runs every
+// request on the game's own window thread via a window-subclass message. No keyboard
+// or mouse emulation is used: commands call the game's script VM and memory directly.
+#define WIN32_LEAN_AND_MEAN
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+
+#include <algorithm>
+#include <cstdarg>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <cmath>
+#include <map>
+#include <mutex>
+#include <condition_variable>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+namespace {
+
+constexpr UINT WM_TOOLKIT_RUN = WM_APP + 0x51;
+constexpr int kDefaultPort = 56565;
+constexpr const char* kVersion = "0.1.0";
+
+HMODULE g_hSelf = nullptr;
+std::wstring g_dllDir;
+std::wstring g_exeDir;
+std::string g_logPath;
+std::mutex g_logMx;
+std::string g_symbolSha;
+
+std::unordered_map<std::string, uintptr_t> g_symbols;
+std::unordered_map<std::string, int> g_classSize;
+std::unordered_map<std::string, std::unordered_map<std::string, int>> g_fields;
+std::unordered_map<std::string, std::vector<std::pair<std::string, int>>> g_bases;
+std::vector<std::string> g_symbolFiles;
+std::string g_layoutFile;
+
+uintptr_t g_headerBase = 0x140000000ull;
+HWND g_gameHwnd = nullptr;
+WNDPROC g_origWndProc = nullptr;
+std::mutex g_pendingMx;
+std::condition_variable g_pendingCv;
+struct Pending {
+    std::string request;
+    std::string response;
+    bool done = false;
+};
+Pending* g_pending = nullptr;
+
+struct Vec3 { float x, y, z; };
+struct EntryExitInfo {
+    int index = 0;
+    std::string title;
+    float x = 0, y = 0, z = 0;
+    float rectL = 0, rectT = 0, rectR = 0, rectB = 0;
+    float prot = 0;
+    float spawnX = 0, spawnY = 0, spawnZ = 0, spawnRot = 0;
+    uint16_t flags = 0;
+    uint8_t area = 0, openTime = 0, shutTime = 0;
+    bool linked = false;
+};
+struct MarkerSpec { uint64_t id; Vec3 pos; float size; uint8_t r, g, b, a; uint16_t period; float pulse; int16_t rot; bool collision; };
+std::vector<MarkerSpec> g_markers;
+constexpr UINT_PTR kMarkerTimerId = 0x715A;
+
+void Log(const char* fmt, ...) {
+    std::lock_guard<std::mutex> lock(g_logMx);
+    FILE* f = nullptr;
+    if (!g_logPath.empty()) {
+        if (fopen_s(&f, g_logPath.c_str(), "a") != 0) f = nullptr;
+    }
+    char buf[4096];
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    int n = snprintf(buf, sizeof(buf), "[%04d-%02d-%02d %02d:%02d:%02d] ", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf + n, sizeof(buf) - (size_t)n, fmt, ap);
+    va_end(ap);
+    if (f) {
+        fputs(buf, f);
+        fputc('\n', f);
+        fclose(f);
+    }
+    OutputDebugStringA(buf);
+}
+
+std::wstring Utf8ToWide(const std::string& s) {
+    if (s.empty()) return {};
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), nullptr, 0);
+    std::wstring w((size_t)n, L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), w.data(), n);
+    return w;
+}
+
+std::string WideToUtf8(const std::wstring& w) {
+    if (w.empty()) return {};
+    int n = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), nullptr, 0, nullptr, nullptr);
+    std::string s((size_t)n, '\0');
+    WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), s.data(), n, nullptr, nullptr);
+    return s;
+}
+
+std::wstring GetEnvW(const wchar_t* name) {
+    DWORD n = GetEnvironmentVariableW(name, nullptr, 0);
+    if (!n) return {};
+    std::wstring v(n, L'\0');
+    DWORD got = GetEnvironmentVariableW(name, v.data(), n);
+    v.resize(got);
+    return v;
+}
+
+std::string GetEnvA(const char* name) {
+    return WideToUtf8(GetEnvW(Utf8ToWide(name).c_str()));
+}
+
+bool FileExists(const std::wstring& path) {
+    return !path.empty() && GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+}
+
+std::string ReadFileText(const std::wstring& path) {
+    FILE* f = nullptr;
+    if (_wfopen_s(&f, path.c_str(), L"rb") != 0 || !f) return {};
+    fseek(f, 0, SEEK_END);
+    long len = ftell(f);
+    if (len < 0) len = 0;
+    fseek(f, 0, SEEK_SET);
+    std::string out((size_t)len, '\0');
+    if (len) fread(out.data(), 1, (size_t)len, f);
+    fclose(f);
+    return out;
+}
+
+std::wstring JoinPath(const std::wstring& dir, const std::wstring& name) {
+    if (dir.empty()) return name;
+    if (dir.back() == L'\\' || dir.back() == L'/') return dir + name;
+    return dir + L"\\" + name;
+}
+
+std::string Trim(std::string s) {
+    size_t a = 0, b = s.size();
+    while (a < b && (s[a] == ' ' || s[a] == '\t' || s[a] == '\r' || s[a] == '\n')) ++a;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == '\t' || s[b - 1] == '\r' || s[b - 1] == '\n')) --b;
+    return s.substr(a, b - a);
+}
+
+bool ParseHex(const std::string& s, uint64_t& out) {
+    if (s.empty()) return false;
+    uint64_t v = 0;
+    for (char c : s) {
+        int d;
+        if (c >= '0' && c <= '9') d = c - '0';
+        else if (c >= 'a' && c <= 'f') d = c - 'a' + 10;
+        else if (c >= 'A' && c <= 'F') d = c - 'A' + 10;
+        else return false;
+        v = (v << 4) | (uint64_t)d;
+    }
+    out = v;
+    return true;
+}
+
+std::string JsonEscape(const std::string& s) {
+    std::string out;
+    for (unsigned char c : s) {
+        switch (c) {
+            case '\\': out += "\\\\"; break;
+            case '"': out += "\\\""; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            default:
+                if (c < 0x20 || c >= 0x7F) {
+                    char buf[8];
+                    snprintf(buf, sizeof(buf), "\\u%04x", c);
+                    out += buf;
+                } else out += (char)c;
+        }
+    }
+    return out;
+}
+
+std::string JsonStr(const std::string& s) { return "\"" + JsonEscape(s) + "\""; }
+
+std::string JsonNum(double v) {
+    if (v != v || v > 1e300 || v < -1e300) return "null";
+    char buf[64];
+    if (v == (double)(long long)v && v >= -9007199254740992.0 && v <= 9007199254740992.0)
+        snprintf(buf, sizeof(buf), "%lld", (long long)v);
+    else
+        snprintf(buf, sizeof(buf), "%.6g", v);
+    return buf;
+}
+
+void ParseHeaderBase(const std::string& line) {
+    size_t p = line.find("base");
+    if (p == std::string::npos) return;
+    p = line.find("0x", p);
+    if (p == std::string::npos) p = line.find("0X", p);
+    if (p == std::string::npos) return;
+    std::string tok;
+    for (size_t i = p + 2; i < line.size(); ++i) {
+        char c = line[i];
+        if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) tok += c;
+        else break;
+    }
+    uint64_t v = 0;
+    if (!tok.empty() && ParseHex(tok, v)) g_headerBase = (uintptr_t)v;
+}
+
+void ParseHeaderSha(const std::string& line) {
+    size_t p = line.find("sha256");
+    if (p == std::string::npos) return;
+    p += 6;
+    while (p < line.size() && (line[p] == ' ' || line[p] == '=' || line[p] == ':')) ++p;
+    std::string sha;
+    for (size_t i = p; i < line.size(); ++i) {
+        char c = line[i];
+        if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) sha += c;
+        else break;
+    }
+    if (sha.size() == 64) {
+        for (char& c : sha) if (c >= 'A' && c <= 'F') c = (char)(c - 'A' + 'a');
+        g_symbolSha = sha;
+    }
+}
+
+void LoadSymbolsFile(const std::wstring& path, bool mainFile) {
+    if (!FileExists(path)) return;
+    std::string text = ReadFileText(path);
+    bool first = true;
+    size_t start = 0;
+    int count = 0;
+    while (start <= text.size()) {
+        size_t end = text.find('\n', start);
+        if (end == std::string::npos) end = text.size();
+        std::string line = text.substr(start, end - start);
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        start = end + 1;
+        if (line.empty()) continue;
+        if (line[0] == '#') {
+            if (first && mainFile) {
+                ParseHeaderBase(line);
+                ParseHeaderSha(line);
+            }
+            continue;
+        }
+        first = false;
+        size_t sp = line.find_first_of(" \t");
+        if (sp == std::string::npos) continue;
+        std::string addrText = line.substr(0, sp);
+        uint64_t addr = 0;
+        if (!ParseHex(addrText, addr)) continue;
+        size_t ns = line.find_first_not_of(" \t", sp);
+        if (ns == std::string::npos) continue;
+        size_t ne = line.find_first_of(" \t", ns);
+        std::string name = line.substr(ns, ne == std::string::npos ? std::string::npos : ne - ns);
+        auto it = g_symbols.find(name);
+        if (it == g_symbols.end()) {
+            g_symbols[name] = (uintptr_t)addr;
+            ++count;
+        }
+        // optional readable alias after a tab or more whitespace
+        size_t aliasStart = ne == std::string::npos ? std::string::npos : line.find_first_not_of(" \t", ne);
+        if (aliasStart != std::string::npos) {
+            std::string alias = Trim(line.substr(aliasStart));
+            if (!alias.empty() && alias.find(' ') == std::string::npos) {
+                if (g_symbols.find(alias) == g_symbols.end()) {
+                    g_symbols[alias] = (uintptr_t)addr;
+                    ++count;
+                }
+            }
+        }
+    }
+    g_symbolFiles.push_back(WideToUtf8(path));
+    Log("symbols: %s (%d names)", WideToUtf8(path).c_str(), count);
+}
+
+void LoadLayoutsFile(const std::wstring& path) {
+    if (!FileExists(path)) return;
+    std::string text = ReadFileText(path);
+    size_t start = 0;
+    int classes = 0, fields = 0, bases = 0;
+    while (start <= text.size()) {
+        size_t end = text.find('\n', start);
+        if (end == std::string::npos) end = text.size();
+        std::string line = text.substr(start, end - start);
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        start = end + 1;
+        if (line.empty() || line[0] == '#') continue;
+        std::vector<std::string> parts;
+        size_t p = 0;
+        while (p <= line.size()) {
+            size_t t = line.find('\t', p);
+            if (t == std::string::npos) t = line.size();
+            parts.push_back(line.substr(p, t - p));
+            if (t == line.size()) break;
+            p = t + 1;
+        }
+        if (parts.size() >= 3 && parts[0] == "class") {
+            g_classSize[parts[1]] = atoi(parts[2].c_str());
+            ++classes;
+        } else if (parts.size() >= 4 && parts[0] == "field") {
+            g_fields[parts[1]][parts[2]] = atoi(parts[3].c_str());
+            ++fields;
+        } else if (parts.size() >= 4 && parts[0] == "base") {
+            g_bases[parts[1]].push_back({parts[2], atoi(parts[3].c_str())});
+            ++bases;
+        }
+    }
+    g_layoutFile = WideToUtf8(path);
+    Log("layouts: %s (%d classes, %d fields, %d bases)", g_layoutFile.c_str(), classes, fields, bases);
+}
+
+void DiscoverMetadata() {
+    wchar_t buf[MAX_PATH * 2];
+    DWORD n = GetModuleFileNameW(nullptr, buf, (DWORD)(sizeof(buf) / sizeof(buf[0])));
+    std::wstring exePath(buf, n);
+    size_t slash = exePath.find_last_of(L"\\/");
+    g_exeDir = slash == std::wstring::npos ? L"" : exePath.substr(0, slash);
+    n = GetModuleFileNameW(g_hSelf, buf, (DWORD)(sizeof(buf) / sizeof(buf[0])));
+    std::wstring dllPath(buf, n);
+    slash = dllPath.find_last_of(L"\\/");
+    g_dllDir = slash == std::wstring::npos ? L"" : dllPath.substr(0, slash);
+    g_logPath = WideToUtf8(JoinPath(g_dllDir, L"gta_toolkit.log"));
+
+    std::wstring mainPathEnv = GetEnvW(L"GTA_TOOLKIT_SYMBOLS");
+    std::wstring mainPath = mainPathEnv.empty() ? JoinPath(g_exeDir, L"gta_sa.symbols.txt") : mainPathEnv;
+    LoadSymbolsFile(mainPath, true);
+
+    std::vector<std::wstring> extras;
+    std::wstring extraEnv = GetEnvW(L"GTA_TOOLKIT_EXTRA_SYMBOLS");
+    if (!extraEnv.empty()) extras.push_back(extraEnv);
+    extras.push_back(JoinPath(g_exeDir, L"gta_toolkit_symbols.txt"));
+    extras.push_back(JoinPath(g_exeDir, L"gta_sa.symbols.extra.txt"));
+    if (!g_symbolSha.empty()) {
+        extras.push_back(JoinPath(g_exeDir, L"coop\\symbols\\" + Utf8ToWide(g_symbolSha) + L".txt"));
+    }
+    extras.push_back(JoinPath(g_dllDir, L"gta_toolkit_symbols.txt"));
+    for (const auto& p : extras) LoadSymbolsFile(p, false);
+
+    std::vector<std::wstring> layouts;
+    std::wstring layoutEnv = GetEnvW(L"GTA_TOOLKIT_LAYOUT");
+    if (!layoutEnv.empty()) layouts.push_back(layoutEnv);
+    layouts.push_back(JoinPath(g_exeDir, L"gta_sa.layouts.txt"));
+    layouts.push_back(JoinPath(g_exeDir, L"gta_toolkit_layouts.txt"));
+    if (!g_symbolSha.empty()) {
+        layouts.push_back(JoinPath(g_exeDir, L"coop\\layouts\\" + Utf8ToWide(g_symbolSha) + L".txt"));
+    }
+    layouts.push_back(JoinPath(g_dllDir, L"gta_sa.layouts.txt"));
+    for (const auto& p : layouts) {
+        if (FileExists(p)) {
+            LoadLayoutsFile(p);
+            break;
+        }
+    }
+    Log("init: exeDir=%s dllDir=%s symbols=%zu classes=%zu headerBase=0x%llX", WideToUtf8(g_exeDir).c_str(),
+        WideToUtf8(g_dllDir).c_str(), g_symbols.size(), g_classSize.size(), (unsigned long long)g_headerBase);
+}
+
+uintptr_t Sym(const char* name) {
+    auto it = g_symbols.find(name);
+    if (it == g_symbols.end()) return 0;
+    return it->second;
+}
+
+uintptr_t SymRelocated(const char* name) {
+    uintptr_t a = Sym(name);
+    if (!a) return 0;
+    uintptr_t base = (uintptr_t)GetModuleHandleW(nullptr);
+    if (a >= g_headerBase) return base + (a - g_headerBase);
+    return a;
+}
+
+int ClassSize(const char* cls, int fallback) {
+    auto it = g_classSize.find(cls);
+    return it == g_classSize.end() ? fallback : it->second;
+}
+
+int FieldOffsetRec(const std::string& cls, const std::string& field, int depth) {
+    if (depth > 16) return -1;
+    auto it = g_fields.find(cls);
+    if (it != g_fields.end()) {
+        auto jt = it->second.find(field);
+        if (jt != it->second.end()) return jt->second;
+    }
+    auto bt = g_bases.find(cls);
+    if (bt != g_bases.end()) {
+        for (const auto& b : bt->second) {
+            int off = FieldOffsetRec(b.first, field, depth + 1);
+            if (off >= 0) return off + b.second;
+        }
+    }
+    return -1;
+}
+
+int FieldOffset(const char* cls, const char* field, int fallback) {
+    int o = FieldOffsetRec(cls, field, 0);
+    return o < 0 ? fallback : o;
+}
+
+template <typename T>
+T ReadAt(uintptr_t addr) {
+    T v{};
+    if (addr) memcpy(&v, (const void*)addr, sizeof(T));
+    return v;
+}
+
+template <typename T>
+bool WriteAt(uintptr_t addr, const T& v) {
+    if (!addr) return false;
+    DWORD old = 0;
+    if (!VirtualProtect((void*)addr, sizeof(T), PAGE_EXECUTE_READWRITE, &old)) return false;
+    memcpy((void*)addr, &v, sizeof(T));
+    VirtualProtect((void*)addr, sizeof(T), old, &old);
+    return true;
+}
+
+// --------------------------------------------------------------------------------------
+// Script VM command runner
+// --------------------------------------------------------------------------------------
+struct ScriptBuf {
+    std::vector<uint8_t> code;
+    uint16_t nextLocal = 0;
+
+    ScriptBuf& Op(uint16_t op) { code.push_back((uint8_t)(op & 0xFF)); code.push_back((uint8_t)(op >> 8)); return *this; }
+    ScriptBuf& Bytes(const void* p, size_t n) { const uint8_t* b = (const uint8_t*)p; code.insert(code.end(), b, b + n); return *this; }
+    ScriptBuf& I(int32_t v) { uint8_t t = 1; code.push_back(t); Bytes(&v, 4); return *this; }
+    ScriptBuf& F(float v) { uint8_t t = 6; code.push_back(t); Bytes(&v, 4); return *this; }
+    ScriptBuf& S(const char* s) {
+        uint8_t t = 0x0E;
+        size_t n = strlen(s);
+        if (n > 23) n = 23;
+        uint8_t len = (uint8_t)n;
+        code.push_back(t); code.push_back(len); Bytes(s, n); return *this;
+    }
+    ScriptBuf& S8(const char* s) {
+        char buf[8] = {};
+        strncpy(buf, s, 7);
+        uint8_t t = 0x09;
+        code.push_back(t); Bytes(buf, 8); return *this;
+    }
+    uint16_t OutLocal() { return nextLocal++; }
+    ScriptBuf& Out(uint16_t local) { uint8_t t = 3; code.push_back(t); code.push_back((uint8_t)(local & 0xFF)); code.push_back((uint8_t)(local >> 8)); return *this; }
+    ScriptBuf& End() { uint8_t t = 0; code.push_back(t); return *this; }
+};
+
+struct ScriptResult {
+    bool ok = false;
+    bool cond = false;
+    int32_t locals[32] = {};
+    std::string error;
+};
+
+int g_scriptSize = 272;
+int g_offScriptName = 16;
+int g_offBaseIP = 24;
+int g_offPCPointer = 32;
+int g_offLocals = 108;
+int g_offCmpFlag = 245;
+int g_offIsMission = 246;
+
+ScriptResult RunScriptBytes(const std::vector<uint8_t>& input, bool mission) {
+    ScriptResult res;
+    using InitFn = void(__fastcall*)(void*);
+    using ProcessFn = uint8_t(__fastcall*)(void*);
+    static InitFn initFn = nullptr;
+    static ProcessFn processFn = nullptr;
+    static int32_t* scriptParams = nullptr;
+    if (!initFn) {
+        initFn = reinterpret_cast<InitFn>(SymRelocated("?Init@CRunningScript@@QEAAXXZ"));
+        processFn = reinterpret_cast<ProcessFn>(SymRelocated("?Process@CRunningScript@@QEAAEXZ"));
+        scriptParams = reinterpret_cast<int32_t*>(SymRelocated("?ScriptParams@@3PAHA"));
+        if (!scriptParams) scriptParams = reinterpret_cast<int32_t*>(SymRelocated("ScriptParams"));
+        g_scriptSize = ClassSize("CRunningScript", 272);
+        if (g_scriptSize < 272) g_scriptSize = 272;
+        auto opt = [](const char* name, int fallback) { int o = FieldOffsetRec("CRunningScript", name, 0); return o < 0 ? fallback : o; };
+        g_offScriptName = opt("ScriptName", 16);
+        g_offBaseIP = opt("BaseAddressOfThisScript", 24);
+        g_offPCPointer = opt("PCPointer", 32);
+        g_offLocals = opt("Locals", 108);
+        g_offCmpFlag = opt("CmpFlag", 245);
+        g_offIsMission = opt("IsThisAMissionScript", 246);
+    }
+    if (!initFn || !processFn) {
+        res.error = "script VM symbols not resolved";
+        return res;
+    }
+    if (input.size() > 8192) {
+        res.error = "script code too large";
+        return res;
+    }
+    std::vector<uint8_t> code = input;
+    // Terminate the command chain with WAIT 0 so CRunningScript::Process returns after our command.
+    static const uint8_t kWait0[7] = {0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00};
+    code.insert(code.end(), kWait0, kWait0 + sizeof(kWait0));
+
+    std::vector<uint8_t> script((size_t)g_scriptSize + 16, 0);
+    uint8_t* sp = (uint8_t*)(((uintptr_t)script.data() + 15) & ~(uintptr_t)15);
+    memset(sp, 0, (size_t)g_scriptSize);
+    initFn(sp);
+    strncpy((char*)(sp + g_offScriptName), "toolkit", 7);
+    *(uint8_t*)(sp + g_offIsMission) = mission ? 1 : 0;
+    uint8_t* base = code.data();
+    memcpy(sp + g_offBaseIP, &base, sizeof(base));
+    memcpy(sp + g_offPCPointer, &base, sizeof(base));
+
+    int32_t savedParams[32] = {};
+    if (scriptParams) memcpy(savedParams, scriptParams, sizeof(savedParams));
+    processFn(sp);
+    if (scriptParams) memcpy(scriptParams, savedParams, sizeof(savedParams));
+
+    res.cond = *(uint8_t*)(sp + g_offCmpFlag) != 0;
+    for (int i = 0; i < 32; ++i) res.locals[i] = *(int32_t*)(sp + g_offLocals + i * 4);
+    res.ok = true;
+    return res;
+}
+
+// --------------------------------------------------------------------------------------
+// Entry exits and glowing interior markers
+// --------------------------------------------------------------------------------------
+std::vector<EntryExitInfo> ReadEntryExits() {
+    std::vector<EntryExitInfo> out;
+    uintptr_t sym = SymRelocated("CEntryExitManager::mp_poolEntryExits");
+    if (!sym) sym = SymRelocated("?mp_poolEntryExits@CEntryExitManager@@2PEAV?$CPool@VCEntryExit@@V1@@@EA");
+    if (!sym) return out;
+    uintptr_t pool = ReadAt<uintptr_t>(sym);
+    if (!pool) return out;
+    uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+    int8_t* used = (int8_t*)ReadAt<uintptr_t>(pool + 8);
+    int32_t size = ReadAt<int32_t>(pool + 16);
+    if (!objects || !used || size <= 0 || size > 4096) return out;
+    int stride = ClassSize("CEntryExit", 64);
+    int offTitle = FieldOffset("CEntryExit", "cTitle", 0);
+    int offRect = FieldOffset("CEntryExit", "rect", 8);
+    int offPz = FieldOffset("CEntryExit", "pz", 24);
+    int offProt = FieldOffset("CEntryExit", "prot", 28);
+    int offSx = FieldOffset("CEntryExit", "spawnx", 32);
+    int offSy = FieldOffset("CEntryExit", "spawny", 36);
+    int offSz = FieldOffset("CEntryExit", "spawnz", 40);
+    int offSrot = FieldOffset("CEntryExit", "spawnrot", 44);
+    int offFlags = FieldOffset("CEntryExit", "flags", 48);
+    int offArea = FieldOffset("CEntryExit", "areacode", 50);
+    int offOpen = FieldOffset("CEntryExit", "openTime", 52);
+    int offShut = FieldOffset("CEntryExit", "shutTime", 53);
+    int offLink = FieldOffset("CEntryExit", "pLink", 56);
+    for (int i = 0; i < size; ++i) {
+        if (used[i] < 0) continue;
+        uintptr_t e = objects + (uintptr_t)i * (uintptr_t)stride;
+        EntryExitInfo info;
+        info.index = i;
+        char title[32] = {};
+        for (int k = 0; k < 8; ++k) title[k] = ReadAt<char>(e + offTitle + (uintptr_t)k);
+        info.title = title;
+        info.rectL = ReadAt<float>(e + offRect + 0);
+        info.rectT = ReadAt<float>(e + offRect + 4);
+        info.rectR = ReadAt<float>(e + offRect + 8);
+        info.rectB = ReadAt<float>(e + offRect + 12);
+        info.x = (info.rectL + info.rectR) * 0.5f;
+        info.y = (info.rectT + info.rectB) * 0.5f;
+        info.z = ReadAt<float>(e + offPz);
+        info.prot = ReadAt<float>(e + offProt);
+        info.spawnX = ReadAt<float>(e + offSx);
+        info.spawnY = ReadAt<float>(e + offSy);
+        info.spawnZ = ReadAt<float>(e + offSz);
+        info.spawnRot = ReadAt<float>(e + offSrot);
+        info.flags = ReadAt<uint16_t>(e + offFlags);
+        info.area = ReadAt<uint8_t>(e + offArea);
+        info.openTime = ReadAt<uint8_t>(e + offOpen);
+        info.shutTime = ReadAt<uint8_t>(e + offShut);
+        info.linked = ReadAt<uintptr_t>(e + offLink) != 0;
+        out.push_back(info);
+    }
+    return out;
+}
+
+bool PlaceCone(const MarkerSpec& m) {
+    static auto fn = reinterpret_cast<void(__fastcall*)(uint64_t, Vec3&, float, uint8_t, uint8_t, uint8_t, uint8_t, uint16_t, float, int16_t, bool)>(
+        SymRelocated("?PlaceMarkerCone@C3dMarkers@@SAX_KAEAVCVector@@MEEEEGMFE@Z"));
+    if (!fn) return false;
+    Vec3 pos = m.pos;
+    fn(m.id, pos, m.size, m.r, m.g, m.b, m.a, m.period, m.pulse, m.rot, m.collision);
+    return true;
+}
+
+void PlaceMarkersNow() {
+    for (const auto& m : g_markers) PlaceCone(m);
+}
+
+std::string EntryExitsJson(int limit) {
+    auto all = ReadEntryExits();
+    if (limit > 0 && (int)all.size() > limit) all.resize((size_t)limit);
+    std::ostringstream o;
+    o << "{\"ok\":true,\"count\":" << all.size() << ",\"entries\":[";
+    for (size_t i = 0; i < all.size(); ++i) {
+        if (i) o << ",";
+        const auto& e = all[i];
+        o << "{\"index\":" << e.index << ",\"title\":" << JsonStr(e.title)
+          << ",\"x\":" << JsonNum(e.x) << ",\"y\":" << JsonNum(e.y) << ",\"z\":" << JsonNum(e.z)
+          << ",\"rect\":[" << JsonNum(e.rectL) << "," << JsonNum(e.rectT) << "," << JsonNum(e.rectR) << "," << JsonNum(e.rectB) << "]"
+          << ",\"prot\":" << JsonNum(e.prot) << ",\"spawn\":[" << JsonNum(e.spawnX) << "," << JsonNum(e.spawnY) << "," << JsonNum(e.spawnZ) << "]"
+          << ",\"spawnrot\":" << JsonNum(e.spawnRot) << ",\"flags\":" << (int)e.flags << ",\"area\":" << (int)e.area
+          << ",\"open\":" << (int)e.openTime << ",\"shut\":" << (int)e.shutTime << ",\"linked\":" << (e.linked ? "true" : "false")
+          << "}";
+    }
+    o << "]}";
+    return o.str();
+}
+
+// --------------------------------------------------------------------------------------
+// Game helpers
+// --------------------------------------------------------------------------------------
+void* FindPlayerPedFn() {
+    static auto fn = reinterpret_cast<void* (__cdecl*)(int)>(SymRelocated("?FindPlayerPed@@YAPEAVCPlayerPed@@H@Z"));
+    return fn ? fn(0) : nullptr;
+}
+
+int GetPedRefFn(void* ped) {
+    static auto fn = reinterpret_cast<int(__fastcall*)(void*)>(SymRelocated("?GetPedRef@CPools@@SAHPEAVCPed@@@Z"));
+    return (fn && ped) ? fn(ped) : -1;
+}
+
+void* GetWeaponInfoFn(int type, uint8_t skill) {
+    static auto fn = reinterpret_cast<void* (__fastcall*)(int, uint8_t)>(SymRelocated("?GetWeaponInfo@CWeaponInfo@@SAPEAV1@W4eWeaponType@@C@Z"));
+    return fn ? fn(type, skill) : nullptr;
+}
+
+bool LoadModelNow(int model) {
+    if (model < 0) return false;
+    static auto req = reinterpret_cast<void(__fastcall*)(int, int)>(SymRelocated("?RequestModel@CStreaming@@SAXHH@Z"));
+    static auto load = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?LoadAllRequestedModels@CStreaming@@SAX_N@Z"));
+    if (!req || !load) return false;
+    req(model, 2 | 0x10);
+    load(false);
+    return true;
+}
+
+void GetEntityPos(void* entity, float& x, float& y, float& z, float* heading) {
+    x = y = z = 0.0f;
+    if (heading) *heading = 0.0f;
+    if (!entity) return;
+    int matOff = FieldOffset("CEntity", "m_pMat", 24);
+    uintptr_t mat = ReadAt<uintptr_t>((uintptr_t)entity + (uintptr_t)matOff);
+    if (mat) {
+        int tx = FieldOffset("CMatrix", "tx", 48), ty = FieldOffset("CMatrix", "ty", 52), tz = FieldOffset("CMatrix", "tz", 56);
+        x = ReadAt<float>(mat + (uintptr_t)tx);
+        y = ReadAt<float>(mat + (uintptr_t)ty);
+        z = ReadAt<float>(mat + (uintptr_t)tz);
+        if (heading) {
+            int offHead = FieldOffset("CPed", "m_fCurrentHeading", 1724);
+            *heading = ReadAt<float>((uintptr_t)entity + (uintptr_t)offHead);
+        }
+    } else {
+        int trOff = FieldOffset("CEntity", "m_transform", 8);
+        uintptr_t tr = (uintptr_t)entity + (uintptr_t)trOff;
+        x = ReadAt<float>(tr + 0);
+        y = ReadAt<float>(tr + 4);
+        z = ReadAt<float>(tr + 8);
+        if (heading) *heading = ReadAt<float>(tr + 12);
+    }
+}
+
+int FieldInt(void* base, const char* cls, const char* field, int fallbackOffset) {
+    if (!base) return 0;
+    int off = FieldOffset(cls, field, fallbackOffset);
+    return ReadAt<int32_t>((uintptr_t)base + (uintptr_t)off);
+}
+
+float FieldFloat(void* base, const char* cls, const char* field, int fallbackOffset) {
+    if (!base) return 0.0f;
+    int off = FieldOffset(cls, field, fallbackOffset);
+    return ReadAt<float>((uintptr_t)base + (uintptr_t)off);
+}
+
+std::string StateJson() {
+    void* p = FindPlayerPedFn();
+    if (!p) return "{\"ok\":true,\"player\":null}";
+    float x, y, z, heading = 0.0f;
+    GetEntityPos(p, x, y, z, &heading);
+    int handle = GetPedRefFn(p);
+    float health = FieldFloat(p, "CPed", "m_nHealth", 1700);
+    float armour = FieldFloat(p, "CPed", "m_nArmour", 1708);
+    int money = FieldInt(p, "CPed", "m_MoneyCarried", 2338) & 0xFFFF;
+    int model = FieldInt(p, "CEntity", "m_nModelIndex", 46) & 0xFFFF;
+    int area = (int8_t)FieldInt(p, "CEntity", "m_areaCode", 67);
+    int pedState = FieldInt(p, "CPed", "m_nPedState", 1684);
+    std::ostringstream o;
+    o << "{\"ok\":true,\"player\":{\"ptr\":" << JsonStr([&]{ char b[32]; snprintf(b, sizeof(b), "0x%llX", (unsigned long long)(uintptr_t)p); return std::string(b); }())
+      << ",\"handle\":" << handle << ",\"model\":" << model << ",\"x\":" << JsonNum(x) << ",\"y\":" << JsonNum(y)
+      << ",\"z\":" << JsonNum(z) << ",\"heading\":" << JsonNum(heading) << ",\"health\":" << health
+      << ",\"armour\":" << armour << ",\"money\":" << money << ",\"area\":" << area << ",\"ped_state\":" << pedState;
+    {
+        int curSlot = (int)(int8_t)ReadAt<int8_t>((uintptr_t)p + (uintptr_t)FieldOffset("CPed", "m_nCurrentWeapon", 2260));
+        int slotsOff = FieldOffset("CPed", "m_WeaponSlots", 1832);
+        int wStride = ClassSize("CWeapon", 32);
+        int wType = -1, wClip = 0, wTotal = 0;
+        if (curSlot >= 0 && curSlot < 13) {
+            uintptr_t w = (uintptr_t)p + (uintptr_t)slotsOff + (uintptr_t)curSlot * (uintptr_t)wStride;
+            wType = (int)ReadAt<int32_t>(w + (uintptr_t)FieldOffset("CWeapon", "m_eWeaponType", 0));
+            wClip = ReadAt<int32_t>(w + (uintptr_t)FieldOffset("CWeapon", "m_nAmmoInClip", 8));
+            wTotal = ReadAt<int32_t>(w + (uintptr_t)FieldOffset("CWeapon", "m_nAmmoTotal", 12));
+        }
+        o << ",\"weapon\":{\"slot\":" << curSlot << ",\"type\":" << wType << ",\"clip\":" << wClip << ",\"total\":" << wTotal << "}";
+    }
+    void* v = nullptr;
+    static auto fv = reinterpret_cast<void* (__fastcall*)(int, bool)>(SymRelocated("?FindPlayerVehicle@@YAPEAVCVehicle@@H_N@Z"));
+    if (fv) v = fv(0, false);
+    if (v) {
+        float vx, vy, vz;
+        GetEntityPos(v, vx, vy, vz, nullptr);
+        int vmodel = FieldInt(v, "CEntity", "m_nModelIndex", 46) & 0xFFFF;
+        float vhealth = FieldFloat(v, "CVehicle", "m_nHealth", 1572);
+        o << ",\"vehicle\":{\"ptr\":" << JsonStr([&]{ char b[32]; snprintf(b, sizeof(b), "0x%llX", (unsigned long long)(uintptr_t)v); return std::string(b); }())
+          << ",\"model\":" << vmodel << ",\"x\":" << JsonNum(vx) << ",\"y\":" << JsonNum(vy) << ",\"z\":" << JsonNum(vz)
+          << ",\"health\":" << vhealth << "}";
+    }
+    o << "}}";
+    return o.str();
+}
+
+std::string ErrJson(const std::string& e) { return "{\"ok\":false,\"error\":" + JsonStr(e) + "}"; }
+
+std::string RunHighLevelScript(const ScriptBuf& sb, std::vector<uint16_t> outs, int* condOut = nullptr) {
+    ScriptResult r = RunScriptBytes(sb.code, false);
+    if (!r.ok) return ErrJson(r.error);
+    std::ostringstream o;
+    o << "{\"ok\":true,\"cond\":" << (r.cond ? "true" : "false");
+    for (size_t i = 0; i < outs.size(); ++i)
+        o << ",\"out" << i << "\":" << r.locals[outs[i]];
+    o << "}";
+    if (condOut) *condOut = r.cond ? 1 : 0;
+    return o.str();
+}
+
+std::string HandleCommand(const std::string& request) {
+    std::istringstream iss(request);
+    std::string cmd;
+    if (!(iss >> cmd)) return ErrJson("empty command");
+    std::map<std::string, std::string> args;
+    std::string tok;
+    while (iss >> tok) {
+        size_t eq = tok.find('=');
+        if (eq != std::string::npos) args[tok.substr(0, eq)] = tok.substr(eq + 1);
+    }
+    auto arg = [&](const char* k, const char* def = "") -> std::string {
+        auto it = args.find(k);
+        return it == args.end() ? std::string(def) : it->second;
+    };
+    auto gi = [&](const char* k, int def = 0) -> int {
+        auto it = args.find(k);
+        if (it == args.end()) return def;
+        return atoi(it->second.c_str());
+    };
+    auto gf = [&](const char* k, float def = 0.0f) -> float {
+        auto it = args.find(k);
+        if (it == args.end()) return def;
+        return (float)atof(it->second.c_str());
+    };
+
+    if (cmd == "ping") return "{\"ok\":true,\"pong\":true,\"version\":\"" + std::string(kVersion) + "\"}";
+    if (cmd == "info") {
+        std::ostringstream o;
+        o << "{\"ok\":true,\"version\":\"" << kVersion << "\",\"pid\":" << GetCurrentProcessId()
+          << ",\"module_base\":" << JsonStr([&]{ char b[32]; snprintf(b, sizeof(b), "0x%llX", (unsigned long long)(uintptr_t)GetModuleHandleW(nullptr)); return std::string(b); }())
+          << ",\"symbols\":" << g_symbols.size() << ",\"classes\":" << g_classSize.size()
+          << ",\"sha256\":" << JsonStr(g_symbolSha) << ",\"layout\":" << JsonStr(g_layoutFile)
+          << ",\"hwnd\":" << JsonStr([&]{ char b[32]; snprintf(b, sizeof(b), "0x%llX", (unsigned long long)(uintptr_t)g_gameHwnd); return std::string(b); }());
+        o << ",\"symbol_files\":[";
+        for (size_t i = 0; i < g_symbolFiles.size(); ++i) { if (i) o << ","; o << JsonStr(g_symbolFiles[i]); }
+        o << "]}";
+        return o.str();
+    }
+    if (cmd == "resolve") {
+        std::string name = arg("name");
+        uintptr_t a = SymRelocated(name.c_str());
+        char b[32];
+        snprintf(b, sizeof(b), "0x%llX", (unsigned long long)a);
+        return std::string("{\"ok\":true,\"name\":") + JsonStr(name) + ",\"address\":" + JsonStr(b) + "}";
+    }
+    if (cmd == "layout") {
+        std::string cls = arg("class"), field = arg("field");
+        if (cls.empty() || field.empty()) return ErrJson("layout needs class and field");
+        int off = FieldOffsetRec(cls, field, 0);
+        if (off < 0) return ErrJson("field not found: " + cls + "::" + field);
+        return std::string("{\"ok\":true,\"class\":") + JsonStr(cls) + ",\"field\":" + JsonStr(field) + ",\"offset\":" + std::to_string(off) + "}";
+    }
+    if (cmd == "entry_exits") {
+        return EntryExitsJson(gi("limit", 0));
+    }
+    if (cmd == "interior_markers") {
+        std::string scope = arg("scope", "exterior");
+        int limit = gi("limit", 32);
+        if (limit <= 0) limit = 32;
+        if (limit > 32) limit = 32;
+        auto all = ReadEntryExits();
+        Vec3 pp{0, 0, 0};
+        if (void* pl = FindPlayerPedFn()) GetEntityPos(pl, pp.x, pp.y, pp.z, nullptr);
+        std::vector<std::pair<float, EntryExitInfo>> cand;
+        for (const auto& e : all) {
+            bool exterior = (e.flags & 0x0004) != 0;
+            bool interior = e.area != 0;
+            if (scope == "exterior" && !exterior) continue;
+            if (scope == "interior" && !interior) continue;
+            float dx = e.x - pp.x, dy = e.y - pp.y;
+            cand.push_back({dx * dx + dy * dy, e});
+        }
+        std::sort(cand.begin(), cand.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        g_markers.clear();
+        std::string indices;
+        for (size_t i = 0; i < cand.size() && (int)i < limit; ++i) {
+            const auto& e = cand[i].second;
+            MarkerSpec m;
+            m.id = 0x70000000ull + (uint64_t)e.index;
+            m.pos = {e.x, e.y, e.z + 1.0f};
+            m.size = 2.0f;
+            m.r = 255; m.g = 255; m.b = 0; m.a = 255;
+            m.period = 1024; m.pulse = 1.0f; m.rot = 5; m.collision = false;
+            g_markers.push_back(m);
+            if (!indices.empty()) indices += ",";
+            indices += std::to_string(e.index);
+        }
+        PlaceMarkersNow();
+        if (!g_markers.empty()) SetTimer(g_gameHwnd, kMarkerTimerId, 16, nullptr);
+        return std::string("{\"ok\":true,\"count\":") + std::to_string(g_markers.size()) + ",\"indices\":[" + indices + "]}";
+    }
+    if (cmd == "clear_markers") {
+        g_markers.clear();
+        if (g_gameHwnd) KillTimer(g_gameHwnd, kMarkerTimerId);
+        return "{\"ok\":true}";
+    }
+    if (cmd == "enter_interior") {
+        void* pl = FindPlayerPedFn();
+        int ph = GetPedRefFn(pl);
+        if (!pl || ph < 0) return ErrJson("no player");
+        int want = gi("index", -1);
+        std::string title = arg("title");
+        auto all = ReadEntryExits();
+        const EntryExitInfo* found = nullptr;
+        for (const auto& e : all) {
+            if (want >= 0 && e.index == want) { found = &e; break; }
+            if (want < 0 && !title.empty() && e.title == title && e.area != 0) { found = &e; break; }
+        }
+        if (!found) return ErrJson("entry exit not found");
+        float x = found->spawnX, y = found->spawnY, z = found->spawnZ;
+        ScriptBuf sb;
+        sb.Op(0x00A1).I(ph).F(x).F(y).F(z - 1.0f);
+        ScriptResult r = RunScriptBytes(sb.code, false);
+        if (!r.ok) return ErrJson(r.error);
+        if (found->spawnRot != 0.0f) {
+            ScriptBuf sh;
+            sh.Op(0x0173).I(ph).F(found->spawnRot);
+            RunScriptBytes(sh.code, false);
+        }
+        int offArea = FieldOffset("CEntity", "m_areaCode", 67);
+        WriteAt<uint8_t>((uintptr_t)pl + (uintptr_t)offArea, found->area);
+        uintptr_t ca = SymRelocated("?currArea@CGame@@2HA");
+        if (ca) WriteAt<int32_t>(ca, (int32_t)found->area);
+        uintptr_t eeState = SymRelocated("CEntryExitManager::ms_exitEnterState");
+        if (!eeState) eeState = SymRelocated("?ms_exitEnterState@CEntryExitManager@@0HA");
+        if (eeState) WriteAt<int32_t>(eeState, 3);  // EE_JUST_ENTERED: do not re-trigger exit while on the spawn marker
+        std::ostringstream o;
+        o << "{\"ok\":true,\"index\":" << found->index << ",\"title\":" << JsonStr(found->title)
+          << ",\"area\":" << (int)found->area << ",\"x\":" << JsonNum(x) << ",\"y\":" << JsonNum(y) << ",\"z\":" << JsonNum(z) << "}";
+        return o.str();
+    }
+    if (cmd == "state") return StateJson();
+    if (cmd == "new_game") {
+        uintptr_t mm = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        if (!mm) mm = SymRelocated("FrontEndMenuManager");
+        uintptr_t pack = SymRelocated("?bMissionPackGame@CGame@@2EA");
+        auto doSettings = reinterpret_cast<void(__fastcall*)(void*)>(SymRelocated("?DoSettingsBeforeStartingAGame@CMenuManager@@QEAAXXZ"));
+        if (!mm || !doSettings) return ErrJson("new_game symbols not resolved");
+        if (pack) WriteAt<uint8_t>(pack, 0);
+        int offWantsLoad = FieldOffset("CMenuManager", "WantsToLoad", 92);
+        int offClose = FieldOffset("CMenuManager", "m_bWantsToCloseMenu", 46);
+        WriteAt<uint8_t>(mm + (uintptr_t)offWantsLoad, 0);
+        doSettings((void*)mm);
+        WriteAt<uint8_t>(mm + (uintptr_t)offClose, 1);
+        return "{\"ok\":true,\"starting_new_game\":true}";
+    }
+    if (cmd == "load_model") {
+        int model = gi("model", -1);
+        bool ok = LoadModelNow(model);
+        return std::string("{\"ok\":true,\"model\":") + std::to_string(model) + ",\"loaded\":" + (ok ? "true" : "false") + "}";
+    }
+    if (cmd == "script") {
+        std::string hex = arg("hex");
+        if (hex.empty()) return ErrJson("script needs hex=<bytecode>");
+        if (hex.size() % 2) return ErrJson("script hex must have an even length");
+        std::vector<uint8_t> bytes;
+        bytes.reserve(hex.size() / 2);
+        for (size_t i = 0; i < hex.size(); i += 2) {
+            uint64_t v = 0;
+            if (!ParseHex(hex.substr(i, 2), v)) return ErrJson("invalid hex byte");
+            bytes.push_back((uint8_t)v);
+        }
+        bool mission = gi("mission", 0) != 0;
+        ScriptResult r = RunScriptBytes(bytes, mission);
+        if (!r.ok) return ErrJson(r.error);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"cond\":" << (r.cond ? "true" : "false") << ",\"locals\":[";
+        for (int i = 0; i < 32; ++i) { if (i) o << ","; o << r.locals[i]; }
+        o << "]}";
+        return o.str();
+    }
+    void* p = FindPlayerPedFn();
+    int ph = GetPedRefFn(p);
+    if (cmd == "teleport") {
+        if (!p || ph < 0) return ErrJson("no player");
+        float x = gf("x"), y = gf("y"), z = gf("z");
+        int area = gi("area", 0);
+        ScriptBuf sb;
+        sb.Op(0x00A1).I(ph).F(x).F(y).F(z - 1.0f);
+        std::string resp = RunHighLevelScript(sb, {});
+        if (resp.find("\"ok\":true") == 0) {
+            int offArea = FieldOffset("CEntity", "m_areaCode", 67);
+            WriteAt<uint8_t>((uintptr_t)p + (uintptr_t)offArea, (uint8_t)(area & 0xFF));
+            uintptr_t ca = SymRelocated("?currArea@CGame@@2HA");
+            if (ca) WriteAt<int32_t>(ca, area);
+        }
+        return resp;
+    }
+    if (cmd == "set_health") {
+        if (!p || ph < 0) return ErrJson("no player");
+        ScriptBuf sb;
+        sb.Op(0x0223).I(ph).I(gi("value", 100));
+        return RunHighLevelScript(sb, {});
+    }
+    if (cmd == "set_heading") {
+        if (!p || ph < 0) return ErrJson("no player");
+        ScriptBuf sb;
+        sb.Op(0x0173).I(ph).F(gf("degrees"));
+        return RunHighLevelScript(sb, {});
+    }
+    if (cmd == "give_weapon") {
+        if (!p || ph < 0) return ErrJson("no player");
+        int w = gi("weapon", -1), ammo = gi("ammo", 9999);
+        void* info = GetWeaponInfoFn(w, 1);
+        if (info) {
+            int model = FieldInt(info, "CWeaponInfo", "m_modelId", 12);
+            if (model > 0) LoadModelNow(model);
+        }
+        ScriptBuf sb;
+        sb.Op(0x01B2).I(ph).I(w).I(ammo);
+        return RunHighLevelScript(sb, {});
+    }
+    if (cmd == "select_weapon") {
+        if (!p || ph < 0) return ErrJson("no player");
+        int w = gi("weapon", -1);
+        void* info = GetWeaponInfoFn(w, 1);
+        if (info) {
+            int model = FieldInt(info, "CWeaponInfo", "m_modelId", 12);
+            if (model > 0) LoadModelNow(model);
+        }
+        ScriptBuf sb;
+        sb.Op(0x01B9).I(ph).I(w);
+        return RunHighLevelScript(sb, {});
+    }
+    if (cmd == "spawn_vehicle") {
+        int model = gi("model", -1);
+        float x = gf("x"), y = gf("y"), z = gf("z"), heading = gf("heading", 0.0f);
+        LoadModelNow(model);
+        ScriptBuf sb;
+        uint16_t out = sb.OutLocal();
+        sb.Op(0x00A5).I(model).F(x).F(y).F(z).Out(out);
+        ScriptResult r = RunScriptBytes(sb.code, false);
+        if (!r.ok) return ErrJson(r.error);
+        int h = r.locals[out];
+        if (h >= 0 && args.count("heading")) {
+            ScriptBuf sh;
+            sh.Op(0x0175).I(h).F(heading);
+            RunScriptBytes(sh.code, false);
+        }
+        return std::string("{\"ok\":true,\"handle\":") + std::to_string(h) + "}";
+    }
+    if (cmd == "delete_vehicle") {
+        ScriptBuf sb;
+        sb.Op(0x00A6).I(gi("handle", -1));
+        return RunHighLevelScript(sb, {});
+    }
+    if (cmd == "warp_vehicle") {
+        if (!p || ph < 0) return ErrJson("no player");
+        ScriptBuf sb;
+        sb.Op(0x036A).I(ph).I(gi("handle", -1));
+        return RunHighLevelScript(sb, {});
+    }
+    if (cmd == "spawn_ped") {
+        int pt = gi("pedtype", 4), model = gi("model", -1);
+        float x = gf("x"), y = gf("y"), z = gf("z");
+        LoadModelNow(model);
+        ScriptBuf sb;
+        uint16_t out = sb.OutLocal();
+        sb.Op(0x009A).I(pt).I(model).F(x).F(y).F(z - 1.0f).Out(out);
+        ScriptResult r = RunScriptBytes(sb.code, false);
+        if (!r.ok) return ErrJson(r.error);
+        return std::string("{\"ok\":true,\"handle\":") + std::to_string(r.locals[out]) + "}";
+    }
+    if (cmd == "delete_ped") {
+        ScriptBuf sb;
+        sb.Op(0x009B).I(gi("handle", -1));
+        return RunHighLevelScript(sb, {});
+    }
+    if (cmd == "spawn_object") {
+        int model = gi("model", -1);
+        float x = gf("x"), y = gf("y"), z = gf("z");
+        LoadModelNow(model);
+        ScriptBuf sb;
+        uint16_t out = sb.OutLocal();
+        sb.Op(0x0107).I(model).F(x).F(y).F(z).Out(out);
+        ScriptResult r = RunScriptBytes(sb.code, false);
+        if (!r.ok) return ErrJson(r.error);
+        return std::string("{\"ok\":true,\"handle\":") + std::to_string(r.locals[out]) + "}";
+    }
+    if (cmd == "delete_object") {
+        ScriptBuf sb;
+        sb.Op(0x0108).I(gi("handle", -1));
+        return RunHighLevelScript(sb, {});
+    }
+    if (cmd == "spawn_pickup") {
+        int model = gi("model", -1), type = gi("type", 2);
+        float x = gf("x"), y = gf("y"), z = gf("z");
+        LoadModelNow(model);
+        ScriptBuf sb;
+        uint16_t out = sb.OutLocal();
+        sb.Op(0x0213).I(model).I(type).F(x).F(y).F(z).Out(out);
+        ScriptResult r = RunScriptBytes(sb.code, false);
+        if (!r.ok) return ErrJson(r.error);
+        return std::string("{\"ok\":true,\"handle\":") + std::to_string(r.locals[out]) + "}";
+    }
+    if (cmd == "quit") {
+        // let the response flush before ending; caller can also TerminateProcess
+        return "{\"ok\":true,\"quitting\":true}";
+    }
+    return ErrJson("unknown command: " + cmd);
+}
+
+LRESULT CALLBACK ToolkitWndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+    if (msg == WM_TIMER && wparam == kMarkerTimerId) {
+        PlaceMarkersNow();
+        return 0;
+    }
+    if (msg == WM_TOOLKIT_RUN) {
+        std::string request;
+        {
+            std::lock_guard<std::mutex> lock(g_pendingMx);
+            if (!g_pending) return 0;
+            request = g_pending->request;
+        }
+        std::string response = HandleCommand(request);
+        {
+            std::lock_guard<std::mutex> lock(g_pendingMx);
+            if (g_pending) {
+                g_pending->response = response;
+                g_pending->done = true;
+            }
+        }
+        g_pendingCv.notify_all();
+        return 0;
+    }
+    return g_origWndProc ? CallWindowProcW(g_origWndProc, hwnd, msg, wparam, lparam) : DefWindowProcW(hwnd, msg, wparam, lparam);
+}
+
+std::string RunOnGameThread(const std::string& request, int timeoutMs) {
+    if (!g_gameHwnd || !IsWindow(g_gameHwnd)) return ErrJson("game window not available");
+    Pending p;
+    p.request = request;
+    {
+        std::lock_guard<std::mutex> lock(g_pendingMx);
+        g_pending = &p;
+    }
+    if (!PostMessageW(g_gameHwnd, WM_TOOLKIT_RUN, 0, 0)) {
+        std::lock_guard<std::mutex> lock(g_pendingMx);
+        g_pending = nullptr;
+        return ErrJson("PostMessage failed");
+    }
+    std::unique_lock<std::mutex> lock(g_pendingMx);
+    if (!g_pendingCv.wait_for(lock, std::chrono::milliseconds(timeoutMs), [&] { return p.done; })) {
+        g_pending = nullptr;
+        return ErrJson("game thread timeout");
+    }
+    g_pending = nullptr;
+    return p.response;
+}
+
+struct FindWindowData {
+    DWORD pid;
+    HWND best;
+    LONG bestArea;
+};
+BOOL CALLBACK EnumProcFindGame(HWND hwnd, LPARAM lparam) {
+    auto* data = reinterpret_cast<FindWindowData*>(lparam);
+    DWORD pid = 0;
+    GetWindowThreadProcessId(hwnd, &pid);
+    if (pid != data->pid || !IsWindowVisible(hwnd)) return TRUE;
+    char title[256] = {};
+    GetWindowTextA(hwnd, title, sizeof(title) - 1);
+    RECT r{};
+    if (!GetClientRect(hwnd, &r)) return TRUE;
+    LONG area = (r.right - r.left) * (r.bottom - r.top);
+    if (area < 10000) return TRUE;
+    bool gta = strstr(title, "GTA") != nullptr;
+    if (data->best == nullptr || (gta && data->bestArea < 0) || area > data->bestArea) {
+        data->best = hwnd;
+        data->bestArea = gta ? -area : area;
+    }
+    return TRUE;
+}
+
+HWND FindGameWindow() {
+    FindWindowData data{GetCurrentProcessId(), nullptr, 0};
+    EnumWindows(EnumProcFindGame, (LPARAM)&data);
+    return data.best;
+}
+
+bool SendAll(SOCKET s, const char* data, size_t len) {
+    size_t sent = 0;
+    while (sent < len) {
+        int n = send(s, data + sent, (int)(len - sent), 0);
+        if (n <= 0) return false;
+        sent += (size_t)n;
+    }
+    return true;
+}
+
+void ServeClient(SOCKET client) {
+    std::string buf;
+    char tmp[4096];
+    while (true) {
+        int n = recv(client, tmp, sizeof(tmp), 0);
+        if (n <= 0) break;
+        buf.append(tmp, (size_t)n);
+        size_t nl;
+        while ((nl = buf.find('\n')) != std::string::npos) {
+            std::string line = Trim(buf.substr(0, nl));
+            buf.erase(0, nl + 1);
+            if (line.empty()) continue;
+            std::string response = RunOnGameThread(line, 20000);
+            response += "\n";
+            if (!SendAll(client, response.data(), response.size())) return;
+        }
+    }
+}
+
+void InitAndServe() {
+    DiscoverMetadata();
+    Log("gta_toolkit %s starting in pid %lu", kVersion, (unsigned long)GetCurrentProcessId());
+    HWND hwnd = nullptr;
+    for (int i = 0; i < 600 && !hwnd; ++i) {
+        hwnd = FindGameWindow();
+        if (!hwnd) Sleep(100);
+    }
+    if (!hwnd) {
+        Log("game window not found; toolkit idle");
+        return;
+    }
+    g_gameHwnd = hwnd;
+    g_origWndProc = (WNDPROC)SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG_PTR)ToolkitWndProc);
+    Log("hooked game window 0x%llX (orig wndproc 0x%llX)", (unsigned long long)(uintptr_t)hwnd, (unsigned long long)(uintptr_t)g_origWndProc);
+
+    WSADATA wsa{};
+    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
+        Log("WSAStartup failed");
+        return;
+    }
+    int port = kDefaultPort;
+    std::string portEnv = GetEnvA("GTA_TOOLKIT_PORT");
+    if (!portEnv.empty()) port = atoi(portEnv.c_str());
+    SOCKET listener = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (listener == INVALID_SOCKET) {
+        Log("socket failed: %d", WSAGetLastError());
+        return;
+    }
+    int yes = 1;
+    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, (const char*)&yes, sizeof(yes));
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    addr.sin_port = htons((u_short)port);
+    if (bind(listener, (sockaddr*)&addr, sizeof(addr)) == SOCKET_ERROR) {
+        Log("bind 127.0.0.1:%d failed: %d", port, WSAGetLastError());
+        closesocket(listener);
+        return;
+    }
+    if (listen(listener, 4) == SOCKET_ERROR) {
+        Log("listen failed: %d", WSAGetLastError());
+        closesocket(listener);
+        return;
+    }
+    Log("listening on 127.0.0.1:%d", port);
+    while (true) {
+        SOCKET client = accept(listener, nullptr, nullptr);
+        if (client == INVALID_SOCKET) {
+            Sleep(100);
+            continue;
+        }
+        Log("client connected");
+        ServeClient(client);
+        closesocket(client);
+        Log("client disconnected");
+    }
+}
+
+DWORD WINAPI InitThread(LPVOID) {
+    InitAndServe();
+    return 0;
+}
+
+}  // namespace
+
+BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
+    if (reason == DLL_PROCESS_ATTACH) {
+        g_hSelf = module;
+        DisableThreadLibraryCalls(module);
+        HANDLE th = CreateThread(nullptr, 0, InitThread, nullptr, 0, nullptr);
+        if (th) CloseHandle(th);
+    }
+    return TRUE;
+}

@@ -1,2 +1,56 @@
 # GTA-SA_Debug_Toolkit
-This is an automated debug toolkit for GTA:SA to test all possible game mechanics — helpful for major modifications or engine reimplementations.
+
+An automated debug toolkit for GTA:SA to test all possible game mechanics — helpful for major modifications or engine
+reimplementations. It drives the game directly through its script VM, memory and native functions, without PowerShell
+keyboard/mouse emulation, so mechanics can be exercised with timed logs and crash evidence.
+
+The project is standalone and does not modify or depend on SA:COOP or sa_modern. The current target is sa_modern
+x86-64 v0.4.0.
+
+## Current status
+
+- Native DLL (`gta_toolkit.dll`) injected into `gta_sa.exe` with an own Python Win32 injector, no ASI loader required.
+- Loopback TCP server (`127.0.0.1:56565`, override with `GTA_TOOLKIT_PORT`) speaking a line-based JSON protocol.
+- Commands execute on the game's window thread through a subclassed window message (`WM_APP+0x51`).
+- Metadata-driven symbol, class-size and field-offset resolution from `gta_sa.symbols.txt` /
+  `gta_sa.layouts.txt` and optional supplemental files beside `gta_sa.exe` (or via environment variables).
+- Script VM bridge runs arbitrary SCM opcodes through `CRunningScript::Init` / `Process`; `ScriptBuilder` and a
+  2,638-name opcode table (`tools/opcodes.json`) are included.
+- Built-in commands: `ping`, `info`, `state`, `resolve`, `layout`, `new_game`, `script`, `load_model`, `teleport`,
+  `set_health`, `set_heading`, `give_weapon`, `select_weapon`, `spawn_vehicle`, `delete_vehicle`, `warp_vehicle`,
+  `spawn_ped`, `delete_ped`, `spawn_object`, `delete_object`, `spawn_pickup`, `entry_exits`, `enter_interior`,
+  `interior_markers`, `clear_markers`, `quit`.
+- Timed JSONL smoke runner (`tools/smoke_basic.py`) launches a clean game process, starts a new game without input,
+  exercises direct script/API commands, records elapsed time per stage and terminates the process.
+- Interior campaign (`tools/campaign_interiors.py`): all 154 interior destinations verified through live entry exits
+  (154/154 PASS in 28.1 s); marker batches tested.
+- Weapon campaign (`tools/campaign_weapons.py`): all 47 weapon types given and selected, with active slot, type and
+  ammo verified (47/47 PASS in 11.3 s).
+
+## Quick start
+
+Requirements: sa_modern x86-64 v0.4.0 game folder, plus metadata files beside `gta_sa.exe`:
+`gta_sa.symbols.txt`, `gta_sa.layouts.txt` and optional supplemental symbols (for example `gta_toolkit_symbols.txt`).
+The toolkit accepts metadata overrides through `GTA_TOOLKIT_LAYOUT` and `GTA_TOOLKIT_EXTRA_SYMBOLS`.
+
+Build and run from this directory:
+
+```bat
+set GTA_TOOLKIT_CXX=<path-to-x86_64-w64-mingw32-clang++.exe>
+set GTA_TOOLKIT_GAME_DIR=<path-to-game-folder>
+set GTA_TOOLKIT_SA_INI=<path-to-sa.ini>
+python build.py
+python tools\smoke_basic.py
+python tools\gtatool.py info
+python tools\gtatool.py state
+```
+
+The timed runners back up the configured `sa.ini`, temporarily set windowed 800x600 with device dialog and intro
+skipped, and restore the file in a `finally` block.
+
+## Documentation
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — injection, window-thread dispatch, metadata resolution, script VM bridge, planned modules and limitations.
+- [`docs/COMMANDS.md`](docs/COMMANDS.md) — protocol and Python API reference.
+- [`docs/COVERAGE.md`](docs/COVERAGE.md) — requested mechanics coverage matrix and next milestones.
+- [`docs/TIMED_RUNNER.md`](docs/TIMED_RUNNER.md) — timed/crash-logged verification model.

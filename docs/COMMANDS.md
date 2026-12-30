@@ -1,0 +1,84 @@
+# Protocol and commands
+
+## Line protocol
+
+TCP `127.0.0.1:56565` (env `GTA_TOOLKIT_PORT`). One command per line:
+
+```text
+command key=value key2=value2
+```
+
+Values contain no whitespace. Every response is one JSON object on one line (ending `\n`).
+
+## Native commands (v0.1)
+
+| Command | Arguments | Returns |
+|---|---|---|
+| `ping` | — | `ok,pong,version` |
+| `info` | — | pid, module base, symbol/class counts, SHA-256, metadata paths, window handle |
+| `resolve` | `name=<symbol>` | resolved address |
+| `layout` | `class=<class> field=<field>` | absolute field offset (follows bases) |
+| `state` | — | player pointer/handle/model, x/y/z, heading, health, armour, money, area, ped_state, active `weapon` (slot/type/clip/total), optional `vehicle` block |
+| `new_game` | — | starts a new game through the same menu path as `Start new game` |
+| `script` | `hex=<bytecode> [mission=1]` | `cond` plus 32 local values |
+| `load_model` | `model=<id>` | requests and blocking-loads a model |
+| `teleport` | `x= y= z= [area=0]` | SET_CHAR_COORDINATES (+ area fields) |
+| `set_health` | `value=<int>` | SET_CHAR_HEALTH |
+| `set_heading` | `degrees=<float>` | SET_CHAR_HEADING |
+| `give_weapon` | `weapon=<id> [ammo=9999]` | loads weapon model, GIVE_WEAPON_TO_CHAR |
+| `select_weapon` | `weapon=<id>` | loads weapon model, SET_CURRENT_CHAR_WEAPON |
+| `spawn_vehicle` | `model= x= y= z= [heading=]` | CREATE_CAR (+ SET_CAR_HEADING), returns handle |
+| `delete_vehicle` | `handle=<id>` | DELETE_CAR |
+| `warp_vehicle` | `handle=<id>` | WARP_CHAR_INTO_CAR |
+| `spawn_ped` | `pedtype= model= x= y= z=` | CREATE_CHAR, returns handle |
+| `delete_ped` | `handle=<id>` | DELETE_CHAR |
+| `spawn_object` | `model= x= y= z=` | CREATE_OBJECT, returns handle |
+| `delete_object` | `handle=<id>` | DELETE_OBJECT |
+| `spawn_pickup` | `model= type= x= y= z=` | CREATE_PICKUP, returns handle |
+| `entry_exits` | `[limit=N]` | live `CEntryExitManager` pool entries: index, title, entrance/marker centre, rect, spawn/area, flags |
+| `enter_interior` | `index=<pool-index>` or `title=<name>` | teleports to the entry's interior spawn/area and marks the transition just-entered so the exit marker does not immediately undo it |
+| `interior_markers` | `[limit=32] [scope=exterior\|interior\|all]` | places up to 32 nearest glowing yellow cone markers (`C3dMarkers::PlaceMarkerCone`) and refreshes them on a game-window timer |
+| `clear_markers` | — | stops the marker timer and clears the toolkit's marker list |
+| `quit` | — | acknowledges (caller terminates the process) |
+
+## Python API
+
+```python
+import sys
+sys.path.insert(0, "tools")
+import gtatool as gt
+
+pid, port = gt.launch(timeout=45)
+t = gt.connect(port)
+info = t.info()
+t.new_game()
+# wait until state()["player"] is non-null
+t.teleport(2495.0, -1665.0, 13.5, area=0)
+t.give_weapon(22, 100); t.select_weapon(22)
+car = t.spawn_vehicle(411, 2499.0, -1665.0, 13.5, 90.0)
+```
+
+### Generic SCM commands
+
+`tools/opcodes.json` maps normalized command names (lowercase, `COMMAND_` prefix removed) to numeric values, e.g.
+`set_char_coordinates -> 161`, `give_weapon_to_char -> 434`.
+
+```python
+b = gt.ScriptBuilder().op(0x0173).i(handle).f(45.0)   # SET_CHAR_HEADING
+r = t.script(b)
+# r == {"ok": true, "cond": false, "locals": [...]}
+```
+
+Arguments: `.i(int)` type 1, `.f(float)` type 6, `.s(str)` type 0x0E, `.s8(str)` type 0x09,
+`.out(local_index)` type 3, `.end()` terminator. Allocate locals with `.local_out()`. Output values come back in
+`locals[index]`.
+
+## CLI
+
+```bat
+python tools\gtatool.py launch
+python tools\gtatool.py info
+python tools\gtatool.py state
+python tools\gtatool.py cmd state
+python tools\gtatool.py stop <pid>
+```
