@@ -196,3 +196,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_menu_file_actions.py` verifies in-game MAP screen 5 plus isolated save/load/delete menu actions (high slot 900 -> GTASAsf901.b, removed/restored in finally, never touches the user's Saved Games folder): **4/4 PASS** (MAP screen active, SCR_SAVE_WARNING_SCR 18 -> 19 writes isolated file, SCR_LOAD_WARNING 13 reloads saved state, SCR_DELETE_WARNING 14 -> 15 deletes it).
 
 `tools/campaign_food_effect.py` buys Burger Shot `BURLOW` ($2) through the real FOODCHO menu and checks the charge and health gain (set_health(50) -> 70).
+
+`tools/campaign_core_hazards.py` checks explosion damage and wasted/hospital respawn: spawns a car + nearby ped at 28 m, EXPLODE_CAR destroys the car and hurts/kills the ped, then SET_CHAR_HEALTH 0 triggers wasted fade and hospital respawn with $100 fee and new position (3/3 PASS).

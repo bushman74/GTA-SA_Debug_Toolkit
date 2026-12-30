@@ -52,3 +52,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Menu MAP + save/load/delete flows | [x] | `campaign_menu_file_actions.py` **4/4 PASS** in-game with isolated save slot 900: MAP screen 5 active/responsive after streaming init; save warning 18 -> success 19 writes `GTASAsf901.b`; load warning 13 restores saved money (0 instead of 12345 changed after save); delete warning 14 -> success 15 removes it. Pre-game forced MAP/save crashes diagnosed as streaming list/player not initialized before New Game, unreachable through normal menus. |
 
 | Food/eating effect | [x] | `campaign_food_effect.py` **4/4 PASS**: FOODCHO BURLOW bought, $50000 -> $49998, health 50 -> 70. |
+
+| Explosion damage + wasted respawn | [x] | `campaign_core_hazards.py` **3/3 PASS**: EXPLODE_CAR destroys car and damages/kills nearby ped; SET_CHAR_HEALTH 0 -> wasted fade -> hospital respawn health 100, position moved, money 5000 -> 4900 ($100 fee). |

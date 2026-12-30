@@ -38,7 +38,7 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [gap] Gym equipment exercise effect (muscle/stamina/respect stats), treadmill/bike/dumbbell completion.
 - [gap] Haircut/tattoo/clothes stat and appearance effects beyond purchase preview (haircut preview/payment covered).
 - [gap] Sex appeal, respect, weapon skill, driving/flying skill and lung capacity progression triggers.
-- [gap] Player death/wasted, arrest/busted, hospital/police respawn fees and weapon loss; cheat effects beyond activation list.
+- [partial] Wasted fade + hospital respawn (health restored, position moved, $100 fee) and car explosion damage covered (`campaign_core_hazards.py` 3/3); [gap] arrest/busted, weapon loss, police station respawn, cheat effects beyond activation list.
 - [covered] Save/load/delete flows with isolated slot 900 (`campaign_menu_file_actions.py` 4/4; file removed/restored,
   real saves untouched); in-game MAP screen 5 active/responsive. The earlier pre-game forced crashes were diagnosed as
   using uninitialized streaming lists / no player before New Game, unreachable through normal menus
@@ -47,8 +47,8 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
   controls/rebind UI, statistics screens, language switch UI, warning screens.
 
 ### Vehicles and traffic
-- [partial] Spawn/delete/warp/enter/drive/traffic/planes/boats/trains/collisions/colours/upgrade purchase covered;
-  [gap] Pay 'n' Spray respray/repair, car wash, vehicle damage stages, engine fire/explosion, repairing with cheat/tool.
+- [partial] Spawn/delete/warp/enter/drive/traffic/planes/boats/trains/collisions/colours/upgrade purchase and EXPLODE_CAR destruction + nearby ped damage covered (`campaign_core_hazards.py`);
+  [gap] Pay 'n' Spray respray/repair, car wash, vehicle damage stages, engine fire, repairing with cheat/tool.
 - [gap] Hydraulics/lowrider bounce, hydraulic competition, monster truck/tow truck/towing, fork lift, RC vehicles excluded.
 - [gap] Motorbike/BMX physics and stunts, boat wakes/drowning vehicle, plane landing gear/crash, train riding/station stops.
 - [gap] Car theft/lock/alarm, car impound retrieval, gang cars, vehicle bombs/remote satchel.
