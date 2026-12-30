@@ -367,6 +367,22 @@ def main():
             if vr.get("handle") is not None:
                 host["tool"].delete_vehicle(int(vr["handle"]))
 
+            # Friendly fire disabled in the test coop.ini: a host bullet aimed at the partner must not damage
+            # the partner's local health state.
+            hp0 = host["tool"].state().get("player") or {}
+            pp0 = partner["tool"].state().get("player") or {}
+            hp_before = float(pp0.get("health", 0) or 0)
+            b = (gt.ScriptBuilder().op(0x06BC)
+                 .f(float(hp0["x"])).f(float(hp0["y"])).f(float(hp0["z"]) + 0.6)
+                 .f(float(pp0["x"])).f(float(pp0["y"])).f(float(pp0["z"]) + 0.6).i(15))
+            shot = host["tool"].script(b)
+            time.sleep(0.5)
+            pp1 = partner["tool"].state().get("player") or {}
+            hp_after = float(pp1.get("health", 0) or 0)
+            check("friendly_fire_off_keeps_partner_health",
+                  bool(shot.get("ok")) and hp_after >= hp_before - 0.01 and bool(pp1),
+                  {"before": hp_before, "after": hp_after, "shot": shot})
+
             # Toolkit weapon/cheat/state commands remain functional while paired and do not crash either side.
             gw = host["tool"].give_weapon(24, 999)
             sw = host["tool"].select_weapon(24)

@@ -94,8 +94,8 @@ x86-64 v0.4.0.
   collisionless models skipped).
 - Optional SA:COOP multiplayer probe (`tools/campaign_multiplayer.py`): launches an external SA:COOP host and partner
   installation via arguments/environment, injects the toolkit into both games without linking or modifying SA:COOP,
-  and verifies shared-world remote ped replication, partner teleport follow, vehicle replication and toolkit actions
-  while paired (10/10 checks PASS with the production `coop64.dll`). `tools/campaign_multiplayer4.py` extends the
+  and verifies shared-world remote ped replication, partner teleport follow, vehicle replication, friendly-fire-off
+  damage protection and toolkit actions while paired (11/11 checks PASS with the production `coop64.dll`). `tools/campaign_multiplayer4.py` extends the
   same external setup to the server's maximum of four clients (host + three partners): all four clients each see at
   least three remote players, the host-spawned vehicle replicates, toolkit actions work, and all processes exit
   cleanly (9/9 checks PASS). Connected multiplayer probes never exceed four clients on one server.
