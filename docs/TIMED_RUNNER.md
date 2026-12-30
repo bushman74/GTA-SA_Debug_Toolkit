@@ -122,7 +122,7 @@ A mixed 14-lane run with per-task default delays completed all lanes with zero f
 
 | lane | task | passed | elapsed |
 |---|---|---:|---:|
-| 1-4 | `vehicle_drive:0/4`..`3/4` (ground vehicles) | 41+41+41+40 | 52-55 s |
+| 1-4 | `vehicle_drive:0/4`..`3/4` (ground + boats + trailers) | 46+46+45+45 | 57-60 s |
 | 5-6 | `world_sweep:0/2`..`1/2` (frozen plane map tour) | 81+81 | 27-28 s |
 | 7 | `interior_markers` (yellow triangles + enter) | 154 | 71.7 s |
 | 8-9 | `cutscene_anims:0/2`..`1/2` (ANPK cuts.img) | 449+525 | 107-119 s |

@@ -13,7 +13,7 @@ DEFAULT_DLL = Path(__file__).resolve().parent.parent / "build" / "gta_toolkit.dl
 DEFAULT_GAME = Path(os.environ.get("GTA_TOOLKIT_GAME_DIR", "gta_sa"))
 DEFAULT_SA_INI = Path(os.environ.get("GTA_TOOLKIT_SA_INI", Path.home() / "Documents" / "GTA San Andreas User Files" / "sa.ini"))
 DEFAULT_RUNTIME = Path(os.environ.get("GTA_TOOLKIT_RUNTIME", str(Path(__file__).resolve().parent.parent / "runtime")))
-EXCLUDED_TYPES = {"plane", "heli", "boat", "trailer", "train", "dodo"}
+EXCLUDED_TYPES = {"plane", "heli", "train", "dodo"}
 
 
 def run_campaign(tool, game_dir, ev, delay=0.35, ids=None, shard=None):
@@ -30,7 +30,9 @@ def run_campaign(tool, game_dir, ev, delay=0.35, ids=None, shard=None):
     for vid, name, vtype in vehicles:
         start = time.time()
         detail = {"model": vid, "name": name, "type": vtype}
-        s = tool.spawn_vehicle(vid, 2495.0, -1670.0, 14.0, 0.0)
+        is_boat = vtype.lower() == "boat"
+        sx, sy, sz = (300.0, -2800.0, 0.0) if is_boat else (2495.0, -1670.0, 14.0)
+        s = tool.spawn_vehicle(vid, sx, sy, sz, 0.0)
         h = s.get("handle", -1)
         detail["spawn"] = s
         ok = bool(s.get("ok") and isinstance(h, int) and h >= 0)
@@ -42,7 +44,8 @@ def run_campaign(tool, game_dir, ev, delay=0.35, ids=None, shard=None):
             i0 = tool.vehicle_info(h)
             detail["info_before"] = i0
             ok = ok and bool(i0.get("valid"))
-            speed = tool.script(gt.ScriptBuilder().op(0x04BA).i(int(h)).f(100.0))
+            speed_val = 30.0 if is_boat else 100.0
+            speed = tool.script(gt.ScriptBuilder().op(0x04BA).i(int(h)).f(speed_val))
             detail["forward_speed"] = speed
             ok = ok and bool(speed.get("ok"))
             time.sleep(delay)
@@ -50,14 +53,22 @@ def run_campaign(tool, game_dir, ev, delay=0.35, ids=None, shard=None):
             st = tool.state()
             detail["info_after"] = i1
             detail["alive"] = bool(st.get("ok") and st.get("player"))
+            def num(d, k):
+                try:
+                    return float(d.get(k))
+                except (TypeError, ValueError):
+                    return None
             if i0.get("valid") and i1.get("valid"):
-                dx = float(i1.get("x", 0)) - float(i0.get("x", 0))
-                dy = float(i1.get("y", 0)) - float(i0.get("y", 0))
-                dz = float(i1.get("z", 0)) - float(i0.get("z", 0))
-                dist = math.sqrt(dx * dx + dy * dy + dz * dz)
-                detail["moved"] = round(dist, 3)
-                ok = ok and all(math.isfinite(v) for v in (dx, dy, dz)) and dist > 1.0
-                ok = ok and float(i1.get("health", 0)) > 0
+                vals = [num(i0, k) for k in ("x", "y", "z")] + [num(i1, k) for k in ("x", "y", "z")]
+                if any(v is None for v in vals):
+                    detail["moved"] = 0.0
+                    ok = False
+                else:
+                    dx, dy, dz = vals[3] - vals[0], vals[4] - vals[1], vals[5] - vals[2]
+                    dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+                    detail["moved"] = round(dist, 3)
+                    ok = ok and all(math.isfinite(v) for v in (dx, dy, dz)) and dist > 1.0
+                    ok = ok and (num(i1, "health") or 0.0) > 0
             else:
                 detail["moved"] = 0.0
                 ok = False
