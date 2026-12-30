@@ -208,3 +208,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_arrest.py` sets wanted level 2, spawns an LAPD cop, issues TASK_CHAR_ARREST_CHAR and verifies the busted fade and police-station respawn (position moves to 1550.68,-1675.49, health 100, $200 fine, weapon removed) — 3/3 PASS.
 
 `tools/campaign_vision.py` toggles SET_NIGHT_VISION / SET_INFRARED_VISION / SET_HEATHAZE_EFFECT and checks `CPostEffects` flags plus IS_NIGHT_VISION_ACTIVE, then restores them — 4/4 PASS.
+
+`campaign_objects.py` parses `objs`, `tobj` and `anim` IDE sections; the 214 non-`objs` models (160 time objects, 54 animated objects) were verified spawn+delete in separate bounded runs (160/160 and 54/54 PASS).

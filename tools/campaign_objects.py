@@ -27,10 +27,10 @@ def parse_objects(game_dir: Path) -> list[tuple[int, str]]:
             if not s or s.startswith("#"):
                 continue
             low = s.lower()
-            if low in ("objs", "2dfx", "end", "anim", "txdp", "cars", "peds", "weap", "path", "smoke"):
+            if low in ("objs", "2dfx", "end", "anim", "tobj", "txdp", "cars", "peds", "weap", "path", "smoke"):
                 section = None if low == "end" else low
                 continue
-            if section == "objs":
+            if section in ("objs", "tobj", "anim"):
                 m = re.match(r"^\s*(\d+)\s*,\s*([^,]+)", s)
                 if m:
                     mid = int(m.group(1))

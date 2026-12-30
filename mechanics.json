@@ -151,11 +151,11 @@
  },
  {
   "id": "objects.all_ide",
-  "name": "All IDE object models spawn+delete",
+  "name": "All IDE object-like models (objs + tobj + anim) spawn+delete",
   "category": "world",
   "status": "partial",
-  "evidence": "campaign_objects: 14,019 passed of 14,045; 19 roadsign pass; 4 engine-dependent skipped (1373,1382,1385,16329); 3 collisionless skipped",
-  "notes": "user asks literally all objects; remaining 4 engine-dependent + all non-IDE/cutscene model IDs need explicit audit"
+  "evidence": "14,259 models: 14,019 objs passed + 19 roadsign passed + 160/160 tobj + 54/54 anim PASS; 4 engine-dependent skipped (1373,1382,1385,16329); 3 collisionless skipped",
+  "notes": "user asks literally all objects; remaining skipped models are engine-dependent/collisionless; non-IDE/cutscene/MLO model IDs if any still need audit"
  },
  {
   "id": "world.map",
