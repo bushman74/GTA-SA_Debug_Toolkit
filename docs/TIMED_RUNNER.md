@@ -186,3 +186,5 @@ COVERAGE). It configures the test `sa.ini` once and restores it in
 `finally`, bounds every launch/retry, and records JSONL evidence under `runtime/script_menus_*.jsonl`. Use `--only
 shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_ready`, `accept_device_selection`,
 `wait_for_menu` and `kill_test_processes` helpers for bounded adaptive automation.
+
+`tools\campaign_coop_menus.py [out.json]` is the optional external SA:COOP menu probe using `coop64_test.dll` and the SA-COOP injector (`GTA_TOOLKIT_COOP_GAME_DIR`, `GTA_TOOLKIT_COOP_INJECTOR`, `GTA_TOOLKIT_COOP_TEST_DLL`, `GTA_TOOLKIT_SA_INI`); it dismisses the Device Selection dialog, drives TestBot file commands, restores `coop.ini`/`sa.ini`, and exits with 11/11 checks in ~15 s.
