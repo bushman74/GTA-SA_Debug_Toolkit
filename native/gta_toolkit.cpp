@@ -2361,6 +2361,19 @@ std::string HandleCommand(const std::string& request) {
           << "\",\"pc\":\"0x" << (unsigned long long)pc << "\"}";
         return o.str();
     }
+    if (cmd == "start_main_script") {
+        uintptr_t space = SymRelocated("?ScriptSpace@CTheScripts@@2PAEA");
+        if (!space) return ErrJson("ScriptSpace symbol not found");
+        int rel = gi("rel", -1);
+        if (rel < 0 || rel >= 200000) return ErrJson("start_main_script needs rel within main script (0..199999)");
+        auto startFn = reinterpret_cast<void* (__fastcall*)(uint8_t*)>(SymRelocated("?StartNewScript@CTheScripts@@SAPEAVCRunningScript@@PEAE@Z"));
+        if (!startFn) return ErrJson("StartNewScript symbol not found");
+        void* sc = startFn((uint8_t*)(space + (uintptr_t)rel));
+        if (!sc) return ErrJson("no idle script slot");
+        std::ostringstream o;
+        o << "{\"ok\":true,\"rel\":" << rel << ",\"script\":\"0x" << std::hex << (unsigned long long)(uintptr_t)sc << "\"}";
+        return o.str();
+    }
     if (cmd == "script_local") {
         uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
         void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;

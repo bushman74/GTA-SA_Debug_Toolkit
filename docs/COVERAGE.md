@@ -40,3 +40,5 @@ toolkit; `[~]` partial; `[ ]` planned.
 
 
 Drive-by campaign update: `campaign_driveby.py` now verifies passenger lean-out target damage (`passenger_leanout_damage`, MP5 target health 100 -> 78) by passing zero `TASK_DRIVE_BY` coordinates so `FireGun` uses the target ped spine bone, and matching camera front to vehicle heading forward (+Y at heading 0).
+
+| Girlfriend phone call | [x] | `campaign_gf_phone.py` **6/6 PASS**: MOB_GF girlfriend caller active, caller id 130 ring prompt (`$1610=130`, `$009C=1`), Tab→button 4 answer sets `$1618=1`, `phone_in` then `phone_talk` animations, answered-call bit `$061C` bit 10. |

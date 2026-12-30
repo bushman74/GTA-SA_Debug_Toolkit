@@ -558,6 +558,9 @@ class Tool:
     def script_hold(self) -> dict:
         return self.c.request("script_hold")
 
+    def start_main_script(self, rel: int) -> dict:
+        return self.c.request("start_main_script", rel=rel)
+
     def script_local(self, index: int, value: int | None = None, fvalue: float | None = None,
                      name: str | None = None) -> dict:
         kw = {"index": index}

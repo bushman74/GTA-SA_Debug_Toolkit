@@ -188,3 +188,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `wait_for_menu` and `kill_test_processes` helpers for bounded adaptive automation.
 
 `tools\campaign_coop_menus.py [out.json]` is the optional external SA:COOP menu probe using `coop64_test.dll` and the SA-COOP injector (`GTA_TOOLKIT_COOP_GAME_DIR`, `GTA_TOOLKIT_COOP_INJECTOR`, `GTA_TOOLKIT_COOP_TEST_DLL`, `GTA_TOOLKIT_SA_INI`); it dismisses the Device Selection dialog, drives TestBot file commands, restores `coop.ini`/`sa.ini`, and exits with 11/11 checks in ~15 s.
+
+`python tools/campaign_gf_phone.py` verifies the real girlfriend caller script `MOB_GF`: it satisfies phone preconditions, starts the main-script caller (`start_main_script rel=0x2E885`), observes caller id 130 ring (`$1610`), maps Tab to button 4, checks `$1618=1`, `phone_in`/`phone_talk` animations and `$061C` bit 10 (6/6 PASS).
