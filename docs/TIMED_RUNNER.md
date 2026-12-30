@@ -177,3 +177,11 @@ accelerates the target at speed 80 and checks collision evidence (target or obst
 displacement) with target survival (heavy vehicles such as Rhino may destroy the obstacle). Eight shards passed
 159/159 in 41-43 s (`runtime/worktable_20261230_203027.jsonl`). RC toy cars (441/464/564/594) are excluded as they do
 not collide like standard cars.
+
+## Script-menu parallel campaign
+
+`python tools\campaign_script_menus.py --max-instances 10` runs independent shop, gym (GYM1_D/E/F/G), Import/Export
+IE09, phone-answer and mission-menu lanes with unique ports. It configures the test `sa.ini` once and restores it in
+`finally`, bounds every launch/retry, and records JSONL evidence under `runtime/script_menus_*.jsonl`. Use `--only
+shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_ready`, `accept_device_selection`,
+`wait_for_menu` and `kill_test_processes` helpers for bounded adaptive automation.

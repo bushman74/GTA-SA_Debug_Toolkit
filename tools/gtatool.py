@@ -262,6 +262,94 @@ def archive_crash_reports(sa_ini: Path | None = None, runtime: Path | None = Non
     return moved
 
 
+def accept_device_selection(title_needle: str = "device selection") -> bool:
+    """Dismiss sa_modern's startup Device Selection dialog via its own window messages (no OS input)."""
+    user32 = ctypes.windll.user32
+    found = []
+    WNDENUMPROC = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+    def cb(hwnd, _lparam):
+        n = user32.GetWindowTextLengthW(hwnd)
+        if n > 0:
+            buf = ctypes.create_unicode_buffer(n + 1)
+            user32.GetWindowTextW(hwnd, buf, n + 1)
+            if title_needle.lower() in buf.value.lower():
+                found.append(hwnd)
+        return True
+    user32.EnumWindows(WNDENUMPROC(cb), 0)
+    for hwnd in found:
+        user32.PostMessageW(hwnd, 0x0111, 1, 0)  # WM_COMMAND IDOK
+        user32.PostMessageW(hwnd, 0x0100, 0x0D, 0)  # WM_KEYDOWN VK_RETURN
+        user32.PostMessageW(hwnd, 0x0101, 0x0D, 0)  # WM_KEYUP VK_RETURN
+    return bool(found)
+
+
+def kill_test_processes(path_needle: str = "test_game_x64") -> int:
+    """Terminate only gta_sa.exe processes whose executable path contains path_needle."""
+    cmd = ("Get-CimInstance Win32_Process -Filter \"Name='gta_sa.exe'\" | "
+           f"Where-Object {{$_.ExecutablePath -like '*{path_needle}*'}} | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force }}")
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, timeout=15)
+    except Exception:
+        pass
+    return 0
+
+
+def wait_for_menu(tool: "Tool", timeout: float = 20.0) -> bool:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            ms = tool.menu_state()
+            if ms.get("active") and ms.get("textures_loaded"):
+                return True
+        except Exception:
+            pass
+        accept_device_selection()
+        time.sleep(0.2)
+    return False
+
+
+def launch_ready(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = DEFAULT_PORT,
+                 timeout: float = 45.0, tries: int = 3, new_game: bool = True,
+                 started_msg: bool = True) -> tuple[int, "Client", "Tool"]:
+    """Bounded launch/retry helper: launch, dismiss Device Selection, wait menu, new_game, wait player + freeplay.
+    Every attempt is terminated on failure; total wall time is capped by tries * per-attempt timeout."""
+    last = None
+    for attempt in range(max(1, tries)):
+        pid = 0
+        client = None
+        try:
+            pid, p = launch(Path(game_dir), Path(dll), int(port), timeout=timeout, clear_crash_reports=False)
+            client = connect(p, timeout=min(20.0, max(5.0, timeout)))
+            tool = Tool(client)
+            time.sleep(0.6)
+            if not wait_for_menu(tool, timeout=15.0):
+                # some test builds/menus are hidden; a device dialog is the usual blocker
+                raise RuntimeError("main menu did not become active")
+            if new_game:
+                tool.new_game()
+                deadline = time.time() + 45.0
+                while time.time() < deadline:
+                    if tool.state().get("player"):
+                        break
+                    time.sleep(0.25)
+                else:
+                    raise RuntimeError("player never became ready")
+                tool.wait_freeplay()
+                time.sleep(0.3)
+            return pid, client, tool
+        except Exception as e:
+            last = repr(e)
+            if client:
+                try:
+                    client.close()
+                except Exception:
+                    pass
+            if pid:
+                terminate_pid(pid)
+            time.sleep(0.8)
+    raise RuntimeError(f"launch_ready failed after {tries} tries: {last}")
+
+
 def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = DEFAULT_PORT, timeout: float = 60.0, extra_args: list[str] | None = None, multi_instance: bool = True, window_pos: tuple[int, int] | None = None, clear_crash_reports: bool = True) -> tuple[int, int]:
     """Start gta_sa.exe cleanly (no SA:COOP), inject the toolkit DLL and wait for ping."""
     game_dir = Path(game_dir)
