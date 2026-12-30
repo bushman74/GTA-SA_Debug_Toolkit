@@ -125,6 +125,12 @@ r = t.start_brain(name="burg_brains", attractor=0)                    # start co
 print(t.active_scripts())
 ```
 
+`interior_markers(index=..., where="exterior"|"spawn")` places one marker at a specific entry exit (in addition to
+the nearest-N batch form). `load_ifp_file(path=..., block=...)` loads a standalone ANPK IFP (for example an extracted
+`cuts.img` cutscene block) via `RwStreamOpen` + `CAnimManager::LoadAnimFile`, and `unload_last_anim_file()` calls
+`RemoveLastAnimFile` after clearing ped tasks. `object_cycle(model, x, y, z)` creates and deletes an object in one
+window-thread dispatch (returning `handle`/`delete_ok`), which avoids a render frame between creation and deletion.
+
 `brain_list` reads `CTheScripts::ScriptsForBrains` (70 slots, 20-byte `script_brain_struct`) and resolves script
 filenames from `StreamedScripts`. For object/type-1 brains `ped_model` is the linked object model (e.g. slot_machine
 2325, arcade 2872, vending_machine 1302); for ped/type-0 brains it is the ped model. `start_brain` calls

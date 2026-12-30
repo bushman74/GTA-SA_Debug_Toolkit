@@ -78,3 +78,13 @@ example CGame::ShutDownForRestart during an SA:COOP world reload), the toolkit r
 window belonging to its own PID and subclasses it. An unchanged handle is never re-hooked, so third-party subclasses
 (SA:COOP's WndProc) keep a clean chain. The Python probe reconnects its line socket if a request timed out during the
 brief window recreation.
+
+
+## Fast object cycle and ANPK cutscene loading
+
+`object_cycle` runs both `CREATE_OBJECT` and `DELETE_OBJECT` inside one `WM_APP+0x51` game-thread dispatch, clearing
+the roadsign-text flag between them; no render frame occurs while the temporary map object exists.
+
+`load_ifp_file` opens a file with `RwStreamOpen`, calls `CAnimManager::LoadAnimFile(stream, true, nullptr)` and closes
+the stream; `unload_last_anim_file` calls `CAnimManager::RemoveLastAnimFile` after `CLEAR_CHAR_TASKS` on the test ped,
+keeping the temporary cutscene block within the fixed 180-block animation array.

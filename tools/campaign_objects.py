@@ -53,31 +53,35 @@ def run_campaign(tool, game_dir, ev, delay=0.002, ids=None, shard=None):
     # Engine-dependent map objects whose spawn/delete requires linked dummy entities:
     # traincross1 destructor dereferences m_pRelatedDummy (crash when spawned standalone).
     skip_models = {1373, 1382, 1385, 16329}
+    skip_roadsign = os.environ.get("GTA_TOOLKIT_SKIP_ROADSIGN", "0") == "1"
     for mid, name in objs:
         start = time.time()
-        if mid in skip_models:
+        if mid in skip_models or (skip_roadsign and re.search(r"costrd|roadsign", name, re.I)):
             skipped += 1
-            ev("object_skip", f"{mid} {name}", True, {"skipped": True, "reason": "engine-dependent map object (linked dummy/roadsign/rope model)"}, start)
+            reason = ("roadsign render guard (parallel load)" if mid not in skip_models
+                      else "engine-dependent map object (linked dummy/roadsign/rope model)")
+            ev("object_skip", f"{mid} {name}", True, {"skipped": True, "reason": reason}, start)
             continue
-        s = tool.spawn_object(mid, 2495.0, -1670.0, 14.0)
-        h = s.get("handle", -1)
-        ok = bool(s.get("ok") and isinstance(h, int) and h >= 0)
-        d = tool.delete_object(h) if ok else None
-        ok = ok and bool(d and d.get("ok"))
+        c = tool.object_cycle(mid, 2495.0, -1670.0, 14.0)
+        h = c.get("handle", -1)
+        ok = bool(c.get("ok") and c.get("delete_ok") and isinstance(h, int) and h >= 0)
+        d = {"ok": bool(c.get("delete_ok")), "handle": h}
+        s = {"ok": bool(c.get("ok")), "handle": h, "fast_cycle": True}
         skip = False
-        if not ok and not s.get("ok") and "collision model" in str(s.get("error", "")):
+        if not ok and not c.get("ok") and "collision model" in str(c.get("error", "")):
             skip = True
             skipped += 1
             ok = True
-            d = {"skipped": True, "reason": s.get("error")}
+            d = {"skipped": True, "reason": c.get("error")}
+            s = {"skipped": True, "reason": c.get("error")}
         if ok:
             if not skip:
                 passed += 1
         else:
             failed += 1
             if len(failures) < 200:
-                failures.append({"model": mid, "name": name, "spawn": s, "delete": d})
-        ev("object_skip" if skip else "object", f"{mid} {name}", ok, {"spawn": s, "delete": d, "skipped": skip}, start)
+                failures.append({"model": mid, "name": name, "cycle": c})
+        ev("object_skip" if skip else "object", f"{mid} {name}", ok, {"spawn": s, "delete": d, "cycle": c, "skipped": skip}, start)
         if delay:
             time.sleep(delay)
     return {"total": len(objs), "passed": passed, "failed": failed, "skipped": skipped,
@@ -147,6 +151,11 @@ def main():
         if args.min_id:
             all_objs = parse_objects(Path(args.game_dir))
             ids = [mid for mid, _ in all_objs if mid >= args.min_id]
+        if args.ids:
+            ids = [int(x) for x in args.ids.split(",") if x.strip()]
+        if args.shard:
+            a, b = args.shard.split("/")
+            shard = (int(a), int(b))
         summary = run_campaign(tool, Path(args.game_dir), ev, delay=args.delay, ids=ids, shard=shard)
         ev("done", "objects", summary["failed"] == 0, summary)
     except Exception as e:

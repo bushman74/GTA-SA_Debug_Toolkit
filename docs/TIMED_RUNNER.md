@@ -80,3 +80,25 @@ on each side, remote partner ped follows teleports, a host-spawned Banshee (411)
 matching position/health, toolkit weapon commands work while paired and both game processes remain alive. Both
 processes and the local `coop-server.exe` are terminated in `finally`; the probe refuses to start if stray `gta_sa.exe`
 or an open server port exists. The toolkit re-hooks the recreated game window after the partner loads the host world.
+
+
+## Object fast-cycle and marker/cutscene campaigns
+
+`campaign_objects.py` uses `object_cycle` (one game-thread dispatch creates and deletes each object, no render frame in
+between). In a 14-instance batch six object shards (`objects:0/6`..`objects:5/6`) covered all 14,045 models in ~165 s;
+roadsign models can be skipped in loaded runs with `GTA_TOOLKIT_SKIP_ROADSIGN=1` and were separately verified 19/19
+PASS with `object_cycle`. `campaign_interior_markers.py` places and enters all 154 yellow interior marker destinations
+(154/154 PASS, 37.2 s in parallel). `campaign_cutscene_anims.py` extracts and plays all 974 animations from the 148
+ANPK IFPs in `cuts.img`: two shards (`cutscene_anims:0/2`, `cutscene_anims:1/2`) passed 449 + 525 animations, with
+non-monotonic/single-frame clips automatically played non-looped. Example mixed worktable (14 lanes):
+
+```bat
+python tools\campaign_parallel.py --allow-shards --max-instances 14 ^
+  --tasks objects:0/6,objects:1/6,objects:2/6,objects:3/6,objects:4/6,objects:5/6,^
+world_sweep:0/2,world_sweep:1/2,interior_markers,cutscene_anims:0/2,cutscene_anims:1/2,^
+vehicles:0/2,vehicles:1/2,planes
+```
+
+The 4-lane repair check (`vehicles:0/2,vehicles:1/2,planes,interior_markers`) passed 106+106+23+154 with 0 failures
+after the vehicle load retry (`runtime/worktable_20261230_193940.jsonl`). Batch completion time is bounded by the
+heaviest shard; six object shards plus other lanes ran in ~165 s on this machine.

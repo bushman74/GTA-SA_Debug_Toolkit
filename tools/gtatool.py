@@ -397,7 +397,15 @@ class Tool:
         kw = dict(model=model, x=x, y=y, z=z)
         if heading is not None:
             kw["heading"] = heading
-        return self.c.request("spawn_vehicle", **kw)
+        # Under heavy multi-instance disk/streaming load, a model request can need another frame
+        # before the streaming thread marks it loaded; retry the same command with a short pause.
+        r = {}
+        for attempt in range(5):
+            r = self.c.request("spawn_vehicle", **kw)
+            if r.get("ok") or "not loaded" not in str(r.get("error", "")):
+                return r
+            time.sleep(0.08 * (attempt + 1))
+        return r
 
     def warp_vehicle(self, handle: int) -> dict:
         return self.c.request("warp_vehicle", handle=handle)
@@ -474,6 +482,15 @@ class Tool:
     def load_anim_block(self, block: str) -> dict:
         return self.c.request("load_anim_block", block=block)
 
+    def load_ifp_file(self, path: str, block: str = "") -> dict:
+        kw = {"path": str(path)}
+        if block:
+            kw["block"] = block
+        return self.c.request("load_ifp_file", **kw)
+
+    def unload_last_anim_file(self) -> dict:
+        return self.c.request("unload_last_anim_file")
+
     def play_anim(self, handle: int, anim: str, block: str = "ped", delta: float = 4.0,
                   loop: int = 1, time_ms: int = 0) -> dict:
         return self.c.request("play_anim", handle=handle, anim=anim, block=block, delta=delta,
@@ -522,6 +539,9 @@ class Tool:
     def delete_ped(self, handle: int) -> dict:
         return self.c.request("delete_ped", handle=handle)
 
+    def object_cycle(self, model: int, x: float = 2495.0, y: float = -1670.0, z: float = 14.0) -> dict:
+        return self.c.request("object_cycle", model=model, x=x, y=y, z=z)
+
     def spawn_object(self, model: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_object", model=model, x=x, y=y, z=z)
 
@@ -560,8 +580,14 @@ class Tool:
     def entry_exits(self, limit: int = 0) -> dict:
         return self.c.request("entry_exits", limit=limit)
 
-    def interior_markers(self, limit: int = 32, scope: str = "exterior") -> dict:
-        return self.c.request("interior_markers", limit=limit, scope=scope)
+    def interior_markers(self, limit: int = 32, scope: str = "exterior", index: int | None = None,
+                         where: str | None = None) -> dict:
+        kw = {"limit": limit, "scope": scope}
+        if index is not None:
+            kw["index"] = index
+        if where is not None:
+            kw["where"] = where
+        return self.c.request("interior_markers", **kw)
 
     def enter_interior(self, index: int | None = None, title: str | None = None) -> dict:
         if index is not None:

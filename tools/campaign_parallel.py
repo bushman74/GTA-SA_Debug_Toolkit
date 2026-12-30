@@ -18,6 +18,7 @@ import campaign_vehicles, campaign_peds, campaign_vehicle_enter, campaign_pickup
 import campaign_tuning, campaign_all_colours, campaign_interiors, campaign_weapons
 import campaign_planes, campaign_world_sweep, campaign_objects, campaign_clothes
 import campaign_animations, campaign_cheats, campaign_streamed_scripts, campaign_missions
+import campaign_interior_markers, campaign_cutscene_anims, campaign_brains, campaign_weapon_fire, campaign_animations_full, campaign_objects
 
 DEFAULT_DLL = Path(__file__).resolve().parent.parent / "build" / "gta_toolkit.dll"
 DEFAULT_GAME = Path(os.environ.get("GTA_TOOLKIT_GAME_DIR", "gta_sa"))
@@ -42,6 +43,8 @@ TASKS = {
     "cheats": campaign_cheats.run_campaign,
     "streamed_scripts": campaign_streamed_scripts.run_campaign,
     "missions": campaign_missions.run_campaign,
+    "interior_markers": campaign_interior_markers.run_campaign,
+    "cutscene_anims": campaign_cutscene_anims.run_campaign,
 }
 
 DIVERSE_TASKS = [
@@ -60,7 +63,7 @@ def main():
     ap.add_argument("--sa-ini", default=str(DEFAULT_SA_INI))
     ap.add_argument("--port-base", type=int, default=gt.DEFAULT_PORT)
     ap.add_argument("--runtime", default=str(DEFAULT_RUNTIME))
-    ap.add_argument("--delay", type=float, default=0.03)
+    ap.add_argument("--delay", type=float, default=None)
     ap.add_argument("--start-timeout", type=float, default=45.0)
     ap.add_argument("--no-cascade", action="store_true", help="do not position lane windows on screen")
     ap.add_argument("--keep-sa-ini", action="store_true", help="do not modify or restore sa.ini")
@@ -151,7 +154,13 @@ def main():
             t0 = time.time()
             wt_event(lane, task, "running", {"log": log_path.name, "label": rec.get("label", task)}, rec.get("label"))
             try:
-                summary = TASKS[task](rec["tool"], Path(args.game_dir), ev, delay=args.delay, shard=rec.get("shard"))
+                task_delay = args.delay if args.delay is not None else {
+                    "objects": 0.002, "vehicles": 0.02, "vehicle_enter": 0.02,
+                    "tuning": 0.01, "world_sweep": 0.08, "interior_markers": 0.05,
+                    "cutscene_anims": 0.015, "peds": 0.03, "pickups": 0.02, "weapons": 0.06,
+                    "missions": 0.2, "streamed_scripts": 0.15,
+                }.get(task, 0.03)
+                summary = TASKS[task](rec["tool"], Path(args.game_dir), ev, delay=task_delay, shard=rec.get("shard"))
                 rec["summary"] = summary
                 rec["status"] = "done" if summary.get("failed", 1) == 0 else "failed"
                 wt_event(lane, task, rec["status"], {"summary": summary, "elapsed_s": round(time.time() - t0, 3)}, rec.get("label"))

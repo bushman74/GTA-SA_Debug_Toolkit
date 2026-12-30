@@ -23,7 +23,8 @@ x86-64 v0.4.0.
   `load_anim_block`, `active_scripts`, `mission_list`, `launch_mission`, `terminate_mission`, `streamed_list`, `load_streamed_script`,
   `start_streamed_script`, `stop_streamed_script`, `brain_list`, `start_brain`, `nearby_peds`, `nearby_vehicles`, `window_pos`, `spawn_ped`, `delete_ped`, `spawn_object`,
   `delete_object`, `spawn_pickup`, `delete_pickup`, `entry_exits`, `enter_interior`, `interior_markers`,
-  `clear_markers`, `nearby_peds`, `nearby_vehicles`, `quit`.
+  `clear_markers`, `nearby_peds`, `nearby_vehicles`, `object_cycle`, `brain_list`, `start_brain`,
+  `load_ifp_file`, `unload_last_anim_file`, `quit`.
 - Multi-instance launching: each instance gets a unique `AppClassName` before resuming, background execution is kept
   alive even when unfocused, and modal startup dialogs are suppressed (`GTASA_RENDERER=d3d9`,
   `GTASA_PORT_NO_MESSAGE_BOX=1`). `tools/campaign_parallel.py` starts lanes concurrently, assigns each a different
@@ -35,7 +36,9 @@ x86-64 v0.4.0.
 - Timed JSONL smoke runner (`tools/smoke_basic.py`) launches a clean game process, starts a new game without input,
   exercises direct script/API commands, records elapsed time per stage and terminates the process.
 - Interior campaign (`tools/campaign_interiors.py`): all 154 interior destinations verified through live entry exits
-  (154/154 PASS in 28.1 s); marker batches tested.
+  (154/154 PASS in 28.1 s). `tools/campaign_interior_markers.py` places the yellow upside-down marker cone for every
+  one of the 154 interior destinations via `interior_markers(index=...)`, enters it and verifies the interior area:
+  154/154 PASS (35.5 s standalone, 37.2 s in a parallel lane).
 - Weapon campaign (`tools/campaign_weapons.py`): all 47 weapon types given and selected, with active slot, type and
   ammo verified (47/47 PASS in 11.3 s).
 - Vehicle campaign (`tools/campaign_vehicles.py`): all 212 `vehicles.ide` models spawned and deleted (212/212 PASS).
@@ -63,12 +66,18 @@ x86-64 v0.4.0.
   offsets, launch mission scripts from `data/script/main.scm`, check live script state and terminate them. Shared
   resilient run passed 141/151 with crash recovery; isolated fresh-instance retries passed 9 of the 10 failures, so
   **150/151 mission scripts are verified**; only CESAR1 still crashes raw without story script state.
-- Full animation campaign (`tools/campaign_animations_full.py`): parses `anim/ped.ifp` and all 133 IFP entries of
-  `anim/anim.img`, loads 134 blocks and plays all 1,871 animations (1,871/1,871 PASS, 0 failures).
+- Full gameplay animation campaign (`tools/campaign_animations_full.py`): parses `anim/ped.ifp` and all 133 IFP
+  entries of `anim/anim.img`, loads 134 blocks and plays all 1,871 animations (1,871/1,871 PASS, 0 failures).
+- Cutscene animation campaign (`tools/campaign_cutscene_anims.py`): extracts all 148 ANPK IFPs from `anim/cuts.img`,
+  loads each via `RwStreamOpen` + `CAnimManager::LoadAnimFile`, plays all 974 actor animations through
+  `TASK_PLAY_ANIM`, detects non-monotonic/single-frame clips and plays them non-looped, then clears ped tasks and
+  calls `RemoveLastAnimFile`. 974/974 animations PASS across two parallel shards (449 + 525).
 - Weapon firing campaign (`tools/campaign_weapon_fire.py`): all 47 weapons given, selected, verified and fired through
   `FIRE_SINGLE_BULLET` (47/47 PASS).
-- Object campaign (`tools/campaign_objects.py`): all 14,052 IDE `objs` models covered across full/tail runs; collisionless
-  models and engine-dependent rope/traincross/crane models are guarded/skipped safely.
+- Object campaign (`tools/campaign_objects.py`): all 14,045 IDE `objs` models covered. Fast `object_cycle` spawns and
+  deletes an object in one game-thread dispatch; six parallel shards covered 14,045 models in ~165 s (14,019 pass,
+  19 roadsign models tested separately 19/19 PASS, 4 engine-dependent rope/traincross/crane models skipped, 3
+  collisionless models skipped).
 - Optional SA:COOP multiplayer probe (`tools/campaign_multiplayer.py`): launches an external SA:COOP host and partner
   installation via arguments/environment, injects the toolkit into both games without linking or modifying SA:COOP,
   and verifies shared-world remote ped replication, partner teleport follow, vehicle replication and toolkit actions

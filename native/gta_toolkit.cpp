@@ -1004,6 +1004,28 @@ std::string HandleCommand(const std::string& request) {
         if (limit <= 0) limit = 32;
         if (limit > 32) limit = 32;
         auto all = ReadEntryExits();
+        int want = gi("index", -1);
+        if (want >= 0) {
+            const EntryExitInfo* found = nullptr;
+            for (const auto& e : all) if (e.index == want) { found = &e; break; }
+            if (!found) return ErrJson("entry exit not found");
+            bool atSpawn = arg("where", "exterior") == "spawn";
+            MarkerSpec m;
+            m.id = 0x70000000ull + (uint64_t)found->index;
+            m.pos = atSpawn ? Vec3{found->spawnX, found->spawnY, found->spawnZ + 1.0f}
+                            : Vec3{found->x, found->y, found->z + 1.0f};
+            m.size = 2.0f; m.r = 255; m.g = 255; m.b = 0; m.a = 255;
+            m.period = 1024; m.pulse = 1.0f; m.rot = 5; m.collision = false;
+            g_markers.clear();
+            g_markers.push_back(m);
+            PlaceMarkersNow();
+            if (g_gameHwnd) SetTimer(g_gameHwnd, kMarkerTimerId, 16, nullptr);
+            std::ostringstream o;
+            o << "{\"ok\":true,\"count\":1,\"indices\":[" << found->index << "],\"x\":" << JsonNum(m.pos.x)
+              << ",\"y\":" << JsonNum(m.pos.y) << ",\"z\":" << JsonNum(m.pos.z) << ",\"where\":\""
+              << (atSpawn ? "spawn" : "exterior") << "\",\"area\":" << (int)found->area << "}";
+            return o.str();
+        }
         Vec3 pp{0, 0, 0};
         if (void* pl = FindPlayerPedFn()) GetEntityPos(pl, pp.x, pp.y, pp.z, nullptr);
         std::vector<std::pair<float, EntryExitInfo>> cand;
@@ -1363,6 +1385,53 @@ std::string HandleCommand(const std::string& request) {
         }
         return std::string("{\"ok\":") + (loaded ? "true" : "false") + ",\"block\":\"" + JsonEscape(block) +
                "\",\"index\":" + std::to_string(idx) + ",\"loaded\":" + (loaded ? "true" : "false") + "}";
+    }
+    if (cmd == "load_ifp_file") {
+        std::string path = arg("path");
+        std::string block = arg("block");
+        if (path.empty()) return ErrJson("load_ifp_file needs path=");
+        auto open = reinterpret_cast<void* (__fastcall*)(int, int, const char*)>(SymRelocated("RwStreamOpen"));
+        auto close = reinterpret_cast<uint8_t (__fastcall*)(void*, void*)>(SymRelocated("RwStreamClose"));
+        auto loadAnim = reinterpret_cast<void (__fastcall*)(void*, uint8_t, const void*)>(
+            SymRelocated("?LoadAnimFile@CAnimManager@@SAXPEAURwStream@@_NPEAY0CA@$$CBD@Z"));
+        auto getIdx = reinterpret_cast<int (__fastcall*)(const char*)>(
+            SymRelocated("?GetAnimationBlockIndex@CAnimManager@@SAHPEBD@Z"));
+        if (!open || !close || !loadAnim || !getIdx) return ErrJson("animation loader symbols not found");
+        void* stream = open(2 /*rwSTREAMFILENAME*/, 1 /*rwSTREAMREAD*/, path.c_str());
+        if (!stream) return ErrJson("RwStreamOpen failed: " + path);
+        loadAnim(stream, 1, nullptr);
+        close(stream, nullptr);
+        int idx = block.empty() ? -1 : getIdx(block.c_str());
+        if (idx < 0 && !block.empty()) return ErrJson("loaded IFP but block not registered: " + block);
+        int numAnims = 0;
+        bool loaded = false;
+        if (idx >= 0) {
+            uintptr_t blocksBase = SymRelocated("CAnimManager::ms_aAnimBlocks");
+            if (blocksBase) {
+                int stride = ClassSize("CAnimBlock", 32);
+                uintptr_t b = blocksBase + (uintptr_t)idx * (uintptr_t)stride;
+                loaded = ReadAt<uint8_t>(b + (uintptr_t)FieldOffset("CAnimBlock", "m_loaded", 16)) != 0;
+                numAnims = ReadAt<int32_t>(b + (uintptr_t)FieldOffset("CAnimBlock", "m_numAnims", 24));
+            }
+        }
+        int numBlocks = 0;
+        uintptr_t numBlocksPtr = SymRelocated("CAnimManager::ms_numAnimBlocks");
+        if (!numBlocksPtr) numBlocksPtr = SymRelocated("?ms_numAnimBlocks@CAnimManager@@1HA");
+        if (numBlocksPtr) numBlocks = ReadAt<int32_t>(numBlocksPtr);
+        return std::string("{\"ok\":") + (loaded ? "true" : "false") + ",\"block\":\"" + JsonEscape(block) +
+               "\",\"index\":" + std::to_string(idx) + ",\"loaded\":" + (loaded ? "true" : "false") +
+               ",\"num_anims\":" + std::to_string(numAnims) + ",\"num_blocks\":" + std::to_string(numBlocks) + "}";
+    }
+    if (cmd == "unload_last_anim_file") {
+        auto removeLast = reinterpret_cast<void (__fastcall*)()>(
+            SymRelocated("?RemoveLastAnimFile@CAnimManager@@SAXXZ"));
+        if (!removeLast) return ErrJson("RemoveLastAnimFile symbol not found");
+        removeLast();
+        int numBlocks = 0;
+        uintptr_t numBlocksPtr = SymRelocated("CAnimManager::ms_numAnimBlocks");
+        if (!numBlocksPtr) numBlocksPtr = SymRelocated("?ms_numAnimBlocks@CAnimManager@@1HA");
+        if (numBlocksPtr) numBlocks = ReadAt<int32_t>(numBlocksPtr);
+        return std::string("{\"ok\":true,\"num_blocks\":") + std::to_string(numBlocks) + "}";
     }
     if (cmd == "play_anim") {
         int handle = gi("handle", -1);
@@ -2001,6 +2070,48 @@ std::string HandleCommand(const std::string& request) {
             }
         }
         return std::string("{\"ok\":true,\"handle\":") + std::to_string(objHandle) + "}";
+    }
+    if (cmd == "object_cycle") {
+        int model = gi("model", -1);
+        float x = gf("x"), y = gf("y"), z = gf("z");
+        if (model < 0) return ErrJson("object_cycle needs model=");
+        if (!LoadModelNow(model)) return ErrJson("object model not loaded");
+        {
+            uintptr_t miPtrs = SymRelocated("?ms_modelInfoPtrs@CModelInfo@@0PAPEAVCBaseModelInfo@@A");
+            uintptr_t mi = (miPtrs && model >= 0) ? ReadAt<uintptr_t>(miPtrs + (uintptr_t)model * sizeof(void*)) : 0;
+            int colOff = FieldOffset("CBaseModelInfo", "m_pColModel", 24);
+            if (!mi || !ReadAt<uintptr_t>(mi + (uintptr_t)colOff))
+                return ErrJson("object model has no collision model");
+        }
+        ScriptBuf sb;
+        uint16_t out = sb.OutLocal();
+        sb.Op(0x0107).I(model).F(x).F(y).F(z).Out(out);
+        ScriptResult r = RunScriptBytes(sb.code, false);
+        if (!r.ok) return ErrJson(r.error);
+        int objHandle = r.locals[out];
+        {
+            uintptr_t poolSym = SymRelocated("?ms_pObjectPool@CPools@@2PEAV?$CPool@VCObject@@VCCutsceneObject@@@@EA");
+            if (!poolSym) poolSym = SymRelocated("CPools::ms_pObjectPool");
+            uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+            if (pool && objHandle >= 0) {
+                uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+                uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+                int32_t size = ReadAt<int32_t>(pool + 16);
+                int slot = objHandle >> 8, ref = objHandle & 0xFF;
+                if (objects && flags && slot >= 0 && slot < size && ReadAt<uint8_t>(flags + (uintptr_t)slot) == (uint8_t)ref) {
+                    uintptr_t obj = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CCutsceneObject", 536);
+                    int offFlags = FieldOffset("CEntity", "m_nFlags", 40);
+                    uint32_t nf = ReadAt<uint32_t>(obj + (uintptr_t)offFlags);
+                    nf &= ~(1u << 24);
+                    WriteAt<uint32_t>(obj + (uintptr_t)offFlags, nf);
+                }
+            }
+        }
+        ScriptBuf sd;
+        sd.Op(0x0108).I(objHandle);
+        ScriptResult rd = RunScriptBytes(sd.code, false);
+        return std::string("{\"ok\":") + (rd.ok ? "true" : "false") + ",\"handle\":" + std::to_string(objHandle) +
+               ",\"delete_ok\":" + (rd.ok ? "true" : "false") + "}";
     }
     if (cmd == "delete_object") {
         ScriptBuf sb;
