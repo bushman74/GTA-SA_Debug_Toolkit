@@ -21,7 +21,7 @@ x86-64 v0.4.0.
   `delete_vehicle`, `warp_vehicle`, `leave_vehicle`, `vehicle_info`, `vehicle_colour`, `vehicle_mod`, `vehicle_nitro`,
   `vehicle_paintjob`, `vehicle_physics`, `vehicle_teleport`, `cheat`, `clothes`, `play_anim`, `background`,
   `load_anim_block`, `active_scripts`, `mission_list`, `launch_mission`, `terminate_mission`, `streamed_list`, `load_streamed_script`,
-  `start_streamed_script`, `stop_streamed_script`, `nearby_peds`, `nearby_vehicles`, `window_pos`, `spawn_ped`, `delete_ped`, `spawn_object`,
+  `start_streamed_script`, `stop_streamed_script`, `brain_list`, `start_brain`, `nearby_peds`, `nearby_vehicles`, `window_pos`, `spawn_ped`, `delete_ped`, `spawn_object`,
   `delete_object`, `spawn_pickup`, `delete_pickup`, `entry_exits`, `enter_interior`, `interior_markers`,
   `clear_markers`, `nearby_peds`, `nearby_vehicles`, `quit`.
 - Multi-instance launching: each instance gets a unique `AppClassName` before resuming, background execution is kept
@@ -52,6 +52,13 @@ x86-64 v0.4.0.
 - Streamed-script campaign (`tools/campaign_streamed_scripts.py`): preloads all 79 streamed scripts from
   `script.img`, then starts/observes/stops each side-quest/shop/interaction script (76/76 runnable scripts PASS;
   girlfriend scripts excluded due conversation-node engine state).
+- Script-brain campaign (`tools/campaign_brains.py`): `brain_list` enumerates all 62 registered
+  `CScriptsForBrains` entries (object brains for vending machines, arcade/slot/roulette/blackjack/wheel machines,
+  gym equipment, basketball, pool, video poker, food vendors and gates; ped brains for dealers/hotdog sellers;
+  code-ped/attractor brains). The campaign spawns the linked object/ped model for each entry, starts the brain via
+  `StartNewStreamedScriptBrain`, observes active scripts, stops active ones and deletes the spawned entity:
+  62/62 entries passed in 18.5 s, with 10 scripts staying active (gymtread, vidpok x2, burg_brains, stripw,
+  prisonr, dealer x4). Direct 2D-attractor input interactions remain next.
 - Mission campaigns (`tools/campaign_missions.py`, `campaign_missions_fresh.py`): enumerate 151 `main.scm` mission
   offsets, launch mission scripts from `data/script/main.scm`, check live script state and terminate them. Shared
   resilient run passed 141/151 with crash recovery; isolated fresh-instance retries passed 9 of the 10 failures, so

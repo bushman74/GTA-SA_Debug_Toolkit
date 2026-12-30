@@ -830,6 +830,59 @@ std::string NearbyPoolJson(const char* poolSym1, const char* poolSym2, const cha
     return o.str();
 }
 
+std::string BrainListJson() {
+    uintptr_t sfb = SymRelocated("CTheScripts::ScriptsForBrains");
+    if (!sfb) sfb = SymRelocated("?ScriptsForBrains@CTheScripts@@2VCScriptsForBrains@@A");
+    if (!sfb) return ErrJson("ScriptsForBrains symbol not found");
+    int stride = ClassSize("script_brain_struct", 20);
+    int offIdx = FieldOffset("script_brain_struct", "StreamedScriptIndex", 0);
+    int offType = FieldOffset("script_brain_struct", "TypeOfBrain", 2);
+    int offGroup = FieldOffset("script_brain_struct", "ObjectGroupingID", 3);
+    int offActive = FieldOffset("script_brain_struct", "bBrainActive", 4);
+    int offRange = FieldOffset("script_brain_struct", "ObjectBrainActivationRange", 8);
+    int offName = FieldOffset("script_brain_struct", "ScriptName", 12);
+    int offPed = FieldOffset("script_brain_struct", "RandomPedData", 12);
+    uintptr_t sb = SymRelocated("CTheScripts::StreamedScripts");
+    if (!sb) sb = SymRelocated("?StreamedScripts@CTheScripts@@2VCStreamedScripts@@A");
+    int ssStride = ClassSize("streamed_script_struct", 40);
+    int offSsName = FieldOffset("streamed_script_struct", "Filename", 12);
+    std::ostringstream o;
+    o << "{\"ok\":true,\"brains\":[";
+    bool first = true;
+    for (int i = 0; i < 70; ++i) {
+        uintptr_t e = sfb + (uintptr_t)i * (uintptr_t)stride;
+        int idx = (int)ReadAt<int16_t>(e + (uintptr_t)offIdx);
+        int type = (int)(int8_t)ReadAt<int8_t>(e + (uintptr_t)offType);
+        if (idx < 0 && type < 0) continue;
+        if (!first) o << ",";
+        first = false;
+        int group = (int)(int8_t)ReadAt<int8_t>(e + (uintptr_t)offGroup);
+        bool active = ReadAt<uint8_t>(e + (uintptr_t)offActive) != 0;
+        float range = ReadAt<float>(e + (uintptr_t)offRange);
+        char bname[16] = {};
+        if (type >= 3 && type <= 5) {
+            for (int k = 0; k < 8; ++k) bname[k] = ReadAt<char>(e + (uintptr_t)offName + (uintptr_t)k);
+        }
+        char sname[32] = {};
+        if (sb && idx >= 0 && idx < 80) {
+            uintptr_t se = sb + (uintptr_t)idx * (uintptr_t)ssStride;
+            for (int k = 0; k < 20; ++k) sname[k] = ReadAt<char>(se + (uintptr_t)offSsName + (uintptr_t)k);
+        }
+        int pedModel = 0, chance = 0;
+        if (type == 0 || type == 1 || type == 2) {
+            pedModel = (int)ReadAt<int16_t>(e + (uintptr_t)offPed);
+            chance = (int)ReadAt<uint16_t>(e + (uintptr_t)offPed + 2);
+        }
+        o << "{\"index\":" << i << ",\"streamed_index\":" << idx
+          << ",\"script\":\"" << JsonEscape(sname) << "\",\"type\":" << type
+          << ",\"group\":" << group << ",\"active\":" << (active ? "true" : "false")
+          << ",\"range\":" << JsonNum(range) << ",\"brain_name\":\"" << JsonEscape(bname)
+          << "\",\"ped_model\":" << pedModel << ",\"chance\":" << chance << "}";
+    }
+    o << "]}";
+    return o.str();
+}
+
 std::string StateJson() {
     void* p = FindPlayerPedFn();
     if (!p) return "{\"ok\":true,\"player\":null}";
@@ -1022,6 +1075,141 @@ std::string HandleCommand(const std::string& request) {
         return o.str();
     }
     if (cmd == "state") return StateJson();
+    if (cmd == "brain_list") return BrainListJson();
+    if (cmd == "start_brain") {
+        uintptr_t sfb = SymRelocated("CTheScripts::ScriptsForBrains");
+        if (!sfb) sfb = SymRelocated("?ScriptsForBrains@CTheScripts@@2VCScriptsForBrains@@A");
+        if (!sfb) return ErrJson("ScriptsForBrains symbol not found");
+        int stride = ClassSize("script_brain_struct", 20);
+        int offIdx = FieldOffset("script_brain_struct", "StreamedScriptIndex", 0);
+        int offType = FieldOffset("script_brain_struct", "TypeOfBrain", 2);
+        int offName = FieldOffset("script_brain_struct", "ScriptName", 12);
+        uintptr_t sb = SymRelocated("CTheScripts::StreamedScripts");
+        if (!sb) sb = SymRelocated("?StreamedScripts@CTheScripts@@2VCStreamedScripts@@A");
+        int ssStride = ClassSize("streamed_script_struct", 40);
+        int offSsName = FieldOffset("streamed_script_struct", "Filename", 12);
+        int index = gi("index", -1);
+        std::string want = arg("name");
+        if (!want.empty()) {
+            std::string low = want;
+            for (auto& c : low) c = (char)tolower((unsigned char)c);
+            if (low.size() > 4 && low.substr(low.size() - 4) == ".scm") low = low.substr(0, low.size() - 4);
+            index = -1;
+            for (int i = 0; i < 70; ++i) {
+                uintptr_t e = sfb + (uintptr_t)i * (uintptr_t)stride;
+                int idx = (int)ReadAt<int16_t>(e + (uintptr_t)offIdx);
+                if (idx < 0) continue;
+                char bname[16] = {};
+                for (int k = 0; k < 8; ++k) bname[k] = ReadAt<char>(e + (uintptr_t)offName + (uintptr_t)k);
+                char sname[32] = {};
+                if (sb && idx < 80) {
+                    uintptr_t se = sb + (uintptr_t)idx * (uintptr_t)ssStride;
+                    for (int k = 0; k < 20; ++k) sname[k] = ReadAt<char>(se + (uintptr_t)offSsName + (uintptr_t)k);
+                }
+                std::string bn = bname, sn = sname;
+                for (auto& c : bn) c = (char)tolower((unsigned char)c);
+                for (auto& c : sn) c = (char)tolower((unsigned char)c);
+                if (bn == low || sn == low) { index = i; break; }
+            }
+        }
+        if (index < 0 || index >= 70) return ErrJson("script brain not found");
+        uintptr_t e = sfb + (uintptr_t)index * (uintptr_t)stride;
+        int idx = (int)ReadAt<int16_t>(e + (uintptr_t)offIdx);
+        int type = (int)(int8_t)ReadAt<int8_t>(e + (uintptr_t)offType);
+        if (idx < 0) return ErrJson("script brain has no streamed script");
+        auto startFn = reinterpret_cast<void(__fastcall*)(void*, uint8_t, void*, uint8_t)>(
+            SymRelocated("?StartNewStreamedScriptBrain@CScriptsForBrains@@QEAAXEPEAVCEntity@@E@Z"));
+        if (!startFn) return ErrJson("StartNewStreamedScriptBrain symbol not found");
+        if (type == 1 || type == 4) {
+            int model = gi("model", -1);
+            if (model < 0) return ErrJson("object brain needs model=<object model id>");
+            if (!LoadModelNow(model)) return ErrJson("object brain model not loaded");
+            {
+                uintptr_t miPtrs = SymRelocated("?ms_modelInfoPtrs@CModelInfo@@0PAPEAVCBaseModelInfo@@A");
+                uintptr_t mi = (miPtrs && model >= 0) ? ReadAt<uintptr_t>(miPtrs + (uintptr_t)model * sizeof(void*)) : 0;
+                int colOff = FieldOffset("CBaseModelInfo", "m_pColModel", 24);
+                if (!mi || !ReadAt<uintptr_t>(mi + (uintptr_t)colOff))
+                    return ErrJson("object brain model has no collision model");
+            }
+            float x = gf("x"), y = gf("y"), z = gf("z");
+            if (!args.count("x") || !args.count("y") || !args.count("z")) {
+                void* pp = FindPlayerPedFn();
+                if (!pp) return ErrJson("player ped not found");
+                GetEntityPos(pp, x, y, z, nullptr);
+                x += 2.0f;
+            }
+            ScriptBuf sb;
+            uint16_t out = sb.OutLocal();
+            sb.Op(0x0107).I(model).F(x).F(y).F(z).Out(out);
+            ScriptResult r = RunScriptBytes(sb.code, false);
+            if (!r.ok) return ErrJson(r.error);
+            int objHandle = r.locals[out];
+            uintptr_t objPtr = 0;
+            {
+                uintptr_t poolSym = SymRelocated("?ms_pObjectPool@CPools@@2PEAV?$CPool@VCObject@@VCCutsceneObject@@@@EA");
+                if (!poolSym) poolSym = SymRelocated("CPools::ms_pObjectPool");
+                uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+                if (pool && objHandle >= 0) {
+                    uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+                    uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+                    int32_t size = ReadAt<int32_t>(pool + 16);
+                    int slot = objHandle >> 8, ref = objHandle & 0xFF;
+                    if (objects && flags && slot >= 0 && slot < size && ReadAt<uint8_t>(flags + (uintptr_t)slot) == (uint8_t)ref) {
+                        objPtr = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CCutsceneObject", 536);
+                        int offFlags = FieldOffset("CEntity", "m_nFlags", 40);
+                        uint32_t nf = ReadAt<uint32_t>(objPtr + (uintptr_t)offFlags);
+                        nf &= ~(1u << 24);
+                        WriteAt<uint32_t>(objPtr + (uintptr_t)offFlags, nf);
+                    }
+                }
+            }
+            if (!objPtr) return ErrJson("object allocation failed");
+            startFn((void*)sfb, (uint8_t)index, (void*)objPtr, 0);
+            return std::string("{\"ok\":true,\"brain_index\":") + std::to_string(index) + ",\"streamed_index\":" +
+                   std::to_string(idx) + ",\"type\":" + std::to_string(type) + ",\"object_handle\":" +
+                   std::to_string(objHandle) + ",\"model\":" + std::to_string(model) + "}";
+        }
+        int pedModel = gi("model", -1);
+        if (pedModel >= 0) {
+            if (!LoadModelNow(pedModel)) return ErrJson("ped brain model not loaded");
+            void* pp = FindPlayerPedFn();
+            if (!pp) return ErrJson("player ped not found");
+            float x = 0, y = 0, z = 0;
+            GetEntityPos(pp, x, y, z, nullptr);
+            if (args.count("x") && args.count("y") && args.count("z")) { x = gf("x"); y = gf("y"); z = gf("z"); }
+            ScriptBuf sb;
+            uint16_t out = sb.OutLocal();
+            sb.Op(0x009A).I(4).I(pedModel).F(x + 2.0f).F(y).F(z - 1.0f).Out(out);
+            ScriptResult r = RunScriptBytes(sb.code, false);
+            if (!r.ok) return ErrJson(r.error);
+            int pedHandle = r.locals[out];
+            uintptr_t pedPtr = 0;
+            {
+                uintptr_t poolSym = SymRelocated("?ms_pPedPool@CPools@@2PEAV?$CPool@VCPed@@VCCopPed@@@@EA");
+                if (!poolSym) poolSym = SymRelocated("CPools::ms_pPedPool");
+                uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+                if (pool && pedHandle >= 0) {
+                    uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+                    uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+                    int32_t size = ReadAt<int32_t>(pool + 16);
+                    int slot = pedHandle >> 8, ref = pedHandle & 0xFF;
+                    if (objects && flags && slot >= 0 && slot < size && ReadAt<uint8_t>(flags + (uintptr_t)slot) == (uint8_t)ref) {
+                        pedPtr = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CCopPed", 2504);
+                    }
+                }
+            }
+            if (!pedPtr) return ErrJson("ped allocation failed");
+            startFn((void*)sfb, (uint8_t)index, (void*)pedPtr, (uint8_t)(gi("attractor", 0) ? 1 : 0));
+            return std::string("{\"ok\":true,\"brain_index\":") + std::to_string(index) + ",\"streamed_index\":" +
+                   std::to_string(idx) + ",\"type\":" + std::to_string(type) + ",\"ped_handle\":" +
+                   std::to_string(pedHandle) + ",\"model\":" + std::to_string(pedModel) + "}";
+        }
+        void* ped = FindPlayerPedFn();
+        if (!ped) return ErrJson("player ped not found");
+        startFn((void*)sfb, (uint8_t)index, ped, (uint8_t)(gi("attractor", 0) ? 1 : 0));
+        return std::string("{\"ok\":true,\"brain_index\":") + std::to_string(index) + ",\"streamed_index\":" +
+               std::to_string(idx) + ",\"type\":" + std::to_string(type) + "}";
+    }
     if (cmd == "nearby_peds") {
         void* local = FindPlayerPedFn();
         float cx = gf("x"), cy = gf("y"), cz = gf("z");

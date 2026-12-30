@@ -414,6 +414,27 @@ class Tool:
     def nearby_vehicles(self, x: float, y: float, z: float, radius: float = 50.0, limit: int = 64) -> dict:
         return self.c.request("nearby_vehicles", x=x, y=y, z=z, radius=radius, limit=limit)
 
+    def brain_list(self) -> dict:
+        return self.c.request("brain_list")
+
+    def start_brain(self, index: int | None = None, name: str | None = None, attractor: int = 0,
+                    model: int | None = None, x: float | None = None, y: float | None = None,
+                    z: float | None = None) -> dict:
+        kw = {"attractor": attractor}
+        if index is not None:
+            kw["index"] = index
+        else:
+            kw["name"] = name or ""
+        if model is not None:
+            kw["model"] = model
+        if x is not None:
+            kw["x"] = x
+        if y is not None:
+            kw["y"] = y
+        if z is not None:
+            kw["z"] = z
+        return self.c.request("start_brain", **kw)
+
     def active_scripts(self) -> dict:
         return self.c.request("active_scripts")
 

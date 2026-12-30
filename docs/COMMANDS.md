@@ -113,6 +113,24 @@ Arguments: `.i(int)` type 1, `.f(float)` type 6, `.s(str)` type 0x0E, `.s8(str)`
 `.out(local_index)` type 3, `.end()` terminator. Allocate locals with `.local_out()`. Output values come back in
 `locals[index]`.
 
+## Script brains (interactive shops/mini-games/attractors)
+
+```python
+bl = t.brain_list()
+# entries: {index, streamed_index, script, type, group, active, range, brain_name, ped_model, chance}
+# type 0=ped streamed, 1=object streamed, 3=code ped, 5=code attractor ped
+r = t.start_brain(index=10, model=1302, x=2495.0, y=-1665.0, z=13.5)  # spawn object + start object brain
+r = t.start_brain(name="dealer", model=28)                            # spawn ped + start ped brain
+r = t.start_brain(name="burg_brains", attractor=0)                    # start code brain on the player
+print(t.active_scripts())
+```
+
+`brain_list` reads `CTheScripts::ScriptsForBrains` (70 slots, 20-byte `script_brain_struct`) and resolves script
+filenames from `StreamedScripts`. For object/type-1 brains `ped_model` is the linked object model (e.g. slot_machine
+2325, arcade 2872, vending_machine 1302); for ped/type-0 brains it is the ped model. `start_brain` calls
+`CScriptsForBrains::StartNewStreamedScriptBrain` after spawning/validating the entity; active scripts can be observed
+via `active_scripts()` and stopped with `stop_streamed_script`.
+
 ## Nearby entity queries (used by multiplayer/free-play probes)
 
 ```python
