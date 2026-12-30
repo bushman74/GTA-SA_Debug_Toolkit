@@ -202,3 +202,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_photo.py` selects weapon 43 (camera), runs script TAKE_PHOTO 1 and verifies a new Gallery/gallery*.jpg (JPEG SOI, 89,892 bytes) is written while the game stays responsive; existing photos are never touched and the test JPEG is removed.
 
 `tools/campaign_swim.py` teleports to the southern ocean, verifies IS_CHAR_SWIMMING (opcode 2405) at z ~ -0.2, then dives with the LCtrl fire control and W to z -2.47 (Swim_Glide active, health safe) — **3/3 PASS**.
+
+`python tools/mechanics_report.py` validates `mechanics.json` (the toolkit's total known-mechanic checklist) and prints totals, per-category coverage, gaps and partial entries.

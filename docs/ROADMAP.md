@@ -2,6 +2,17 @@
 
 Updated: 2026-12-31 (living document; every completed goal must refresh this file and create a successor goal).
 
+## Mechanic-aware checklist and total inventory
+
+`mechanics.json` is the living catalog of every mechanic/UI/feature the toolkit is aware of, each with status
+(covered / partial / gap), evidence and notes; `tools/mechanics_report.py` validates it and prints totals and gaps.
+It is deliberately broader than the current goal list. Explicitly recorded user-requested gaps include: debt/real-estate
+income, being arrested/busted, casino games, races and side activities, night-vision/infrared vision, airport
+mechanics, buying/entering houses, homie/gang-member holding the camera, Area 69 targeted missiles, every non-IDE/cutscene
+object ID, gang/balla wars stages and gang territories. Camera photos are already checked (`campaign_photo.py`); all
+IDE object models are tracked as partial (14,019 pass, 4 engine-dependent + 3 collisionless skipped). Update this
+catalog whenever a mechanic is tested or a new overlooked mechanic is identified.
+
 ## Successor-goal rule
 
 Do not stop when the current checklist closes. Audit covered evidence against the whole game, list what players can
