@@ -40,7 +40,7 @@ def fmt_menus(tool, sm):
 
 
 def task_shop(ctx, label, title, marker_base):
-    pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=45, tries=3)
+    pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=35, tries=2)
     try:
         tool.add_score(50000); time.sleep(0.25)
         entries = tool.entry_exits(limit=0).get("entries", [])
@@ -92,7 +92,7 @@ def task_shop(ctx, label, title, marker_base):
 
 
 def task_gym(ctx):
-    pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=45, tries=3)
+    pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=35, tries=2)
     try:
         tool.add_score(50000); time.sleep(0.25)
         tool.enter_interior(index=295); time.sleep(1.2)
@@ -117,7 +117,7 @@ def task_gym(ctx):
 
 
 def task_ie(ctx):
-    pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=45, tries=3)
+    pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=35, tries=2)
     try:
         main = next(s for s in tool.active_scripts().get("scripts", []) if s["name"].lower() == "main")
         g = tool.script_goto(0x1E7EB, name="main")
@@ -134,7 +134,7 @@ def task_ie(ctx):
 
 
 def task_phone(ctx):
-    pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=45, tries=3)
+    pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=35, tries=2)
     try:
         ph = tool.state()["player"]["handle"]
         tool.key_set("tab", 1); time.sleep(0.2)
@@ -151,7 +151,7 @@ def task_phone(ctx):
             if a.get("phone_talk"):
                 break
         texts = {k: (tool.menu_text(k) or {}).get("text") for k in [f"ANSWER{i}" for i in range(6)]}
-        r0 = tool.script(gt.ScriptBuilder().op(0x0E2C).i(ph).i(0))
+        r0 = tool.script(gt.ScriptBuilder().op(0x0729).i(ph).i(0))
         ok = bool(pad.get("LeftShoulder1", 0) == 255 and button4.get("cond") and
                   any(s.get("phone_talk") for s in seen) and texts.get("ANSWER0"))
         return {"name": "phone:answer", "ok": ok,
@@ -162,7 +162,7 @@ def task_phone(ctx):
 
 
 def task_mission(ctx, name, idx, start_rel, patch_rel, text, expect_header):
-    pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=45, tries=3)
+    pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=35, tries=2)
     try:
         mm = tool.mission_menu(idx, start_rel=start_rel, patch_rel=patch_rel, text=text)
         sm = []
@@ -190,8 +190,8 @@ def main():
     ap.add_argument("--sa-ini", default=str(DEFAULT_SA_INI))
     ap.add_argument("--runtime", default=str(DEFAULT_RUNTIME))
     ap.add_argument("--port-base", type=int, default=56700)
-    ap.add_argument("--max-instances", type=int, default=10)
-    ap.add_argument("--only", default="", help="comma-separated task stems: shops,gym,ie,phone,missions")
+    ap.add_argument("--max-instances", type=int, default=6)
+    ap.add_argument("--only", default="", help="comma-separated task stems: shops,gym,ie,phone")
     args = ap.parse_args()
     only = {x.strip() for x in args.only.split(",") if x.strip()}
     stamp = time.strftime("%Y%m%d_%H%M%S")
@@ -224,18 +224,6 @@ def main():
         jobs.append(("ie", task_ie))
     if not only or "phone" in only:
         jobs.append(("phone", task_phone))
-    if not only or "missions" in only:
-        for name, idx, start_rel, patch_rel, text, hdr in [
-            ("TORENO1", 75, 0x20FD, 0x23D1, "TORENO1", "DES1_34"),
-            ("DESERT5", 83, 0x6E5E, 0x7251, "DSERT5", ""),
-            ("PIMP", 127, 0x72A0, 0x73B7, "PIMP", "PIMP_70"),
-            ("BLOOD", 128, 0x42C6, 0x444C, "BLOOD", "BLOD_06"),
-            ("BCOUR81", 131, 0x29B6, 0x2B7F, "BCOU", "BCOU_81"),
-            ("BCOUR82", 131, 0x2A04, 0x2B7F, "BCOU", "BCOU_82"),
-            ("BCOUR80", 131, 0x2A52, 0x2B7F, "BCOU", "BCOU_80")]:
-            jobs.append((f"missions:{name}",
-                         lambda ctx, n=name, i=idx, s=start_rel, p=patch_rel, t=text, h=expect_hdr:
-                         task_mission(ctx, n, i, s, p, t, h)))
     results = []
     def run_one(index, name, fn):
         ctx = Ctx(Path(args.game_dir), Path(args.dll), args.port_base + index)

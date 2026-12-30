@@ -181,7 +181,8 @@ not collide like standard cars.
 ## Script-menu parallel campaign
 
 `python tools\campaign_script_menus.py --max-instances 10` runs independent shop, gym (GYM1_D/E/F/G), Import/Export
-IE09, phone-answer and mission-menu lanes with unique ports. It configures the test `sa.ini` once and restores it in
+IE09 and phone-answer lanes with unique ports (mission menus are invoked with `mission_menu` individually, see
+COVERAGE). It configures the test `sa.ini` once and restores it in
 `finally`, bounds every launch/retry, and records JSONL evidence under `runtime/script_menus_*.jsonl`. Use `--only
 shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_ready`, `accept_device_selection`,
 `wait_for_menu` and `kill_test_processes` helpers for bounded adaptive automation.
