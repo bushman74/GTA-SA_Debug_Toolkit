@@ -31,7 +31,7 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
   stealth kill; blocking; weapon melee combos.
 - [gap] Free-aim/auto-aim switching, crouch-aiming, target lock and sniper zoom.
 - [gap] Jetpack activation/flight/landing; parachute deploy/steer/landing and parachute pick-up.
-- [gap] Camera photo capture and photos saved; spraycan/extinguisher functional effects; fire damage/knockdown.
+- [covered] Camera photo capture saves Gallery JPEG (`campaign_photo.py` 3/3); [gap] spraycan/extinguisher functional effects, fire damage/knockdown, photograph targets objective.
 
 ### Health, stats and services
 - [partial] Food shop menu verified; [covered] BURLOW consumption health 50->70 and $2 charge (`campaign_food_effect.py` 4/4); [gap] all restaurant/drink items and weight stat.

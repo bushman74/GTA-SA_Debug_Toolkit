@@ -54,3 +54,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Food/eating effect | [x] | `campaign_food_effect.py` **4/4 PASS**: FOODCHO BURLOW bought, $50000 -> $49998, health 50 -> 70. |
 
 | Explosion damage + wasted respawn | [x] | `campaign_core_hazards.py` **3/3 PASS**: EXPLODE_CAR destroys car and damages/kills nearby ped; SET_CHAR_HEALTH 0 -> wasted fade -> hospital respawn health 100, position moved, money 5000 -> 4900 ($100 fee). |
+
+| Camera photo capture | [x] | `campaign_photo.py` **3/3 PASS**: camera weapon 43 selected, TAKE_PHOTO 1 writes `Gallery/gallery1.jpg` (89,892 bytes, JPEG FF D8), game alive; test JPEG removed/restored. |
