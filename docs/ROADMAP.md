@@ -25,7 +25,7 @@ work survives chat compaction.
 Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour verified, **[covered]** evidence exists.
 
 ### Player body/combat movement
-- [gap] Swimming, diving, surfacing and oxygen/drowning; water entry/exit animations.
+- [partial] Swimming and diving covered (`campaign_swim.py` 3/3: ocean IS_CHAR_SWIMMING, LCtrl+W dive to z -2.47, Swim_Glide); [gap] surfacing, oxygen/drowning damage, water entry/exit animations.
 - [gap] Sprint/stamina cycle and fatigue, cycling, crouch/stealth movement and footstep noise.
 - [gap] Melee combat by fighting style (default, Boxing, Kung Fu, Muay Thai, Taekwondo, Kickboxing) and gym move unlocks;
   stealth kill; blocking; weapon melee combos.

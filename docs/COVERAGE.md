@@ -56,3 +56,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Explosion damage + wasted respawn | [x] | `campaign_core_hazards.py` **3/3 PASS**: EXPLODE_CAR destroys car and damages/kills nearby ped; SET_CHAR_HEALTH 0 -> wasted fade -> hospital respawn health 100, position moved, money 5000 -> 4900 ($100 fee). |
 
 | Camera photo capture | [x] | `campaign_photo.py` **3/3 PASS**: camera weapon 43 selected, TAKE_PHOTO 1 writes `Gallery/gallery1.jpg` (89,892 bytes, JPEG FF D8), game alive; test JPEG removed/restored. |
+
+| Swimming/diving | [x] | `campaign_swim.py` **3/3 PASS**: teleport to ocean (0,-2700) enters swimming state (`IS_CHAR_SWIMMING`, z -0.197), LCtrl fire + W dives to z -2.474 with Swim_Glide animation, health 100.144 safe. |

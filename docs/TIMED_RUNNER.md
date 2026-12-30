@@ -200,3 +200,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_core_hazards.py` checks explosion damage and wasted/hospital respawn: spawns a car + nearby ped at 28 m, EXPLODE_CAR destroys the car and hurts/kills the ped, then SET_CHAR_HEALTH 0 triggers wasted fade and hospital respawn with $100 fee and new position (3/3 PASS).
 
 `tools/campaign_photo.py` selects weapon 43 (camera), runs script TAKE_PHOTO 1 and verifies a new Gallery/gallery*.jpg (JPEG SOI, 89,892 bytes) is written while the game stays responsive; existing photos are never touched and the test JPEG is removed.
+
+`tools/campaign_swim.py` teleports to the southern ocean, verifies IS_CHAR_SWIMMING (opcode 2405) at z ~ -0.2, then dives with the LCtrl fire control and W to z -2.47 (Swim_Glide active, health safe) — **3/3 PASS**.
