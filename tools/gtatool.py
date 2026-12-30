@@ -238,9 +238,35 @@ def _patch_app_class_name(process_handle: int, game_dir: Path, tag: str) -> bool
     return True
 
 
-def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = DEFAULT_PORT, timeout: float = 60.0, extra_args: list[str] | None = None, multi_instance: bool = True, window_pos: tuple[int, int] | None = None) -> tuple[int, int]:
+def archive_crash_reports(sa_ini: Path | None = None, runtime: Path | None = None) -> int:
+    """Move sa_modern crash-*.txt/.dmp files out of the user folder before launching."""
+    sa_ini = Path(sa_ini or DEFAULT_SA_INI)
+    if runtime is None:
+        runtime = Path(os.environ.get("GTA_TOOLKIT_RUNTIME", str(DEFAULT_DLL.parent.parent / "runtime")))
+    folder = sa_ini.parent
+    dest = runtime / "crash_archive"
+    moved = 0
+    if not folder.exists():
+        return 0
+    for pat in ("crash-*.txt", "crash-*.dmp"):
+        for f in folder.glob(pat):
+            try:
+                dest.mkdir(parents=True, exist_ok=True)
+                target = dest / f.name
+                if target.exists():
+                    target = dest / f"{f.stem}_{time.time_ns()}{f.suffix}"
+                f.replace(target)
+                moved += 1
+            except Exception:
+                pass
+    return moved
+
+
+def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = DEFAULT_PORT, timeout: float = 60.0, extra_args: list[str] | None = None, multi_instance: bool = True, window_pos: tuple[int, int] | None = None, clear_crash_reports: bool = True) -> tuple[int, int]:
     """Start gta_sa.exe cleanly (no SA:COOP), inject the toolkit DLL and wait for ping."""
     game_dir = Path(game_dir)
+    if clear_crash_reports:
+        archive_crash_reports()
     exe = game_dir / "gta_sa.exe"
     if not exe.exists():
         raise FileNotFoundError(exe)
@@ -417,6 +443,9 @@ class Tool:
 
     def clothes(self, texture: str, model: str, type: int = 0) -> dict:
         return self.c.request("clothes", texture=texture, model=model, type=type)
+
+    def load_anim_block(self, block: str) -> dict:
+        return self.c.request("load_anim_block", block=block)
 
     def play_anim(self, handle: int, anim: str, block: str = "ped", delta: float = 4.0,
                   loop: int = 1, time_ms: int = 0) -> dict:

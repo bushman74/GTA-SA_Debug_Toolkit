@@ -163,7 +163,7 @@ def main():
                 wt_event(lane, task, "error", {"error": repr(e), "elapsed_s": round(time.time() - t0, 3)}, rec.get("label"))
             finally:
                 lf.close()
-                if args.close_windows:
+                if args.close_windows or rec["status"] != "done":
                     try:
                         rec["client"].close()
                     except Exception:
@@ -182,9 +182,21 @@ def main():
             wt_event(lane, task, "launching", {"port": port, "label": label}, label)
             start = time.time()
             wpos = None if args.no_cascade else ((idx % 7) * 150, (idx // 7) * 140)
+            pid = None
+            client = None
             try:
-                pid, port = gt.launch(Path(args.game_dir), Path(args.dll), port, timeout=60.0, window_pos=wpos)
-                client = gt.connect(port, timeout=20.0)
+                for attempt in range(2):
+                    try:
+                        pid, port = gt.launch(Path(args.game_dir), Path(args.dll), port, timeout=60.0, window_pos=wpos)
+                        client = gt.connect(port, timeout=20.0)
+                        break
+                    except Exception as e:
+                        if pid:
+                            gt.terminate_pid(pid)
+                            pid = None
+                        if attempt == 1:
+                            raise
+                        time.sleep(1.0)
             except Exception as e:
                 wt_event(lane, task, "start-failed", {"error": repr(e), "elapsed_s": round(time.time() - start, 3)}, label)
                 return
@@ -208,6 +220,11 @@ def main():
                 lane_rec["status"] = "start-failed"
                 lane_rec["error"] = "player never became ready"
                 wt_event(lane, task, "start-failed", {"pid": pid, "port": port, "elapsed_s": round(time.time() - start, 3)}, label)
+                try:
+                    client.close()
+                except Exception:
+                    pass
+                gt.terminate_pid(pid)
                 return
             tool.wait_freeplay()
             lane_rec["status"] = "ready"

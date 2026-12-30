@@ -38,6 +38,7 @@ Values contain no whitespace. Every response is one JSON object on one line (end
 | `vehicle_teleport` | `handle= x= y= z= [heading=]` | SET_CAR_COORDINATES and optional heading |
 | `cheat` | `slot=<0..91>` | invokes a `CCheat::m_aCheatFunctions` effect slot |
 | `clothes` | `texture= model= type=` | `CPedClothesDesc::SetTextureAndModel` + `CClothes::RebuildPlayer`; returns stored model/texture hashes |
+| `load_anim_block` | `block=<name>` | finds a `CAnimBlock` and requests/loads its IFP resource from streaming |
 | `play_anim` | `handle= anim= block=ped [delta=] [loop=] [time=]` | TASK_PLAY_ANIM through the script VM |
 | `vehicle_mod` | `handle=<id> model=<id>` | loads linked upgrade models and calls `CVehicle::AddVehicleUpgrade` |
 | `vehicle_nitro` | `handle=<id>` | `CAutomobile::NitrousControl(1)` |

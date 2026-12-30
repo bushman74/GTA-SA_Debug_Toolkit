@@ -1070,6 +1070,33 @@ std::string HandleCommand(const std::string& request) {
           << ",\"model_stored\":" << (modelFound ? "true" : "false") << "}";
         return o.str();
     }
+    if (cmd == "load_anim_block") {
+        std::string block = arg("block");
+        if (block.empty()) return ErrJson("load_anim_block needs block=");
+        static auto getIdx = reinterpret_cast<int(__fastcall*)(const char*)>(
+            SymRelocated("?GetAnimationBlockIndex@CAnimManager@@SAHPEBD@Z"));
+        uintptr_t blocksBase = SymRelocated("CAnimManager::ms_aAnimBlocks");
+        if (!getIdx || !blocksBase) return ErrJson("animation block symbols not found");
+        int idx = getIdx(block.c_str());
+        if (idx < 0) return std::string("{\"ok\":false,\"error\":\"animation block not registered\",\"block\":\"") + JsonEscape(block) + "\"}";
+        int stride = ClassSize("CAnimBlock", 32);
+        int loadedOff = FieldOffset("CAnimBlock", "m_loaded", 16);
+        uintptr_t b = blocksBase + (uintptr_t)idx * (uintptr_t)stride;
+        bool loaded = ReadAt<uint8_t>(b + (uintptr_t)loadedOff) != 0;
+        if (!loaded) {
+            static auto req = reinterpret_cast<void(__fastcall*)(int, int)>(SymRelocated("?RequestModel@CStreaming@@SAXHH@Z"));
+            static auto load = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?LoadAllRequestedModels@CStreaming@@SAX_N@Z"));
+            if (req && load) {
+                for (int attempt = 0; attempt < 4; ++attempt) {
+                    req(25575 + idx, 4);
+                    load(false);
+                    if (ReadAt<uint8_t>(b + (uintptr_t)loadedOff)) { loaded = true; break; }
+                }
+            }
+        }
+        return std::string("{\"ok\":") + (loaded ? "true" : "false") + ",\"block\":\"" + JsonEscape(block) +
+               "\",\"index\":" + std::to_string(idx) + ",\"loaded\":" + (loaded ? "true" : "false") + "}";
+    }
     if (cmd == "play_anim") {
         int handle = gi("handle", -1);
         std::string anim = arg("anim"), block = args.count("block") ? arg("block") : "ped";

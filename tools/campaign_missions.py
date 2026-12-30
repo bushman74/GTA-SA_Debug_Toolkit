@@ -46,31 +46,43 @@ def clear_crash_files(sa_path: Path, runtime: Path):
     return moved
 
 
-def launch_ready(game_dir, dll, port, timeout=60.0):
-    pid, p = gt.launch(Path(game_dir), Path(dll), port, timeout=timeout)
-    client = gt.connect(p, timeout=20.0)
-    tool = gt.Tool(client)
-    deadline = time.time() + 45
-    next_new = 0.0
-    while time.time() < deadline:
-        if tool.state().get("player"):
-            break
-        if time.time() >= next_new:
-            try:
-                tool.new_game()
-            except Exception:
-                pass
-            next_new = time.time() + 2.0
-        time.sleep(0.5)
-    else:
+def launch_ready(game_dir, dll, port, timeout=60.0, attempts=3):
+    last = None
+    for attempt in range(attempts):
+        gt.archive_crash_reports()
+        pid = None
+        client = None
         try:
-            client.close()
-        except Exception:
-            pass
-        gt.terminate_pid(pid)
-        raise RuntimeError("player never became ready")
-    tool.wait_freeplay()
-    return pid, client, tool
+            pid, p = gt.launch(Path(game_dir), Path(dll), port, timeout=timeout)
+            client = gt.connect(p, timeout=20.0)
+            tool = gt.Tool(client)
+            deadline = time.time() + 45
+            next_new = 0.0
+            while time.time() < deadline:
+                if tool.state().get("player"):
+                    break
+                if time.time() >= next_new:
+                    try:
+                        tool.new_game()
+                    except Exception:
+                        pass
+                    next_new = time.time() + 2.0
+                time.sleep(0.5)
+            else:
+                raise RuntimeError("player never became ready")
+            tool.wait_freeplay()
+            return pid, client, tool
+        except Exception as e:
+            last = e
+            if client:
+                try:
+                    client.close()
+                except Exception:
+                    pass
+            if pid:
+                gt.terminate_pid(pid)
+            time.sleep(1.5)
+    raise RuntimeError(f"launch_ready failed after {attempts} attempts: {last!r}")
 
 
 def run_campaign(tool, game_dir, ev, delay=0.2, ids=None, shard=None, exclude=None):

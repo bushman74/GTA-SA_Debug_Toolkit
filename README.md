@@ -20,7 +20,7 @@ x86-64 v0.4.0.
   `streaming_info`, `teleport`, `set_health`, `set_heading`, `give_weapon`, `select_weapon`, `spawn_vehicle`,
   `delete_vehicle`, `warp_vehicle`, `leave_vehicle`, `vehicle_info`, `vehicle_colour`, `vehicle_mod`, `vehicle_nitro`,
   `vehicle_paintjob`, `vehicle_physics`, `vehicle_teleport`, `cheat`, `clothes`, `play_anim`, `background`,
-  `active_scripts`, `mission_list`, `launch_mission`, `terminate_mission`, `streamed_list`, `load_streamed_script`,
+  `load_anim_block`, `active_scripts`, `mission_list`, `launch_mission`, `terminate_mission`, `streamed_list`, `load_streamed_script`,
   `start_streamed_script`, `stop_streamed_script`, `window_pos`, `spawn_ped`, `delete_ped`, `spawn_object`,
   `delete_object`, `spawn_pickup`, `delete_pickup`, `entry_exits`, `enter_interior`, `interior_markers`,
   `clear_markers`, `quit`.
@@ -52,6 +52,10 @@ x86-64 v0.4.0.
   girlfriend scripts excluded due conversation-node engine state).
 - Mission campaign (`tools/campaign_missions.py`): enumerates 151 `main.scm` mission offsets, launches mission scripts
   from `data/script/main.scm`, checks live script state and terminates them.
+- Full animation campaign (`tools/campaign_animations_full.py`): parses `anim/ped.ifp` and all 133 IFP entries of
+  `anim/anim.img`, loads 134 blocks and plays all 1,871 animations (1,871/1,871 PASS, 0 failures).
+- Weapon firing campaign (`tools/campaign_weapon_fire.py`): all 47 weapons given, selected, verified and fired through
+  `TASK_SHOOT_AT_COORD`.
 - Additional mechanics campaigns: `campaign_planes.py` (freeze gravity/mass/coordinates, warp into all 23 planes/heli,
   verify axes and stability), `campaign_world_sweep.py` (frozen plane across a 162-point map grid), `campaign_objects.py`
   (spawn/delete every IDE object model; collisionless models skipped safely), `campaign_clothes.py` (all 258 clothing and
