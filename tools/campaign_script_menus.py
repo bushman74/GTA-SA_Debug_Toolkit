@@ -56,7 +56,7 @@ def task_shop(ctx, label, title, marker_base):
         def F(i):
             return (tool.script_global(i) or {}).get("float", 0.0)
         mx = my = mz = 0.0
-        for _ in range(100):
+        for _ in range(60):
             x, y, z = F(marker_base), F(marker_base + 4), F(marker_base + 8)
             if abs(x) > 0.01 and abs(y) > 0.01:
                 mx, my, mz = x, y, z; break
@@ -64,7 +64,7 @@ def task_shop(ctx, label, title, marker_base):
         if mx or my:
             tool.teleport(mx, my, mz, area)
         sm = []
-        for _ in range(250):
+        for _ in range(150):
             time.sleep(0.15)
             sm = tool.script_menu_state().get("menus", [])
             if sm:
@@ -95,9 +95,14 @@ def task_gym(ctx):
     pid, c, tool = gt.launch_ready(ctx.game, ctx.dll, ctx.port, timeout=35, tries=2)
     try:
         tool.add_score(50000); time.sleep(0.25)
-        tool.enter_interior(index=295); time.sleep(1.2)
-        detail = {"active": [s["name"] for s in tool.active_scripts().get("scripts", []) if s.get("streamed")],
-                  "menus": {}}
+        tool.enter_interior(index=295)
+        active = []
+        for _ in range(25):
+            time.sleep(0.2)
+            active = [s["name"] for s in tool.active_scripts().get("scripts", []) if s.get("streamed")]
+            if all(x in active for x in ("gymtrea", "gymbenc", "gymbike", "gymdumb")):
+                break
+        detail = {"active": active, "menus": {}}
         ok = True
         for script, hdr, off in [("gymtrea", "GYM1_F", 0x04F6), ("gymbenc", "GYM1_E", 0x0552),
                                  ("gymbike", "GYM1_D", 0x06B2), ("gymdumb", "GYM1_G", 0x0663)]:
@@ -238,12 +243,20 @@ def main():
                          task_mission(ctx, n, i, s, pr, t, h)))
     results = []
     def run_one(index, name, fn):
-        ctx = Ctx(Path(args.game_dir), Path(args.dll), args.port_base + index)
         start = time.time()
-        try:
-            r = fn(ctx)
-        except Exception as e:
-            r = {"name": name, "ok": False, "detail": {"error": repr(e)}}
+        r = None
+        for attempt in range(2):
+            ctx = Ctx(Path(args.game_dir), Path(args.dll), args.port_base + index + attempt * 100)
+            try:
+                r = fn(ctx)
+            except Exception as e:
+                r = {"name": name, "ok": False, "detail": {"error": repr(e)}}
+            r["attempt"] = attempt + 1
+            if r.get("ok"):
+                break
+            ev("retry", name, False, {"attempt": attempt + 1, "detail": r.get("detail")})
+            # Never kill other lanes' game processes here: each task's finally/launch cleanup owns its PID.
+            time.sleep(0.6)
         r["elapsed_s"] = round(time.time() - start, 2)
         ev("task", name, r.get("ok"), r)
         return r
