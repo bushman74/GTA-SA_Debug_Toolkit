@@ -1,0 +1,101 @@
+# Adaptive roadmap and fresh mechanics inventory
+
+Updated: 2026-12-31 (living document; every completed goal must refresh this file and create a successor goal).
+
+## Successor-goal rule
+
+Do not stop when the current checklist closes. Audit covered evidence against the whole game, list what players can
+still do that has no recorded verification, add it here, and create the next goal before completing the old one so
+work survives chat compaction.
+
+## Current verified baseline (2026-12-31)
+
+- Toolkit commits: `e6a4ae4` (two-client SA:COOP voice/gift probe 8/8; script menus 14/14), `4d30b50` (README status),
+  `004c2c5` (girlfriend MOB_GF call 6/6), `e29c396` (passenger drive-by target damage), `dbb92d1` (infinite mission-menu
+  WAIT/GOTO hold loop), `f3f5191` (COOP TestBot menu campaign 11/11), `4e6c233`/`54d76bf` (parallel script-menu campaign).
+- sa_modern PR #6182 (`8e1d5438d` on `fix/cesar1-store-car-char-is-in`): guard `STORE_CAR_CHAR_IS_IN` and NO_SAVE
+  against `GetIndex(nullptr)` on foot (CESAR1 first crash); forced on-foot launch still requires a vehicle because the
+  script then passes `-1` to `SET_CAR_COORDINATES`. CI/runtime validation of the rebuilt exe remains pending until a
+  Windows build is available.
+- SA:COOP PR #254 tip `4dce46e`: full build targets + fsd/i18n/audit/offline pass; TestBot menu hooks and the two new
+  toolkit COOP probes (11/11, 8/8) are recorded in the PR comment `issuecomment-8237447952`.
+
+## Fresh exhaustive inventory — what players can still do without a recorded check
+
+Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour verified, **[covered]** evidence exists.
+
+### Player body/combat movement
+- [gap] Swimming, diving, surfacing and oxygen/drowning; water entry/exit animations.
+- [gap] Sprint/stamina cycle and fatigue, cycling, crouch/stealth movement and footstep noise.
+- [gap] Melee combat by fighting style (default, Boxing, Kung Fu, Muay Thai, Taekwondo, Kickboxing) and gym move unlocks;
+  stealth kill; blocking; weapon melee combos.
+- [gap] Free-aim/auto-aim switching, crouch-aiming, target lock and sniper zoom.
+- [gap] Jetpack activation/flight/landing; parachute deploy/steer/landing and parachute pick-up.
+- [gap] Camera photo capture and photos saved; spraycan/extinguisher functional effects; fire damage/knockdown.
+
+### Health, stats and services
+- [partial] Food shop menu verified; [gap] eating/drinking consumption, health gain and weight stat.
+- [gap] Gym equipment exercise effect (muscle/stamina/respect stats), treadmill/bike/dumbbell completion.
+- [gap] Haircut/tattoo/clothes stat and appearance effects beyond purchase preview (haircut preview/payment covered).
+- [gap] Sex appeal, respect, weapon skill, driving/flying skill and lung capacity progression triggers.
+- [gap] Player death/wasted, arrest/busted, hospital/police respawn fees and weapon loss; cheat effects beyond activation list.
+- [gap] Save/load/delete flows on isolated test slots (never the user's real saves); current action screens 13/14/18/43
+  were skipped because traversal crashed in save code; [gap] front-end MAP screen 5 streaming crash
+  (`CStreaming::AddToList <- RequestModel <- CMenuManager::Process`).
+- [partial] Native menu safe sweep, pause/options/display, map legend, quit confirm covered; [gap] audio/display setting changes,
+  controls/rebind UI, statistics screens, language switch UI, warning screens.
+
+### Vehicles and traffic
+- [partial] Spawn/delete/warp/enter/drive/traffic/planes/boats/trains/collisions/colours/upgrade purchase covered;
+  [gap] Pay 'n' Spray respray/repair, car wash, vehicle damage stages, engine fire/explosion, repairing with cheat/tool.
+- [gap] Hydraulics/lowrider bounce, hydraulic competition, monster truck/tow truck/towing, fork lift, RC vehicles excluded.
+- [gap] Motorbike/BMX physics and stunts, boat wakes/drowning vehicle, plane landing gear/crash, train riding/station stops.
+- [gap] Car theft/lock/alarm, car impound retrieval, gang cars, vehicle bombs/remote satchel.
+- [gap] Native driving/flying school tests and rewards.
+
+### Activities, minigames, jobs
+- [gap] Basketball court script (score/hoop/ball pickup), pool script (table, aiming, potting), arcade machine games
+  (actual play/score/exit), dance minigame, lowrider competition.
+- [gap] Casino blackjack, roulette, slot machine, OTB betting, wheel of fortune — actual rounds, wins/losses, UI screens.
+- [gap] Burglary (box truck, night window, loot, fence), gang wars/turf takeover/respect, car robbery side jobs.
+- [gap] Side missions: taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry, blood bowl,
+  arena/race tournaments; rewards and failure paths.
+- [partial] Streamed script lifecycle/list covered; [gap] natural triggers/objectives/rewards for every streamed activity.
+- [partial] Girlfriend phone call ring/answer/animations covered; [gap] girlfriend dating (gf_date plaques/dialogue/meal/dance),
+  meeting/jealousy (gf_meeting), sex minigame (gf_sex), six girlfriends, progression/breakup and reward clothes.
+- [gap] Properties: purchase, safehouse save, asset missions/profit delivery, garages/impounds.
+
+### Missions and scripting
+- [partial] 151/151 mission scripts launched and stayed active; four mission menus + 7 menu blocks covered individually;
+  [gap] natural mission triggers/phone call missions for call IDs 1..69, cutscene propagation, mission reward/cleanup.
+- [gap] Forced mission teardown stability outside held menus (earlier `CRunningScript::Process` / cutscene shutdown crashes).
+- [gap] Mission-only dialog/help flows and phone mission accept/decline branches beyond help labels.
+- [gap] Cutscene playback/ANPK mapped done; [gap] in-engine mission cutscene camera/fade/skip via real controls.
+
+### SA:COOP multiplayer UI/interactions
+- [partial] TestBot menu hooks: connect menu/tabs/open games, Players gift target, anims/skins menus, chat open/close,
+  two-client voice-strip target/response (8/8). [gap] Real chat message send/receive between clients; actual money/weapon
+  gift transfer confirmation and peer receipt; skin/emote selection effects; connect join through UI; two-client
+  partner fully in shared world (probe partner stayed in menu with `online/peers=1`); voice feature actual volume
+  affects audio with peer speaking; four-client menu interactions; reconnect/disconnect cleanup.
+
+## Next goal — successor batch 1
+
+1. sa_modern: diagnose and fix front-end MAP screen 5 streaming crash and add isolated save/load/delete warning-screen
+   verification without touching real saves.
+2. Player mechanics: eating/food health effect, gym exercise stats, swimming/diving, sprint/stamina, crouch/stealth,
+   melee style moves, jetpack/parachute, spraycan/extinguisher/camera photo.
+3. Vehicle/service mechanics: Pay 'n' Spray, car wash, hydraulics/lowrider bounce, damage/explosion/repair, towing,
+   car lock/alarm/impound.
+4. Minigames/jobs: basketball, pool, arcade play, dance, casino games, burglary, gang wars, side missions (taxi,
+   paramedic, firefighter, vigilante, pimping, trucking, valet, quarry, blood bowl), property/asset flow, girlfriend
+   gf_date/gf_meeting/gf_sex natural progression.
+5. SA:COOP two-client deeper UI: real chat send/receive, real gift transfer, voice/strip actual audio level, emote/skin
+   selection effects, and partner fully joining shared world; update PR #254 with evidence.
+6. Repeat: inventory any still-uncovered mechanics and create successor batch 2 before closing; never run unbounded
+   jobs; parallel lanes must not kill each other's processes; restore configs and leave zero stale processes.
+
+## Evidence locations
+
+`runtime/` JSONL logs, `docs/COVERAGE.md`, `docs/TIMED_RUNNER.md`, `docs/COMMANDS.md`, `docs/WORKFLOW.md`, workspace
+`scratch/PROGRESS.md`; SA:COOP PR #254; sa_modern PR #6182.
