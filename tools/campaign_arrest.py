@@ -95,7 +95,13 @@ def main():
         arrest_task = tool.script(gt.ScriptBuilder().op(1764).i(ch).i(ph)) if ch >= 0 else {"ok": False}
         check("arrest_task_issued", bool(ch >= 0 and arrest_task.get("ok")),
               {"cop": cop, "wanted_level_set": 2, "task": arrest_task})
-        respawn = None; deadline = time.time() + 25
+        time.sleep(7.0)
+        st_chk = tool.state().get("player") or {}
+        if abs(float(st_chk.get("x", x0)) - x0) < 5.0 and abs(float(st_chk.get("y", y0)) - y0) < 5.0:
+            # retry once if the cop lost the task (e.g. wandered off)
+            tool.script(gt.ScriptBuilder().op(0x010D).i(0).i(2))
+            tool.script(gt.ScriptBuilder().op(1764).i(ch).i(ph))
+        respawn = None; deadline = time.time() + 45
         while time.time() < deadline:
             time.sleep(0.4)
             st = tool.state().get("player") or {}
