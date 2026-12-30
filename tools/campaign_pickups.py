@@ -14,11 +14,14 @@ DEFAULT_SA_INI = Path(os.environ.get("GTA_TOOLKIT_SA_INI", Path.home() / "Docume
 DEFAULT_RUNTIME = Path(os.environ.get("GTA_TOOLKIT_RUNTIME", str(Path(__file__).resolve().parent.parent / "runtime")))
 
 
-def run_campaign(tool, game_dir, ev, delay=0.02, ids=None):
+def run_campaign(tool, game_dir, ev, delay=0.02, ids=None, shard=None):
     t_campaign = time.time()
     types = list(range(23))
     if ids:
         types = [i for i in types if i in set(ids)]
+    if shard:
+        idx, total = shard
+        types = [t for i, t in enumerate(types) if i % total == idx]
     passed = failed = 0
     failures = []
     for ptype in types:

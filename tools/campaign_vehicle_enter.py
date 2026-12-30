@@ -15,12 +15,15 @@ DEFAULT_SA_INI = Path(os.environ.get("GTA_TOOLKIT_SA_INI", Path.home() / "Docume
 DEFAULT_RUNTIME = Path(os.environ.get("GTA_TOOLKIT_RUNTIME", str(Path(__file__).resolve().parent.parent / "runtime")))
 
 
-def run_campaign(tool, game_dir, ev, delay=0.02, ids=None):
+def run_campaign(tool, game_dir, ev, delay=0.02, ids=None, shard=None):
     t_campaign = time.time()
     veh = parse_vehicles(Path(game_dir))
     if ids:
         wanted = set(ids)
         veh = [v for v in veh if v[0] in wanted]
+    if shard:
+        idx, total = shard
+        veh = [v for i, v in enumerate(veh) if i % total == idx]
     passed = failed = 0
     failures = []
     for vid, name, vtype in veh:

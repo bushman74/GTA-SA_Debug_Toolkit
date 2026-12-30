@@ -44,12 +44,15 @@ def parse_peds(game_dir: Path) -> list[tuple[int, str, int]]:
     return out
 
 
-def run_campaign(tool, game_dir, ev, delay=0.03, ids=None):
+def run_campaign(tool, game_dir, ev, delay=0.03, ids=None, shard=None):
     t_campaign = time.time()
     peds = parse_peds(Path(game_dir))
     if ids:
         wanted = set(ids)
         peds = [p for p in peds if p[0] in wanted]
+    if shard:
+        idx, total = shard
+        peds = [p for i, p in enumerate(peds) if i % total == idx]
     passed = failed = placeholders = 0
     failures = []
     for pid, name, ptype in peds:

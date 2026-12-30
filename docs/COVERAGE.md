@@ -17,7 +17,7 @@ toolkit; `[~]` partial; `[ ]` planned.
 | All animations | [ ] | enumerate `animgrp.dat`/IFP blocks, play each via `CAnimManager` |
 | All ped skins/models | [x] | enumerates `peds.ide`; 265 real models spawned/deleted, 10 special placeholder slots verified; dressing/skin variation next |
 | All vehicles | [x] | enumerates `vehicles.ide` (212 models) and spawns/deletes every model; drive/tuning next |
-| All tuning variations | [ ] | `carmods.dat`, colours, wheels, spoilers, nitro, nos, hydraulics, verify mod slots |
+| All tuning variations | [x] | 77 tunable vehicles: every `carmods.dat` upgrade (665 entries), all 17 wheel upgrades per vehicle, all `carcols.dat` pairs (586), stereo, hydraulics, nitro, paintjobs 0-3; `vehicle_info` verifies upgrade slots/colours; 4-shard parallel run 77/77 vehicles / 894 checks, 0 failures. `car4` 4-colour combos and all-vehicle colour pairs next |
 | Side quests | [ ] | enumerate mission scripts/side jobs, start via mission script runner, timed logs |
 | Interactive objects (vending/arcade/etc.) | [ ] | map objects/models/scripts, trigger/verify effects |
 | All missions | [ ] | script index discovery, start via mission script; tracked runs |

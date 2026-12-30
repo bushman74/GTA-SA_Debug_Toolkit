@@ -32,6 +32,10 @@ Values contain no whitespace. Every response is one JSON object on one line (end
 | `select_weapon` | `weapon=<id>` | loads weapon model, SET_CURRENT_CHAR_WEAPON |
 | `spawn_vehicle` | `model= x= y= z= [heading=]` | CREATE_CAR (+ SET_CAR_HEADING), returns handle |
 | `delete_vehicle` | `handle=<id>` | DELETE_CAR |
+| `vehicle_info` | `handle=<id>` | decoded vehicle state: model, position, health, colours, components, 15 upgrade slots, nitro |
+| `vehicle_mod` | `handle=<id> model=<id>` | loads linked upgrade models and calls `CVehicle::AddVehicleUpgrade` |
+| `vehicle_nitro` | `handle=<id>` | `CAutomobile::NitrousControl(1)` |
+| `vehicle_paintjob` | `handle=<id> value=<0..3>` | `CVehicle::SetRemap` |
 | `warp_vehicle` | `handle=<id>` | WARP_CHAR_INTO_CAR |
 | `leave_vehicle` | — | WARP_CHAR_FROM_CAR_TO_COORD beside the current player position |
 | `spawn_ped` | `pedtype= model= x= y= z=` | CREATE_CHAR, returns handle |
@@ -44,6 +48,7 @@ Values contain no whitespace. Every response is one JSON object on one line (end
 | `enter_interior` | `index=<pool-index>` or `title=<name>` | teleports to the entry's interior spawn/area and marks the transition just-entered so the exit marker does not immediately undo it |
 | `interior_markers` | `[limit=32] [scope=exterior\|interior\|all]` | places up to 32 nearest glowing yellow cone markers (`C3dMarkers::PlaceMarkerCone`) and refreshes them on a game-window timer |
 | `clear_markers` | — | stops the marker timer and clears the toolkit's marker list |
+| `window_pos` | `x= y= [w= h=]` | moves/resizes the game window (`SetWindowPos`) for tiled or cascaded multi-instance layouts |
 | `quit` | — | acknowledges (caller terminates the process) |
 
 ## Python API
@@ -63,6 +68,18 @@ t.give_weapon(22, 100); t.select_weapon(22)
 car = t.spawn_vehicle(411, 2499.0, -1665.0, 13.5, 90.0)
 # after a fresh new game, clear the auto-started intro mission/cutscene state:
 t.wait_freeplay()
+```
+
+### Vehicle tuning helpers
+
+```python
+h = t.spawn_vehicle(496, 2495.0, -1670.0, 14.0, 0.0)["handle"]
+t.vehicle_mod(h, 1000)          # add upgrade (linked pairs loaded automatically)
+t.vehicle_mod(h, 1087)          # hydraulics
+t.vehicle_nitro(h)              # nitro
+t.vehicle_paintjob(h, 1)        # remap/paintjob
+t.script(gt.ScriptBuilder().op(0x229).i(h).i(12).i(34))  # CHANGE_CAR_COLOUR
+print(t.vehicle_info(h))
 ```
 
 ### Generic SCM commands

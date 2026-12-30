@@ -238,7 +238,7 @@ def _patch_app_class_name(process_handle: int, game_dir: Path, tag: str) -> bool
     return True
 
 
-def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = DEFAULT_PORT, timeout: float = 60.0, extra_args: list[str] | None = None, multi_instance: bool = True) -> tuple[int, int]:
+def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = DEFAULT_PORT, timeout: float = 60.0, extra_args: list[str] | None = None, multi_instance: bool = True, window_pos: tuple[int, int] | None = None) -> tuple[int, int]:
     """Start gta_sa.exe cleanly (no SA:COOP), inject the toolkit DLL and wait for ping."""
     game_dir = Path(game_dir)
     exe = game_dir / "gta_sa.exe"
@@ -278,6 +278,11 @@ def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = D
             c = Client(port=port, timeout=2.0)
             try:
                 if c.request("ping").get("pong"):
+                    if window_pos is not None:
+                        try:
+                            c.request("window_pos", x=int(window_pos[0]), y=int(window_pos[1]))
+                        except Exception:
+                            pass
                     return pid, port
             finally:
                 c.close()
@@ -372,6 +377,26 @@ class Tool:
 
     def delete_vehicle(self, handle: int) -> dict:
         return self.c.request("delete_vehicle", handle=handle)
+
+    def window_pos(self, x: int, y: int, w: int | None = None, h: int | None = None) -> dict:
+        kw = {"x": x, "y": y}
+        if w is not None:
+            kw["w"] = w
+        if h is not None:
+            kw["h"] = h
+        return self.c.request("window_pos", **kw)
+
+    def vehicle_info(self, handle: int) -> dict:
+        return self.c.request("vehicle_info", handle=handle)
+
+    def vehicle_mod(self, handle: int, model: int) -> dict:
+        return self.c.request("vehicle_mod", handle=handle, model=model)
+
+    def vehicle_nitro(self, handle: int) -> dict:
+        return self.c.request("vehicle_nitro", handle=handle)
+
+    def vehicle_paintjob(self, handle: int, value: int) -> dict:
+        return self.c.request("vehicle_paintjob", handle=handle, value=value)
 
     def spawn_ped(self, pedtype: int, model: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_ped", pedtype=pedtype, model=model, x=x, y=y, z=z)

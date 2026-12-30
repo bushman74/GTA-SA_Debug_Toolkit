@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gtatool as gt
-import campaign_vehicles, campaign_peds, campaign_vehicle_enter, campaign_pickups
+import campaign_vehicles, campaign_peds, campaign_vehicle_enter, campaign_pickups, campaign_tuning
 
 DEFAULT_DLL = Path(__file__).resolve().parent.parent / "build" / "gta_toolkit.dll"
 DEFAULT_GAME = Path(os.environ.get("GTA_TOOLKIT_GAME_DIR", "gta_sa"))
@@ -26,6 +26,7 @@ TASKS = {
     "peds": campaign_peds.run_campaign,
     "vehicle_enter": campaign_vehicle_enter.run_campaign,
     "pickups": campaign_pickups.run_campaign,
+    "tuning": campaign_tuning.run_campaign,
 }
 
 
@@ -40,16 +41,29 @@ def main():
     ap.add_argument("--runtime", default=str(DEFAULT_RUNTIME))
     ap.add_argument("--delay", type=float, default=0.03)
     ap.add_argument("--start-timeout", type=float, default=45.0)
+    ap.add_argument("--no-cascade", action="store_true", help="do not position lane windows on screen")
     args = ap.parse_args()
 
-    task_names = [t.strip() for t in args.tasks.split(",") if t.strip()]
-    if not task_names:
+    specs = [t.strip() for t in args.tasks.split(",") if t.strip()]
+    if not specs:
         raise SystemExit("no tasks requested")
-    bad = [t for t in task_names if t not in TASKS]
-    if bad:
-        raise SystemExit(f"unknown tasks: {', '.join(bad)}")
-    if len(task_names) > args.max_instances:
-        raise SystemExit(f"{len(task_names)} tasks requested but --max-instances={args.max_instances}")
+    tasks_parsed = []
+    for spec in specs:
+        base, _, shard_text = spec.partition(":")
+        shard = None
+        if shard_text:
+            try:
+                a, b = shard_text.split("/")
+                shard = (int(a), int(b))
+                if shard[1] <= 0 or not (0 <= shard[0] < shard[1]):
+                    raise ValueError
+            except ValueError:
+                raise SystemExit(f"invalid shard spec: {spec}")
+        if base not in TASKS:
+            raise SystemExit(f"unknown task: {base}")
+        tasks_parsed.append({"label": spec, "task": base, "shard": shard})
+    if len(tasks_parsed) > args.max_instances:
+        raise SystemExit(f"{len(tasks_parsed)} lanes requested but --max-instances={args.max_instances}")
 
     stamp = time.strftime("%Y%m%d_%H%M%S")
     run_dir = Path(args.runtime)
@@ -58,8 +72,10 @@ def main():
     wt_lock = threading.Lock()
     wt = worktable_path.open("a", encoding="utf-8")
 
-    def wt_event(lane, task, status, detail=None):
+    def wt_event(lane, task, status, detail=None, label=None):
         rec = {"t": round(time.time(), 3), "lane": lane, "task": task, "status": status}
+        if label and label != task:
+            rec["label"] = label
         if detail is not None:
             rec["detail"] = detail
         with wt_lock:
@@ -80,16 +96,20 @@ def main():
                 t = re.sub(rf"(?m)^{k}=.*$", v, t)
             sa_path.write_text(t, encoding="utf-8")
 
-        for idx, task in enumerate(task_names):
+        for idx, item in enumerate(tasks_parsed):
+            task = item["task"]
+            label = item["label"]
+            shard = item["shard"]
             lane = idx + 1
             port = args.port_base + idx
-            wt_event(lane, task, "launching", {"port": port})
+            wt_event(lane, task, "launching", {"port": port, "label": label}, label)
             start = time.time()
-            pid, port = gt.launch(Path(args.game_dir), Path(args.dll), port, timeout=60.0)
+            wpos = None if args.no_cascade else (idx * 320, idx * 120 % 720)
+            pid, port = gt.launch(Path(args.game_dir), Path(args.dll), port, timeout=60.0, window_pos=wpos)
             client = gt.connect(port, timeout=20.0)
             tool = gt.Tool(client)
-            lane_rec = {"lane": lane, "task": task, "pid": pid, "port": port, "client": client, "tool": tool,
-                        "status": "starting", "summary": None, "error": None}
+            lane_rec = {"lane": lane, "task": task, "label": label, "shard": shard, "pid": pid, "port": port,
+                        "client": client, "tool": tool, "status": "starting", "summary": None, "error": None}
             lanes.append(lane_rec)
             tool.new_game()
             deadline = time.time() + args.start_timeout
@@ -104,13 +124,14 @@ def main():
                 continue
             tool.wait_freeplay()
             lane_rec["status"] = "ready"
-            wt_event(lane, task, "ready", {"pid": pid, "port": port, "elapsed_s": round(time.time() - start, 3)})
+            wt_event(lane, task, "ready", {"pid": pid, "port": port, "label": label, "window_pos": wpos, "elapsed_s": round(time.time() - start, 3)}, label)
 
         threads = []
 
         def worker(rec):
             lane, task = rec["lane"], rec["task"]
-            log_path = run_dir / f"{task}_lane{lane}_{stamp}.jsonl"
+            log_label = rec.get("label", task).replace(":", "_").replace("/", "-")
+            log_path = run_dir / f"{log_label}_lane{lane}_{stamp}.jsonl"
             lf = log_path.open("a", encoding="utf-8")
             lock = threading.Lock()
 
@@ -128,17 +149,17 @@ def main():
                 print(f"[lane{lane}:{task}] " + json.dumps(item, ensure_ascii=False)[:400], flush=True)
 
             t0 = time.time()
-            wt_event(lane, task, "running", {"log": log_path.name})
+            wt_event(lane, task, "running", {"log": log_path.name, "label": rec.get("label", task)}, rec.get("label"))
             try:
-                summary = TASKS[task](rec["tool"], Path(args.game_dir), ev, delay=args.delay)
+                summary = TASKS[task](rec["tool"], Path(args.game_dir), ev, delay=args.delay, shard=rec.get("shard"))
                 rec["summary"] = summary
                 rec["status"] = "done" if summary.get("failed", 1) == 0 else "failed"
-                wt_event(lane, task, rec["status"], {"summary": summary, "elapsed_s": round(time.time() - t0, 3)})
+                wt_event(lane, task, rec["status"], {"summary": summary, "elapsed_s": round(time.time() - t0, 3)}, rec.get("label"))
             except Exception as e:
                 rec["status"] = "error"
                 rec["error"] = repr(e)
                 ev("error", task, False, {"error": repr(e), "trace": traceback.format_exc()[-1000:]})
-                wt_event(lane, task, "error", {"error": repr(e), "elapsed_s": round(time.time() - t0, 3)})
+                wt_event(lane, task, "error", {"error": repr(e), "elapsed_s": round(time.time() - t0, 3)}, rec.get("label"))
             finally:
                 lf.close()
 
@@ -161,7 +182,7 @@ def main():
             passed = summary.get("passed", "")
             failed = summary.get("failed", "")
             elapsed = summary.get("elapsed_s", "")
-            print(f"{rec['lane']:>4}  {rec['task']:<10} {rec['pid']:>6} {rec['port']:>5}  {rec['status']:<10} {passed!s:>6} {failed!s:>6} {elapsed!s:>9}")
+            print(f"{rec['lane']:>4}  {rec.get('label', rec['task']):<14} {rec['pid']:>6} {rec['port']:>5}  {rec['status']:<10} {passed!s:>6} {failed!s:>6} {elapsed!s:>9}")
             if rec["status"] != "done":
                 ok = False
         print(f"worktable log: {worktable_path}")

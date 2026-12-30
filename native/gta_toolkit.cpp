@@ -632,6 +632,22 @@ void* GetWeaponInfoFn(int type, uint8_t skill) {
     return fn ? fn(type, skill) : nullptr;
 }
 
+uintptr_t VehicleFromHandle(int handle) {
+    if (handle < 0) return 0;
+    uintptr_t poolSym = SymRelocated("?ms_pVehiclePool@CPools@@2PEAV?$CPool@VCVehicle@@$$BY0MEA@D@@EA");
+    if (!poolSym) poolSym = SymRelocated("CPools::ms_pVehiclePool");
+    uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+    if (!pool) return 0;
+    uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+    uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+    int32_t size = ReadAt<int32_t>(pool + 16);
+    int slot = handle >> 8;
+    int ref = handle & 0xFF;
+    if (!objects || !flags || slot < 0 || slot >= size || ReadAt<uint8_t>(flags + (uintptr_t)slot) != (uint8_t)ref)
+        return 0;
+    return objects + (uintptr_t)slot * 3136;
+}
+
 int ModelStatus(int model) {
     if (model < 0) return -1;
     uintptr_t base = SymRelocated("?ms_aInfoForModel@CStreaming@@2PAVCStreamingInfo@@A");
@@ -639,6 +655,21 @@ int ModelStatus(int model) {
     int stride = ClassSize("CStreamingInfo", 20);
     int off = FieldOffset("CStreamingInfo", "m_status", 16);
     return (int)ReadAt<uint8_t>(base + (uintptr_t)model * (uintptr_t)stride + (uintptr_t)off);
+}
+
+bool LoadModelNow(int model);
+bool LoadVehicleUpgradeNow(int model) {
+    static auto req = reinterpret_cast<void(__fastcall*)(int, int)>(SymRelocated("?RequestVehicleUpgrade@CStreaming@@SAXHH@Z"));
+    static auto has = reinterpret_cast<bool(__fastcall*)(int)>(SymRelocated("?HasVehicleUpgradeLoaded@CStreaming@@SA_NH@Z"));
+    static auto load = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?LoadAllRequestedModels@CStreaming@@SAX_N@Z"));
+    if (!req || !has || !load) return LoadModelNow(model);
+    for (int attempt = 0; attempt < 4; ++attempt) {
+        if (has(model)) return true;
+        req(model, 0);
+        load(false);
+        if (has(model)) return true;
+    }
+    return false;
 }
 
 bool LoadModelNow(int model) {
@@ -1143,6 +1174,66 @@ std::string HandleCommand(const std::string& request) {
         sb.Op(0x036A).I(ph).I(gi("handle", -1));
         return RunHighLevelScript(sb, {});
     }
+    if (cmd == "vehicle_info") {
+        int handle = gi("handle", -1);
+        uintptr_t v = VehicleFromHandle(handle);
+        if (!v) return "{\"ok\":true,\"valid\":false}";
+        float x, y, z;
+        GetEntityPos((void*)v, x, y, z, nullptr);
+        int model = FieldInt((void*)v, "CEntity", "m_nModelIndex", 46) & 0xFFFF;
+        float health = FieldFloat((void*)v, "CVehicle", "m_nHealth", 1572);
+        int c1 = (int)ReadAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_colour1", 1388));
+        int c2 = (int)ReadAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_colour2", 1389));
+        int c3 = (int)ReadAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_colour3", 1390));
+        int c4 = (int)ReadAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_colour4", 1391));
+        int comp1 = (int)ReadAt<int8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_comp1", 1392));
+        int comp2 = (int)ReadAt<int8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_comp2", 1393));
+        int upOff = FieldOffset("CVehicle", "m_upgrades", 1394);
+        int nitro = (int)ReadAt<int8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_nNitroBoosts", 1510));
+        std::ostringstream o;
+        o << "{\"ok\":true,\"valid\":true,\"handle\":" << handle << ",\"model\":" << model
+          << ",\"x\":" << JsonNum(x) << ",\"y\":" << JsonNum(y) << ",\"z\":" << JsonNum(z)
+          << ",\"health\":" << health << ",\"colour1\":" << c1 << ",\"colour2\":" << c2
+          << ",\"colour3\":" << c3 << ",\"colour4\":" << c4 << ",\"comp1\":" << comp1
+          << ",\"comp2\":" << comp2 << ",\"nitro\":" << nitro << ",\"upgrades\":[";
+        for (int i = 0; i < 15; ++i) {
+            if (i) o << ",";
+            o << (int)ReadAt<int16_t>(v + (uintptr_t)upOff + (uintptr_t)i * 2);
+        }
+        o << "]}";
+        return o.str();
+    }
+    if (cmd == "vehicle_mod") {
+        int handle = gi("handle", -1), model = gi("model", -1);
+        uintptr_t v = VehicleFromHandle(handle);
+        if (!v) return ErrJson("invalid vehicle handle");
+        if (!LoadVehicleUpgradeNow(model)) return ErrJson("mod model not loaded");
+        static auto addUpgrade = reinterpret_cast<int32_t(__fastcall*)(void*, int32_t)>(
+            SymRelocated("?AddVehicleUpgrade@CVehicle@@QEAAHH@Z"));
+        if (!addUpgrade) return ErrJson("AddVehicleUpgrade symbol not found");
+        int result = addUpgrade((void*)v, model);
+        return std::string("{\"ok\":true,\"result\":") + std::to_string(result) + "}";
+    }
+    if (cmd == "vehicle_nitro") {
+        int handle = gi("handle", -1);
+        uintptr_t v = VehicleFromHandle(handle);
+        if (!v) return ErrJson("invalid vehicle handle");
+        static auto nitroFn = reinterpret_cast<void(__fastcall*)(void*, uint8_t)>(
+            SymRelocated("?NitrousControl@CAutomobile@@QEAAXC@Z"));
+        if (!nitroFn) return ErrJson("NitrousControl symbol not found");
+        nitroFn((void*)v, 1);
+        return "{\"ok\":true}";
+    }
+    if (cmd == "vehicle_paintjob") {
+        int handle = gi("handle", -1), value = gi("value", 0);
+        uintptr_t v = VehicleFromHandle(handle);
+        if (!v) return ErrJson("invalid vehicle handle");
+        static auto remapFn = reinterpret_cast<void(__fastcall*)(void*, int)>(
+            SymRelocated("?SetRemap@CVehicle@@QEAAXH@Z"));
+        if (!remapFn) return ErrJson("SetRemap symbol not found");
+        remapFn((void*)v, value);
+        return "{\"ok\":true}";
+    }
     if (cmd == "leave_vehicle") {
         if (!p || ph < 0) return ErrJson("no player");
         float x, y, z;
@@ -1198,6 +1289,19 @@ std::string HandleCommand(const std::string& request) {
         ScriptBuf sb;
         sb.Op(0x0215).I(gi("handle", -1));
         return RunHighLevelScript(sb, {});
+    }
+    if (cmd == "window_pos") {
+        if (!g_gameHwnd || !IsWindow(g_gameHwnd)) return ErrJson("game window not found");
+        int x = gi("x", 0), y = gi("y", 0);
+        RECT rc{};
+        GetWindowRect(g_gameHwnd, &rc);
+        int w = args.count("w") ? gi("w", 0) : (rc.right - rc.left);
+        int h = args.count("h") ? gi("h", 0) : (rc.bottom - rc.top);
+        BOOL ok = SetWindowPos(g_gameHwnd, nullptr, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+        std::ostringstream o;
+        o << "{\"ok\":" << (ok ? "true" : "false") << ",\"x\":" << x << ",\"y\":" << y
+          << ",\"w\":" << w << ",\"h\":" << h << "}";
+        return o.str();
     }
     if (cmd == "quit") {
         // let the response flush before ending; caller can also TerminateProcess
@@ -1327,6 +1431,7 @@ void InitAndServe() {
     }
     g_gameHwnd = hwnd;
     g_origWndProc = (WNDPROC)SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG_PTR)ToolkitWndProc);
+    g_gameHwnd = hwnd;
     Log("hooked game window 0x%llX (orig wndproc 0x%llX)", (unsigned long long)(uintptr_t)hwnd, (unsigned long long)(uintptr_t)g_origWndProc);
 
     WSADATA wsa{};

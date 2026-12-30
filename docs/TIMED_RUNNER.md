@@ -27,14 +27,20 @@ JSONL work table (`runtime/worktable_<stamp>.jsonl`) plus per-lane event logs. E
 
 ```bat
 python tools\campaign_parallel.py --tasks vehicle_enter,pickups,peds,vehicles --max-instances 4
+python tools\campaign_parallel.py --tasks tuning:0/4,tuning:1/4,tuning:2/4,tuning:3/4 --max-instances 4
 ```
 
 The work table prints lane, task, pid, port, status, passed/failed counts and elapsed time; every lane event carries its
 lane id and task. Tasks that share no game state (for example vehicles and peds) can run in different processes without
 ambiguity. When more independent tasks are added, each lane is assigned one task and the summary table stays the single
 source of truth. A 4-lane run (`vehicle_enter`, `pickups`, `peds`, `vehicles`) completed all lanes with 0 failures in this
-workstation (`runtime/worktable_*.jsonl`). Parallel load slows per-command timings (vehicle entry took ~0.6 s/action with
-four instances versus ~0.08 s alone), so the table records lane wall time separately from per-case elapsed time.
+workstation (`runtime/worktable_*.jsonl`). A second 4-lane run split the 77-vehicle tuning campaign into four shards
+(`tuning:0/4`..`tuning:3/4`), completed all 77 vehicles with 894 stage checks and 0 failures. Each lane also receives a
+cascaded window position (`window_pos` in `ready` worktable detail) so standalone instances can be watched one after
+another on screen. Parallel load slows per-command timings (vehicle entry took ~0.6 s/action with four instances versus
+~0.08 s alone; tuning shards finished in ~34-200 s), so the table records lane wall time separately from per-case elapsed
+time. Task specs of the form `name:index/count` split a campaign deterministically across lanes; lanes are independent
+standalone game processes and need not be connected to each other.
 
 The campaign runner to be built on this will cover the remaining rows of the coverage matrix in deterministic order,
 attach a case id and expected outcome, timestamp every stage, snapshot state before/after, and continue or stop with a

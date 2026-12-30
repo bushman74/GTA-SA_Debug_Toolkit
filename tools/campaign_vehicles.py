@@ -26,16 +26,19 @@ def parse_vehicles(game_dir: Path) -> list[tuple[int, str, str]]:
             vid = int(m.group(1))
             if 400 <= vid <= 799 and vid not in seen:
                 seen.add(vid)
-                out.append((vid, m.group(2).strip(), m.group(4).strip()))
+                out.append((vid, m.group(2).strip().split()[0], m.group(4).strip()))
     return out
 
 
-def run_campaign(tool, game_dir, ev, delay=0.03, ids=None):
+def run_campaign(tool, game_dir, ev, delay=0.03, ids=None, shard=None):
     t_campaign = time.time()
     veh = parse_vehicles(Path(game_dir))
     if ids:
         wanted = set(ids)
         veh = [v for v in veh if v[0] in wanted]
+    if shard:
+        idx, total = shard
+        veh = [v for i, v in enumerate(veh) if i % total == idx]
     passed = failed = 0
     failures = []
     for vid, name, vtype in veh:
