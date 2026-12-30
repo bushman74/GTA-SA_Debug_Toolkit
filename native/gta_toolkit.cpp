@@ -1044,6 +1044,7 @@ std::string MenuStateJson(bool full) {
     int option = ReadAt<int32_t>(mgr + (uintptr_t)off("CurrentOption", 80));
     int helper = ReadAt<int32_t>(mgr + (uintptr_t)off("CurrentHelperMessage", 7060));
     int lang = ReadAt<uint8_t>(mgr + (uintptr_t)off("m_PrefsLanguage", 128));
+    int saveSlot = ReadAt<int32_t>(mgr + (uintptr_t)off("m_nSaveSlotChosen", 7216));
     int maxScreen = 56;
     bool validScreen = screen >= 0 && screen < maxScreen;
     std::ostringstream o;
@@ -1055,7 +1056,8 @@ std::string MenuStateJson(bool full) {
       << ",\"wants_open\":" << (wantsOpen ? "true" : "false")
       << ",\"wants_close\":" << (wantsClose ? "true" : "false")
       << ",\"current_screen\":" << screen << ",\"previous_screen\":" << prev
-      << ",\"current_option\":" << option << ",\"helper\":" << helper << ",\"language\":" << lang;
+      << ",\"current_option\":" << option << ",\"helper\":" << helper << ",\"language\":" << lang
+      << ",\"save_slot\":" << saveSlot;
     uintptr_t table = ScreensTable();
     if (validScreen && table) {
         o << ",\"screen\":" << MenuScreenJson(table, screen, true);
@@ -1714,6 +1716,15 @@ std::string HandleCommand(const std::string& request) {
         int down = gi("down", 0), up = gi("up", 0), enter = gi("enter", 0), back = gi("back", 0), lr = gi("leftright", 0);
         input((void*)mgr, (uint8_t)down, (uint8_t)up, (uint8_t)enter, (uint8_t)back, (int8_t)lr);
         return MenuStateJson(true);
+    }
+    if (cmd == "menu_set_slot") {
+        uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        if (!mgr) return ErrJson("FrontEndMenuManager symbol not found");
+        int slot = gi("slot", -1);
+        if (slot < 0 || slot > 1000) return ErrJson("menu_set_slot needs slot 0..1000");
+        int offSlot = FieldOffset("CMenuManager", "m_nSaveSlotChosen", 7216);
+        WriteAt<int32_t>(mgr + (uintptr_t)offSlot, slot);
+        return MenuStateJson(false);
     }
     if (cmd == "menu_screens") return MenuScreensJson(gi("text", 1) != 0);
     if (cmd == "menu_text") {

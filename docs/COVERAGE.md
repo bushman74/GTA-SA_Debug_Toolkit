@@ -48,3 +48,5 @@ Drive-by campaign update: `campaign_driveby.py` now verifies passenger lean-out 
 Script-menu parallel campaign final: **14/14 PASS** (max-instances 8, shops clothes/tattoo/ammu/food, gym GYM1_D/E/F/G, IE09, phone, and mission menus TORENO1/DESERT5/PIMP/BLOOD/BCOUR81/82/80) after per-task retry and removing cross-lane process kills.
 
 Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md](ROADMAP.md); every completed goal must refresh it and create the next goal.
+
+| Menu MAP + save/load/delete flows | [x] | `campaign_menu_file_actions.py` **4/4 PASS** in-game with isolated save slot 900: MAP screen 5 active/responsive after streaming init; save warning 18 -> success 19 writes `GTASAsf901.b`; load warning 13 restores saved money (0 instead of 12345 changed after save); delete warning 14 -> success 15 removes it. Pre-game forced MAP/save crashes diagnosed as streaming list/player not initialized before New Game, unreachable through normal menus. |

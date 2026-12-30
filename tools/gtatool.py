@@ -730,6 +730,9 @@ class Tool:
     def menu_input(self, down: int = 0, up: int = 0, enter: int = 0, back: int = 0, leftright: int = 0) -> dict:
         return self.c.request("menu_input", down=down, up=up, enter=enter, back=back, leftright=leftright)
 
+    def menu_set_slot(self, slot: int) -> dict:
+        return self.c.request("menu_set_slot", slot=int(slot))
+
     def menu_text(self, key: str) -> dict:
         return self.c.request("menu_text", key=key)
 

@@ -39,9 +39,10 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [gap] Haircut/tattoo/clothes stat and appearance effects beyond purchase preview (haircut preview/payment covered).
 - [gap] Sex appeal, respect, weapon skill, driving/flying skill and lung capacity progression triggers.
 - [gap] Player death/wasted, arrest/busted, hospital/police respawn fees and weapon loss; cheat effects beyond activation list.
-- [gap] Save/load/delete flows on isolated test slots (never the user's real saves); current action screens 13/14/18/43
-  were skipped because traversal crashed in save code; [gap] front-end MAP screen 5 streaming crash
-  (`CStreaming::AddToList <- RequestModel <- CMenuManager::Process`).
+- [covered] Save/load/delete flows with isolated slot 900 (`campaign_menu_file_actions.py` 4/4; file removed/restored,
+  real saves untouched); in-game MAP screen 5 active/responsive. The earlier pre-game forced crashes were diagnosed as
+  using uninitialized streaming lists / no player before New Game, unreachable through normal menus
+  (`CStreaming::AddToList` null requested-list head; `DoGameSpecificStuffBeforeSave` null pPed).
 - [partial] Native menu safe sweep, pause/options/display, map legend, quit confirm covered; [gap] audio/display setting changes,
   controls/rebind UI, statistics screens, language switch UI, warning screens.
 
