@@ -211,21 +211,25 @@ def main():
         # shot has a pedestrian to hit even though the hand muzzle height is not exposed.
         targets = []
         tph = -1
-        for dx in (6.0, -6.0):
-            for dy in (-0.6, 0.0, 0.6):
-                for dz in (-0.2, 0.4, 1.0):
-                    sx, sy, sz = pos[0] + dx, ty + dy, pos[2] + dz
-                    r = tool.spawn_ped(4, 7, sx, sy, sz)
-                    if r.get("ok"):
-                        targets.append((sx, sy, sz))
-                        if tph < 0:
-                            tph = r.get("handle", -1)
+        # Vehicle heading 0 faces +Y. Spawn the primary target directly ahead so the
+        # active Gang_DrivebyRHS_Fwd animation clears the front of the car, plus a
+        # small spread on both sides for the synthetic shot.
+        for dx, dy, dz in [(0.0, 6.0, 1.0), (0.0, -6.0, 1.0), (6.0, 0.0, 1.0), (-6.0, 0.0, 1.0),
+                           (0.6, 6.0, 1.0), (-0.6, 6.0, 1.0)]:
+            sx, sy, sz = pos[0] + dx, ty + dy, pos[2] + dz
+            r = tool.spawn_ped(4, 7, sx, sy, sz)
+            if r.get("ok"):
+                targets.append((sx, sy, sz))
+                if tph < 0:
+                    tph = r.get("handle", -1)
         time.sleep(0.4)
         tz_aim = pos[2] + 0.6
         # TASK_DRIVE_BY (1811): ped, target ped, target car, x,y,z, abort range, style, seat rhs, frequency
-        task = tool.script(gt.ScriptBuilder().op(1811).i(ph).i(tph).i(-1).f(tx).f(ty).f(tz_aim).f(50.0).i(0).i(1).i(0))
-        cam = tool.camera_set(mode=55, front=(1.0, 0.0, 0.0), source=(pos[0], pos[1], pos[2] + 0.6))
-        step = tool.driveby_task_step()
+        # With a target ped and zero coordinates, FireGun falls back to the ped's spine1
+        # bone; passing a world point here would be transformed by the ped matrix and miss.
+        task = tool.script(gt.ScriptBuilder().op(1811).i(ph).i(tph).i(-1).f(0.0).f(0.0).f(0.0).f(50.0).i(0).i(1).i(0))
+        cam = tool.camera_set(mode=55, front=(0.0, 1.0, 0.0), source=(pos[0], pos[1], pos[2] + 0.6))
+        step = tool.driveby_task_step(front=(0.0, 1.0, 0.0))  # heading 0 forward, selects Gang_DrivebyRHS_Fwd
         time.sleep(0.35)
         lean, detail = anim_any(tool, [("drivebys", "Gang_DrivebyRHS"), ("drivebys", "Gang_DrivebyWindow_RHS"),
                                        ("drivebys", "Gang_DrivebyRHS_Fwd"), ("drivebys", "Gang_DrivebyTop_RHS")])
@@ -233,7 +237,7 @@ def main():
         check("passenger_leanout_anim", bool(lean), {"anim": lean, "lookups": detail})
         hp_before = [health_near(tool, *p) for p in targets]
         wb = (tool.state().get("player") or {}).get("weapon") or {}
-        fr = tool.driveby_task_fire()
+        fr = tool.driveby_task_fire(front=(0.0, 1.0, 0.0))
         time.sleep(0.25)
         wa = (tool.state().get("player") or {}).get("weapon") or {}
         shot_ok = bool(fr.get("ok") and ((fr.get("total_after", 0) < fr.get("total_before", 0)) or

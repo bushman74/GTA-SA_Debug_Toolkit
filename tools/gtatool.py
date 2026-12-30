@@ -774,13 +774,17 @@ class Tool:
     def driveby_driver(self, side: str = "left") -> dict:
         return self.c.request("driveby_driver", side=side)
 
-    def driveby_task_fire(self) -> dict:
-        return self.c.request("driveby_task_fire")
+    def driveby_task_fire(self, front: tuple[float, float, float] | None = None) -> dict:
+        kw = {}
+        if front is not None:
+            kw["fx"], kw["fy"], kw["fz"] = front
+        return self.c.request("driveby_task_fire", **kw)
 
-    def driveby_task_step(self) -> dict:
-        return self.c.request("driveby_task_step")
-    def driveby_task_fire(self) -> dict:
-        return self.c.request("driveby_task_fire")
+    def driveby_task_step(self, front: tuple[float, float, float] | None = None) -> dict:
+        kw = {}
+        if front is not None:
+            kw["fx"], kw["fy"], kw["fz"] = front
+        return self.c.request("driveby_task_step", **kw)
 
     def key_set(self, key: str, value: int = 1) -> dict:
         return self.c.request("key_set", key=key, value=value)

@@ -1489,7 +1489,7 @@ std::string DriveByDriverJson(const std::map<std::string, std::string>& args) {
     return o.str();
 }
 
-std::string DriveByTaskFireJson() {
+std::string DriveByTaskFireJson(const std::map<std::string, std::string>& args) {
     void* p = FindPlayerPedFn();
     if (!p) return ErrJson("no player");
     uintptr_t intel = ReadAt<uintptr_t>((uintptr_t)p + (uintptr_t)FieldOffset("CPed", "m_pPedIntelligence", 1392));
@@ -1511,10 +1511,11 @@ std::string DriveByTaskFireJson() {
         oldFx = ReadAt<float>(cc + (uintptr_t)offFront);
         oldFy = ReadAt<float>(cc + (uintptr_t)offFront + 4);
         oldFz = ReadAt<float>(cc + (uintptr_t)offFront + 8);
+        auto getf = [&](const char* k, float def) -> float { auto i = args.find(k); return i == args.end() ? def : (float)atof(i->second.c_str()); };
         WriteAt<int32_t>(cc + (uintptr_t)offMode, 55);
-        WriteAt<float>(cc + (uintptr_t)offFront, 1.0f);
-        WriteAt<float>(cc + (uintptr_t)offFront + 4, 0.0f);
-        WriteAt<float>(cc + (uintptr_t)offFront + 8, 0.0f);
+        WriteAt<float>(cc + (uintptr_t)offFront, getf("fx", 1.0f));
+        WriteAt<float>(cc + (uintptr_t)offFront + 4, getf("fy", 0.0f));
+        WriteAt<float>(cc + (uintptr_t)offFront + 8, getf("fz", 0.0f));
     }
     int type0, clip0, total0, type1, clip1, total1;
     ReadWeaponAmmo(p, type0, clip0, total0);
@@ -1528,7 +1529,7 @@ std::string DriveByTaskFireJson() {
       << ",\"total_before\":" << total0 << ",\"total_after\":" << total1 << "}";
     return o.str();
 }
-std::string DriveByTaskStepJson() {
+std::string DriveByTaskStepJson(const std::map<std::string, std::string>& args) {
     void* p = FindPlayerPedFn();
     if (!p) return ErrJson("no player");
     uintptr_t intel = ReadAt<uintptr_t>((uintptr_t)p + (uintptr_t)FieldOffset("CPed", "m_pPedIntelligence", 1392));
@@ -1543,10 +1544,11 @@ std::string DriveByTaskStepJson() {
     if (cc) {
         int offMode = FieldOffset("CCam", "Mode", 12);
         int offFront = FieldOffset("CCam", "Front", 388);
+        auto getf = [&](const char* k, float def) -> float { auto i = args.find(k); return i == args.end() ? def : (float)atof(i->second.c_str()); };
         WriteAt<int32_t>(cc + (uintptr_t)offMode, 55);
-        WriteAt<float>(cc + (uintptr_t)offFront, 1.0f);
-        WriteAt<float>(cc + (uintptr_t)offFront + 4, 0.0f);
-        WriteAt<float>(cc + (uintptr_t)offFront + 8, 0.0f);
+        WriteAt<float>(cc + (uintptr_t)offFront, getf("fx", 1.0f));
+        WriteAt<float>(cc + (uintptr_t)offFront + 4, getf("fy", 0.0f));
+        WriteAt<float>(cc + (uintptr_t)offFront + 8, getf("fz", 0.0f));
         mode = ReadAt<int32_t>(cc + (uintptr_t)offMode);
     }
     static auto process = reinterpret_cast<uint8_t(__fastcall*)(void*, void*)>(SymRelocated("?ProcessPed@CTaskSimpleGangDriveBy@@UEAA_NPEAVCPed@@@Z"));
@@ -1777,8 +1779,8 @@ std::string HandleCommand(const std::string& request) {
     if (cmd == "anim_active") return AnimActiveJson(args);
     if (cmd == "camera_set") return CameraSetJson(args);
     if (cmd == "driveby_driver") return DriveByDriverJson(args);
-    if (cmd == "driveby_task_fire") return DriveByTaskFireJson();
-    if (cmd == "driveby_task_step") return DriveByTaskStepJson();
+    if (cmd == "driveby_task_fire") return DriveByTaskFireJson(args);
+    if (cmd == "driveby_task_step") return DriveByTaskStepJson(args);
     if (cmd == "script_menu_clear") {
         uintptr_t inUseSym = SymRelocated("?MenuInUse@CMenuSystem@@2PAEA");
         auto off = reinterpret_cast<void(__fastcall*)(uint8_t)>(SymRelocated("?SwitchOffMenu@CMenuSystem@@SAXE@Z"));
