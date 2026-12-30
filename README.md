@@ -49,8 +49,10 @@ x86-64 v0.4.0.
 - Vehicle driving campaign (`tools/campaign_vehicle_drive.py`): every ground vehicle (163), all boats (10, at ocean
   coordinates) and all trailers (9) spawned, warped-in, accelerated with `SET_CAR_FORWARD_SPEED`, checked for real
   displacement and positive health, then stopped and deleted: **182/182 PASS** across four shards in 57-60 s.
-  Trains (6) need rail nodes and were only spawned/entered/coloured/tuned; planes/helicopters (23) have frozen
-  physics/axis checks. A separate `campaign_vehicle_ai.py` assigns `TASK_CAR_DRIVE_TO_COORD` to every ground vehicle
+  Trains: all 16 `TrainConfigs` were created on the rail network with `CREATE_MISSION_TRAIN`, moved with
+  `SET_TRAIN_SPEED` and removed with `DELETE_MISSION_TRAINS` (16/16 PASS, 23.3 s; observed models 449, 537, 538, 569,
+  570); all 6 train models were also spawned/entered/coloured/tuned. Planes/helicopters (23) have frozen physics/axis
+  checks. A separate `campaign_vehicle_ai.py` assigns `TASK_CAR_DRIVE_TO_COORD` to every ground vehicle
   (163 models) and verifies AI-driven movement, health and cleanup: 163/163 PASS across eight shards in 38-41 s.
 - Pickup campaign (`tools/campaign_pickups.py`): all 23 pickup types created and removed (23/23 PASS).
 - Pickup interaction campaign (`tools/campaign_pickup_effects.py`): player-collectible health pickup types

@@ -160,3 +160,10 @@ waits 0.8 s and verifies displacement/health/cleanup. In a 14-lane run (`runtime
 `vehicle_ai:0/8`..`7/8` shards passed 21+21+21+20+20+20+20+20 = **163/163** ground vehicles (38-41 s), alongside
 `world_sweep` x2 (162 points), `interior_markers` (154), `pickup_effects` (31), `planes` (23) and `pickups` (23):
 all 14 lanes done, 0 failures, 0 leftover processes.
+
+
+## Train rail campaign
+
+`campaign_train_rails.py` creates all 16 mission-train configurations via `CREATE_MISSION_TRAIN` at a track coordinate,
+accelerates with `SET_TRAIN_SPEED` and checks real rail displacement/health/cleanup (`DELETE_MISSION_TRAINS`):
+16/16 PASS in 23.3 s, exercising engine and carriage models 449/537/538/569/570.
