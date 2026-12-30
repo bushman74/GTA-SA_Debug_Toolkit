@@ -194,3 +194,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_coop_voice.py [out.json]` is the optional two-client SA:COOP voice-menu probe (`GTA_TOOLKIT_COOP_HOST_DIR`, `GTA_TOOLKIT_COOP_PARTNER_DIR`, `GTA_TOOLKIT_COOP_INJECTOR`, `GTA_TOOLKIT_COOP_TEST_DLL_NAME`): launches host and partner with test-only `coop64_test.dll`, clears the host prologue, waits for peer connection, opens both Players menus and checks peer-target voice strip and gift selection (8/8 PASS).
 
 `tools/campaign_menu_file_actions.py` verifies in-game MAP screen 5 plus isolated save/load/delete menu actions (high slot 900 -> GTASAsf901.b, removed/restored in finally, never touches the user's Saved Games folder): **4/4 PASS** (MAP screen active, SCR_SAVE_WARNING_SCR 18 -> 19 writes isolated file, SCR_LOAD_WARNING 13 reloads saved state, SCR_DELETE_WARNING 14 -> 15 deletes it).
+
+`tools/campaign_food_effect.py` buys Burger Shot `BURLOW` ($2) through the real FOODCHO menu and checks the charge and health gain (set_health(50) -> 70).

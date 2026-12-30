@@ -50,3 +50,5 @@ Script-menu parallel campaign final: **14/14 PASS** (max-instances 8, shops clot
 Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md](ROADMAP.md); every completed goal must refresh it and create the next goal.
 
 | Menu MAP + save/load/delete flows | [x] | `campaign_menu_file_actions.py` **4/4 PASS** in-game with isolated save slot 900: MAP screen 5 active/responsive after streaming init; save warning 18 -> success 19 writes `GTASAsf901.b`; load warning 13 restores saved money (0 instead of 12345 changed after save); delete warning 14 -> success 15 removes it. Pre-game forced MAP/save crashes diagnosed as streaming list/player not initialized before New Game, unreachable through normal menus. |
+
+| Food/eating effect | [x] | `campaign_food_effect.py` **4/4 PASS**: FOODCHO BURLOW bought, $50000 -> $49998, health 50 -> 70. |

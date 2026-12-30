@@ -34,7 +34,7 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [gap] Camera photo capture and photos saved; spraycan/extinguisher functional effects; fire damage/knockdown.
 
 ### Health, stats and services
-- [partial] Food shop menu verified; [gap] eating/drinking consumption, health gain and weight stat.
+- [partial] Food shop menu verified; [covered] BURLOW consumption health 50->70 and $2 charge (`campaign_food_effect.py` 4/4); [gap] all restaurant/drink items and weight stat.
 - [gap] Gym equipment exercise effect (muscle/stamina/respect stats), treadmill/bike/dumbbell completion.
 - [gap] Haircut/tattoo/clothes stat and appearance effects beyond purchase preview (haircut preview/payment covered).
 - [gap] Sex appeal, respect, weapon skill, driving/flying skill and lung capacity progression triggers.
