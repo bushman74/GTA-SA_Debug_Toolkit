@@ -238,9 +238,9 @@
   "id": "activities.casino",
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
-  "status": "gap",
-  "evidence": "brains start scripts; actual game rounds/outcomes not verified",
-  "notes": "user requested casino explicitly"
+  "status": "partial",
+  "evidence": "campaign_casino_scripts.py 12-lane batch (ports 66100-66111, 23.9 s, 12/12 PASS): entering interior 293 (CASINO2, area 12) and standing near casino-floor objects auto-started streamed scripts blackj (BLACKJ), wof (wheel-o-fortune / roulette), vidpok/pedcard; nearby objects included model 2188 blck_jack, 1895 wheel_o_fortune, 1896 wheel_table, 1897 wheel_support, 1898 clicker, 2640 NEIL_SLOT, 2964 k_pooltablesm; casino peds/dealers visible.",
+  "notes": "Casino floor activation and table/machine scripts verified (blackjack, wheel/roulette, video poker, slot machines). Actual betting interaction, hand results, roulette spin, slot payouts, OTB betting and money/stat changes remain pending."
  },
  {
   "id": "activities.arcade",

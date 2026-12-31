@@ -420,3 +420,12 @@ Successor batch 2 candidates (carry forward):
 - `player.knife_sneak` partial -> covered.
 
 Catalog after this batch: 109 entries — 68 covered, 31 partial, 10 gap.
+
+
+## 2027-01-01 casino floor scripts activated (12 lanes, 23.9 s, all PASS)
+
+`campaign_casino_scripts.py` ports 66100-66111: entering interior 293 (CASINO2, area 12) and standing at 12
+floor positions auto-started streamed scripts `blackj`, `wof` (wheel of fortune/roulette) and `vidpok`/`pedcard`.
+Nearby objects: 2188 blck_jack, 1895 wheel_o_fortune, 1896 wheel_table, 1897 wheel_support, 1898 clicker,
+2640 NEIL_SLOT, 2964 k_pooltablesm; dealers/casino peds present. `activities.casino` gap -> partial (betting/hand
+results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 32 partial, 9 gap.

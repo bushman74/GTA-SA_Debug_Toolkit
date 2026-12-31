@@ -145,3 +145,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 
 | Homie camera (crew photographs CJ) | [x] | `campaign_homie_camera.py` 12/12 PASS (36.7 s): 1-3 recruited Grove members; camera 43 auto-starts camera script; CAM_001/Tab -> homie holds camera (weapon 0, lvar2=5, CAM_002); second Tab takes photo and returns camera 43; extra crew local7=2 for 3 homies. |
 | Knife sneak attack | [x] | `campaign_stealth_knife.py` 12/12 PASS (32.6 s): crouch C true, behind target facing away, RightShoulder1 lock true, KILL_Partial blend1, Circle -> KILL_Knife_Player, target hp 1000->0 (~2.0 s). Triangle normal damage only 8.8. |
+
+| Casino table scripts activation | [~] | `campaign_casino_scripts.py` 12/12 PASS (23.9 s): interior 293 area 12 auto-starts blackj, wof (roulette wheel), vidpok/pedcard; objects 2188 blck_jack, 1895-1898 wheel table/parts, 2640 NEIL_SLOT, 2964. Actual betting/spins/payouts/OTB pending. |

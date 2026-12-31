@@ -476,3 +476,9 @@ Command: `parallel_batch.py --script gta_toolkit/tools/campaign_side_jobs_more.p
 - `parallel_batch.py --script gta_toolkit/tools/campaign_stealth_knife.py --base-port 65500 --timeout 110 --tasks
   sk_0.8_1_1.2,sk_1.0_1_1.2,sk_1.2_1_1.2,sk_1.4_1_1.2,sk_1.5_1_1.2,sk_1.2_0_1.2,sk_0.8_0_1.5,sk_1.0_0_1.5,
   sk_1.2_0_1.5,sk_1.4_0_1.5,sk_1.2_1_1.5,sk_1.5_0_1.5` -> 12/12 PASS, 32.6 s.
+
+
+## Casino floor scripts (12 lanes, 23.9 s)
+
+Command: `parallel_batch.py --script gta_toolkit/tools/campaign_casino_scripts.py --base-port 66100 --timeout 110
+--tasks c_0_0_0,c_-5_0_0,c_-6_0_0,c_-8_0_0,c_0_5_0,c_0_4_0,c_0_3_0,c_0_-5_0,c_0_-6_0,c_10_0_0,c_8_0_0,c_-15_0_0` -> 12/12 PASS.
