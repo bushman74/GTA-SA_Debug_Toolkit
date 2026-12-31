@@ -446,3 +446,10 @@ Command: `parallel_batch.py --script gta_toolkit/tools/campaign_crane_control.py
 dock_raise,dock_lower,dock_pickup,building_raise,building_lower,building_model,quarry_state,quarry_raise,quarry_lower,
 lasvegas_state,lasvegas_raise,lasvegas_lower` — 12/12 PASS (worktable 20261231_235459).
 Quarry winch 0.5->0.726/0.270, hook dz +15.38/-15.63; Las Vegas 0.5->0.724/0.270, hook dz +15.25/-15.65.
+
+
+## SA:COOP two-client side mission / mission marker
+
+- `python gta_toolkit/tools/campaign_coop_missions.py --mode side` -> PASS 32.3 s.
+- `python gta_toolkit/tools/campaign_coop_missions.py --mode marker` -> PASS 23.9 s.
+  Results `gta_toolkit/runtime/coop_side_20270101_001027.json` / `coop_marker_20270101_001105.json`.

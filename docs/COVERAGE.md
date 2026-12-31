@@ -132,3 +132,7 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Overlooks4 BMX wheelie/stoppie | [~] | `IS_PLAYER_PERFORMING_WHEELIE`/`STOPPIE` true (8/2 samples); jump verified earlier; wheelie record stat/bunny-hop pending. |
 
 | All four crane types | [~] | `campaign_crane_control.py` 12/12 PASS (80.4 s): dock (type4), building (type5, hook 3054), quarry (type6, 0x7F9), Las Vegas (type7, 0x7FA, both hook 3053) all have hook and winch/hook raise+lower; dock magnet pickup car passes; building wrecking ball pickup not applicable. Crusher/winch vehicle cranes remain. |
+
+| SA:COOP side missions together | [x] | `campaign_coop_missions.py --mode side`: host Taxi TAXIODD (direct 0x0417 after synthetic FLOW-less skip), host invite -> partner sees invitation -> accepts; host `side_leading=true`, partner `side_leader=0`, partner seated in host taxi 420, both alive. |
+| SA:COOP mission-marker teleport request | [x] | `campaign_coop_missions.py --mode marker`: partner at contact (-2120,-444); host sees wait text/hint, answers Y, host moves to 0.9 m from partner; both alive. |
+| SA:COOP wanted HUD + helicopter sync crash fixes | [x] | `adcbafe`: DrawWantedStars passes CRGBA by address; VehicleState resolves ScriptSearchLightArray once with x64 0x98 stride / 0x48 source pointer. |

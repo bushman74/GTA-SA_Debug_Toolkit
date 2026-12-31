@@ -318,3 +318,23 @@ worktable `worktable_20261231_235459.jsonl`, **12/12 PASS in 80.4 s**:
 - Las Vegas raise/lower: winch height 0.5->0.724/0.270, hook dz +15.25/-15.65 m, hook 3053.
 - Building site type5 hook 3054 (wrecking ball); dock type4 hook 3053 pickup car 411 passes.
 - `vehicles.cranes` remains partial: building wrecking-ball car pickup not expected to carry; crusher/winch/vehicle cranes remain.
+
+
+## 2027-01-01 SA:COOP two-client side mission call and mission-marker teleport (plus two crash fixes)
+
+`campaign_coop_missions.py` external two-client test using test-only `coop64_test.dll` on host + partner:
+- `--mode side` PASS (32.3 s): host clears all eight side-job globals, spawns/warps into taxi 420. Synthetic `skip_prologue`
+  leaves main.scm FLOW off so R3 does not start the job; test launches the same TAXIODD script with LOAD_AND_LAUNCH_MISSION_INTERNAL
+  (0x0417, index 121). Host `side_call_open=true`, text "Позвать Партнёр на совместное задание в такси?"; host calls partner
+  (`side_call yes=1` answered), partner sees "Хост зовёт вас на совместное задание в такси" and accepts; host `side_leading=true`,
+  partner `side_leader=0`, partner brought into host taxi (model 420, in_vehicle=true), both alive.
+- `--mode marker` PASS (23.9 s): partner teleported to host contact (-2120.04,-444.284,34.531); host `mission_wait` text
+  "Партнёр ждёт вас у маркера миссии", hint "Y - переместиться к маркеру, N - нет"; host answers Y and moves to
+  (-2119.142,-444.284,35.531), 0.9 m from partner; both alive after 1 s.
+- SA:COOP fixes in commit `adcbafe` (modern/integration):
+  - `Players.cpp` DrawWantedStars: CRGBA structs now passed by address to `CFont::SetDropColor`/`SetColor` (by-value 4-byte
+    struct in RCX was treated as a 0xFF000000 pointer and crashed the HUD on first wanted level).
+  - `VehicleState.cpp` `Capture`: resolve `CTheScripts::ScriptSearchLightArray` base once and use x64 stride 0x98 /
+    pSearchLightSourceEntity 0x48 (old per-entry legacy address mapping returned null and crashed on a police helicopter).
+- Testbot (COOP_TESTBOT only) added `launch_mission`, `mission_wait`, `contacts`.
+- Catalog: `coop.side_missions` covered, `coop.mission_teleport_request` covered, added `coop.wanted_and_heli_sync` covered.

@@ -227,3 +227,8 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   `BONE_HEAD` kills 1000-health ped while `BONE_SPINE1` body shots only deal 27.5; BMX wheelie/stoppie opcodes; native
   `sprint_energy` drain/recovery; flying-cars cheat (slot 48) actual lift/tilt. New natives: `water_cannon_state`,
   `tag_state`, `ped_bone_pos`, `player_breath.sprint_energy`.
+
+- **SA:COOP side mission + marker teleport (two clients)**: `campaign_coop_missions.py --mode side` verifies host Taxi
+  invitation, partner accepts/joins (`side_leading`, `side_leader`, seated in host taxi 420); `--mode marker` verifies
+  `MissionWaitText` + teleport hint, host Y answer and host moved 0.9 m from partner; both alive. Exposed and fixed
+  SA:COOP `adcbafe`: wanted-star CRGBA passed by address and x64 ScriptSearchLightArray stride/pointer (helicopter sync crash).

@@ -385,15 +385,17 @@
   "id": "coop.side_missions",
   "name": "Side missions together with host and partners",
   "category": "coop",
-  "status": "gap",
-  "notes": "side-mission starts/sync with two or more connected clients not yet tested"
+  "status": "covered",
+  "notes": "Two-client SA:COOP shared Taxi side activity invite/accept/join verified. The synthetic skip_prologue removes FLOW so the direct TAXIODD launch replaces the normal R3 press; real R3 press was verified standalone in campaign_side_missions.py.",
+  "evidence": "campaign_coop_missions.py --mode side (boot + two-client shared world 32.3 s): host clears $0664/$0618/$02D4/$0250/$02D8/$027C/$0294/$0280, spawns taxi 420 and warps in; ShockButtonR did not start the job in the synthetic skip_prologue world because main.scm FLOW is absent, so the test launches the same TAXIODD script via test-only LOAD_AND_LAUNCH_MISSION_INTERNAL 0x0417 (index 121). Host state: side_call_open=true, side_call_text='Позвать Партнёр на совместное задание в такси?'; host side_call yes=1 -> answered true; partner sees 'Хост зовёт вас на совместное задание в такси' and side_call yes=1 -> accepted; host side_leading=true, partner side_leader=0 (host id), partner brought into host taxi (in_vehicle=true, veh_model=420), both alive."
  },
  {
   "id": "coop.mission_teleport_request",
   "name": "Partner requests teleport to mission start marker",
   "category": "coop",
-  "status": "gap",
-  "notes": "mission initiation marker teleport request flow not yet tested"
+  "status": "covered",
+  "notes": "Partner-at-marker call and host teleport-to-marker answer verified; the host trigger did not start a mission at this contact in the synthetic skiplogue world, but the request/teleport flow is covered.",
+  "evidence": "campaign_coop_missions.py --mode marker (boot + two-client shared world 23.9 s): partner teleported to host contact marker (-2120.04,-444.284,34.531); host mission_wait returned text='Партнёр ждёт вас у маркера миссии' and hint='Y - переместиться к маркеру, N - нет'; host side_call yes=1 answered true and moved host from spawn to (-2119.142,-444.284,35.531), 0.9 m from partner; both clients remained alive after 1 s. Testbot mission_wait/contacts hooks used."
  },
  {
   "id": "vehicles.horns",
@@ -826,5 +828,13 @@
   "status": "covered",
   "evidence": "campaign_overlooks4.py 12-lane batch (ports 62000-62011, 49.3 s, all 12 PASS): player drove firetruck 407 and SWAT van 601 in camera mode 18 (MODE_CAM_ON_A_STRING); native water_cannon_state read CWaterCannons::aCannons and showed 19 (firetruck) / 18 (SWAT) live jet drops while ButtonCircle held. At a measured jet drop after residual drops cleared (0), script fire had IS_SCRIPT_FIRE_EXTINGUISHED (opcode 720) false; refiring ButtonCircle produced 19 drops and the same fire became extinguished true. Two independent lanes per model passed.",
   "notes": "SWAT van (601) uses 2.0 m nozzle and 0.4 jet speed vs firetruck's 1.2 m / 0.5; its stream drops further/higher, verified via water_cannon_state. Native command added for stream introspection."
+ },
+ {
+  "id": "coop.wanted_and_heli_sync",
+  "name": "SA:COOP wanted-star HUD and police-helicopter vehicle sync crash fixes",
+  "category": "coop",
+  "status": "covered",
+  "evidence": "SA:COOP commit adcbafe (found by two-client marker test): DrawWantedStars passed CRGBA by value to CFont::SetColor/SetDropColor reference parameters, crashing the HUD on first wanted level; now passes &CRGBA. VehicleState::Capture resolved CTheScripts::ScriptSearchLightArray per legacy address (+0x7C stride/0x44 pointer), returning null on x64 for any helicopter; now resolves the base once and uses x64 stride 0x98 / pSearchLightSourceEntity 0x48. Host teleport into wanted area now leaves both host and partner alive (campaign_coop_missions.py marker).",
+  "notes": "Both crashes were reproduced before the fix (host HUD CFont::SetColor, partner VehicleState::Capture on newly spawned police helicopter) and absent afterwards; sa_coop builds/fsd/i18n/audit/offline all pass."
  }
 ]
