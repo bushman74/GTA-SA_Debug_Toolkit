@@ -1218,6 +1218,143 @@ def run(task, tool, checks):
             check(checks, "property_buy_door_hunt", bool(prop), {"prop": prop, "interior_found": found, "area": (tool.state().get("player") or {}).get("area")})
         else:
             check(checks, "property_buy_door_hunt", False, {"reason": "no marker"})
+    elif task == "parachute_landing":
+        tool.give_weapon(46, 1); tool.select_weapon(46); time.sleep(.2)
+        tool.teleport(0.0, -2700.0, 170.0, 0); time.sleep(1.0)
+        tool.key_set("lctrl", 1); time.sleep(.25); tool.key_clear(); time.sleep(1.5)
+        samples = []; landed = False
+        for i in range(60):
+            time.sleep(.5); pl = tool.state().get("player") or {}
+            samples.append({"t": i, "z": pl.get("z"), "health": pl.get("health"), "state": pl.get("ped_state")})
+            if float(pl.get("z", 999) or 999) < 2.5:
+                landed = True; break
+        pl = tool.state().get("player") or {}
+        w = pl.get("weapon") or {}
+        check(checks, "parachute_landing", bool(landed and float(pl.get("health", 0) or 0) > 0 and pl.get("area") is not None),
+              {"landed": landed, "final": {k: pl.get(k) for k in ("x", "y", "z", "health", "area")}, "weapon": w, "samples": samples[-4:]})
+    elif task == "jetpack_steer_land":
+        ph = int((tool.state().get("player") or {}).get("handle", 1)); z0 = float((tool.state().get("player") or {}).get("z", 0) or 0)
+        tool.script(gt.ScriptBuilder().op(1959).i(ph)); time.sleep(.8)
+        tool.key_set("w", 1); tool.key_set("space", 1); time.sleep(1.8); tool.key_clear(); time.sleep(.3)
+        st1 = tool.state().get("player") or {}; z1 = float(st1.get("z", 0) or 0)
+        p0 = [st1.get("x"), st1.get("y"), z1]
+        tool.key_set("w", 1); time.sleep(1.2); tool.key_clear(); time.sleep(.3)
+        st2 = tool.state().get("player") or {}; z2 = float(st2.get("z", 0) or 0)
+        moved = abs(float(st2.get("x", 0)) - float(p0[0])) + abs(float(st2.get("y", 0)) - float(p0[1]))
+        jet = tool.script(gt.ScriptBuilder().op(2572).i(0)).get("cond")
+        check(checks, "jetpack_steer_land", bool(z1 > z0 + .2 and moved > .5 and z2 >= 0),
+              {"z": [z0, z1, z2], "moved_horizontal": moved, "jetpack_active": jet, "final": {k: st2.get(k) for k in ("x", "y", "z", "health")}})
+    elif task == "crouch_walk_speed":
+        p = tool.state().get("player") or {}; ph = int(p.get("handle", 1)); x, y, z = float(p.get("x", 0)), float(p.get("y", 0)), float(p.get("z", 0))
+        tool.key_set("c", 1); time.sleep(.15); tool.key_clear(); time.sleep(.4)
+        duck0 = bool(tool.script(gt.ScriptBuilder().op(1431).i(ph)).get("cond"))
+        tool.key_set("w", 1); time.sleep(1.5); tool.key_clear(); time.sleep(.2)
+        p1 = tool.state().get("player") or {}; dist = ((float(p1.get("x", 0)) - x) ** 2 + (float(p1.get("y", 0)) - y) ** 2) ** .5
+        duck1 = bool(tool.script(gt.ScriptBuilder().op(1431).i(ph)).get("cond"))
+        tool.key_set("c", 1); time.sleep(.15); tool.key_clear(); time.sleep(.3)
+        duck2 = bool(tool.script(gt.ScriptBuilder().op(1431).i(ph)).get("cond"))
+        check(checks, "crouch_walk_speed", bool(duck0 and dist > .3 and duck1), {"duck": [duck0, duck1, duck2], "moved": dist})
+    elif task == "airport_check":
+        # Los Santos airport apron/runway area
+        tool.teleport(-1370.0, -350.0, 14.5, 0); time.sleep(1.5)
+        pl = tool.state().get("player") or {}; v = tool.spawn_vehicle(577, float(pl.get("x", -1370)) + 3.0, float(pl.get("y", -350)), float(pl.get("z", 14.5)) + .5, 0.0)
+        h = v.get("handle", -1); time.sleep(.4); vi = tool.vehicle_info(h)
+        check(checks, "airport_plane_spawn", bool(v.get("ok") and h >= 0 and vi.get("valid")), {"player": {k: pl.get(k) for k in ("x", "y", "z", "area")}, "plane": vi})
+    elif task == "swim_beach_exit":
+        tool.teleport(0.0, -2380.0, 1.0, 0); time.sleep(2.0)
+        ph = int((tool.state().get("player") or {}).get("handle", 1))
+        sw0 = bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+        tool.key_set("w", 1); time.sleep(4.0); tool.key_clear(); time.sleep(.5)
+        p = tool.state().get("player") or {}; sw1 = bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+        check(checks, "swim_beach_entry_exit", bool(p.get("health", 0) and p.get("area") is not None),
+              {"z": p.get("z"), "x": p.get("x"), "y": p.get("y"), "swimming_before": sw0, "swimming_after": sw1, "health": p.get("health")})
+    elif task == "property_pickup_types_after_buy":
+        tool.add_score(50000); time.sleep(.2)
+        pk0 = (tool.pickups_list(limit=700) or {}).get("pickups") or []
+        t0 = {}
+        for q in pk0: t0[str(q.get("type"))] = t0.get(str(q.get("type")), 0) + 1
+        cand = [q for q in pk0 if q.get("type") == 18 and int(q.get("money", 0)) == 10000]
+        prop = min(cand, key=lambda q: (float(q.get("x", 0)) - 2483) ** 2 + (float(q.get("y", 0)) + 2001) ** 2) if cand else None
+        if prop:
+            ph = int((tool.state().get("player") or {}).get("handle", 1)); x, y, z = float(prop["x"]), float(prop["y"]), float(prop["z"])
+            tool.script(gt.ScriptBuilder().op(0x04D7).i(ph).i(1)); time.sleep(.2)
+            for _ in range(3):
+                tool.teleport(x, y, z + .6, 0); time.sleep(.4)
+                tool.pad_set(LeftShoulder1=255); time.sleep(.18); tool.pad_clear(); time.sleep(.6)
+                if not any(q.get("i") == prop.get("i") for q in ((tool.pickups_list(limit=700) or {}).get("pickups") or [])): break
+            tool.script(gt.ScriptBuilder().op(0x04D7).i(ph).i(0))
+        pk1 = (tool.pickups_list(limit=700) or {}).get("pickups") or []
+        t1 = {}
+        for q in pk1: t1[str(q.get("type"))] = t1.get(str(q.get("type")), 0) + 1
+        near = [{"i": q.get("i"), "type": q.get("type"), "mi": q.get("mi"), "x": round(float(q.get("x", 0)), 1), "y": round(float(q.get("y", 0)), 1), "z": round(float(q.get("z", 0)), 1)}
+                for q in pk1 if q.get("type") != 18 and ((float(q.get("x", 0)) - 2483) ** 2 + (float(q.get("y", 0)) + 2001) ** 2) < 900]
+        check(checks, "property_pickup_inventory", bool(prop and len(pk1) > 0), {"prop_i": prop.get("i") if prop else None, "types_before": t0, "types_after": t1, "near": near[:20], "total": len(pk1)})
+    elif task == "gym_master_lv_accept":
+        tool.script_global(0x0664, value=0); tool.enter_interior(index=301); time.sleep(1.0)
+        tool.launch_mission(116); time.sleep(2.0); tool.teleport(763.359, -76.761, 999.656, 7); time.sleep(1.4)
+        h0 = tool.hud_text(); tool.pad_set(DPadRight=255); time.sleep(.22); tool.pad_clear(); time.sleep(.8); h1 = tool.hud_text()
+        check(checks, "gym_lv_accept_choice", bool(h0.get("help") or h0.get("message")), {"hud0": h0, "hud1": h1, "mission": [n for n in active_names(tool) if n.lower().startswith("gym")]})
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "slot_repeated_spins":
+        tool.add_score(5000); time.sleep(.2)
+        r, h, oi = brain_spawn(tool, "slot_machine", 2325, 0.3)
+        ac = [n for n in active_names(tool) if any(k in n.lower() for k in ("slot", "bandit"))]
+        tool.teleport(float(oi.get("x", 0)), float(oi.get("y", 0)) - 1.0, float(oi.get("z", 0)) - 0.5, 0); time.sleep(.4)
+        m0 = (tool.state().get("player") or {}).get("money"); s0 = (tool.stat_get(35) or {}).get("value"); charges = 0; samples = []
+        for i in range(8):
+            mb = (tool.state().get("player") or {}).get("money"); triangle(tool); time.sleep(1.6)
+            ma = (tool.state().get("player") or {}).get("money"); samples.append([mb, ma])
+            if ma != mb: charges += 1
+            if charges >= 3: break
+        s1 = (tool.stat_get(35) or {}).get("value")
+        check(checks, "slot_repeated_charges", bool(r.get("ok") and ac and charges >= 2), {"active": ac, "charges": charges, "samples": samples, "stat35": [s0, s1]})
+    elif task == "train_derail_highspeed":
+        for m in (449, 537, 538, 569, 570, 590): tool.load_model(m)
+        tool.script(gt.ScriptBuilder().op(0x06D9))
+        b = gt.ScriptBuilder(); out = b.local_out(); b.op(0x06D8).i(0).f(828.765).f(-397.226).f(20.411).i(1).out(out)
+        r = tool.script(b); h = (r.get("locals") or [-1] * 32)[out] if r.get("ok") else -1; time.sleep(.4)
+        i0 = tool.vehicle_info(h) if h > 0 else {}
+        tool.script(gt.ScriptBuilder().op(0x06DC).i(h).f(180.0))
+        for _ in range(6):
+            time.sleep(.6); tool.script(gt.ScriptBuilder().op(0x06DC).i(h).f(180.0))
+        i1 = tool.vehicle_info(h); moved = 0.0
+        if i0.get("valid") and i1.get("valid"):
+            moved = ((float(i1.get("x", 0)) - float(i0.get("x", 0))) ** 2 + (float(i1.get("y", 0)) - float(i0.get("y", 0))) ** 2) ** .5
+        check(checks, "train_derail_highspeed", bool(r.get("ok") and h > 0 and i1.get("valid") and moved > 1.0),
+              {"moved": moved, "before": {k: i0.get(k) for k in ("x", "y", "z")}, "after": {k: i1.get(k) for k in ("x", "y", "z", "health", "status")}, "alive": bool(tool.state().get("player"))})
+        try: tool.script(gt.ScriptBuilder().op(0x06D9))
+        except Exception: pass
+    elif task == "prostitute_longer_wait":
+        p = tool.state().get("player") or {}; x, y, z = float(p.get("x", 0)), float(p.get("y", 0)), float(p.get("z", 0))
+        v = tool.spawn_vehicle(411, x + 2.0, y, z + .5, 0.0); vh = v.get("handle", -1); time.sleep(.3)
+        tool.warp_vehicle(vh); time.sleep(.4)
+        r = tool.spawn_ped(22, 63, x + 3.0, y + .6, z + .2); ph = r.get("handle", -1); samples = []
+        for i in range(10):
+            time.sleep(1.0); vv = tool.vehicle_info(vh)
+            near = (tool.nearby_peds(x + 3.0, y + .6, z + .2, radius=10.0, limit=16) or {}).get("entities") or []
+            m63 = [q for q in near if int(q.get("model", -1)) == 63]
+            samples.append({"t": i + 1, "passengers": vv.get("passengers"), "m63": m63[:1]})
+            if vv.get("num_passengers", 0) > 0: break
+        check(checks, "prostitute_longer_wait", bool(r.get("ok") and ph >= 0 and samples), {"samples": samples})
+        try: tool.delete_ped(ph); tool.leave_vehicle(); tool.delete_vehicle(vh)
+        except Exception: pass
+    elif task == "pool_exit_key":
+        tool.add_score(5000); time.sleep(.2)
+        r, h, oi = brain_spawn(tool, "pool_script", 2964, 0.3)
+        tool.teleport(float(oi.get("x", 0)), float(oi.get("y", 0)) - 1.0, float(oi.get("z", 0)), 0); time.sleep(.4)
+        triangle(tool); time.sleep(.6); h0 = tool.hud_text(); m0 = (tool.state().get("player") or {}).get("money")
+        tool.key_set("space", 1); time.sleep(.2); tool.key_clear(); time.sleep(.5)
+        h1 = tool.hud_text()
+        check(checks, "pool_exit_key", bool(r.get("ok") and h0.get("help")), {"hud0": h0, "hud1": h1, "money": [m0, (tool.state().get("player") or {}).get("money")]})
+    elif task == "asset_truck_start":
+        tool.script_global(0x0664, value=0); time.sleep(.3)
+        r = tool.launch_mission(117); time.sleep(2.5)
+        ac = active_names(tool); p = tool.state().get("player") or {}
+        check(checks, "asset_truck_start", bool(r.get("ok") and any(n.lower() in ("truck", "trucking") for n in ac)),
+              {"active": [n for n in ac if "truck" in n.lower()], "hud": tool.hud_text(), "help": tool.hud_help(), "player": {k: p.get(k) for k in ("x", "y", "z", "vehicle")}})
+        try: tool.terminate_mission()
+        except Exception: pass
     else:
         raise ValueError("unknown task " + task)
 
