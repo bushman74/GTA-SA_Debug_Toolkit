@@ -674,6 +674,12 @@ class Tool:
     def spawn_object(self, model: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_object", model=model, x=x, y=y, z=z)
 
+    def nearby_objects(self, x: float, y: float, z: float, radius: float = 100.0, limit: int = 64) -> dict:
+        return self.c.request("nearby_objects", x=x, y=y, z=z, radius=radius, limit=limit)
+
+    def crane_state(self) -> dict:
+        return self.c.request("crane_state")
+
     def object_info(self, handle: int) -> dict:
         return self.c.request("object_info", handle=handle)
 
@@ -786,6 +792,9 @@ class Tool:
 
     def weather_get(self) -> dict:
         return self.c.request("weather_get")
+
+    def fx_spawn(self, name: str, x: float, y: float, z: float) -> dict:
+        return self.c.request("fx_spawn", name=name, x=x, y=y, z=z)
 
     def fire_spawn(self, x: float, y: float, z: float, size: float = 0.8) -> dict:
         return self.c.request("fire_spawn", x=x, y=y, z=z, size=size)

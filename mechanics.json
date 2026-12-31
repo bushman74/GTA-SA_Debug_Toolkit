@@ -286,7 +286,7 @@
   "category": "stats",
   "status": "partial",
   "evidence": "campaign_cheat_effects.py 12-lane shards: all 92 cheat slots invoked with player alive/recoverable; observable state changes captured for money/health/armour/weapon/weather/vision (e.g. THUGSARMOURY weapon+ammo, INEEDSOMEHELP health/armour/money, weather cheats, CRAZYTOWN vision); GOODBYECRUELWORLD self-kill expected",
-  "notes": "All 92 cheat slots invoke and produce identifiable state changes where applicable; full particle/debug-cheat FX spawning and every side effect still not exhaustively asserted"
+  "notes": "All 92 cheat slots invoke and produce identifiable state changes where applicable; all 82 effects.fxp FX systems spawned/played separately; every cheat visual side effect still not exhaustively asserted"
  },
  {
   "id": "missions.story",
@@ -538,8 +538,9 @@
   "id": "world.effects_all",
   "name": "Spawn literally all particle/FX effects and debug cheats",
   "category": "world",
-  "status": "gap",
-  "notes": "models/effects.fxp declares 109 FX systems (parsed header); pickup effects 31/31 covered; full 109-system particle/FX spawn matrix not yet executed"
+  "status": "covered",
+  "notes": "All 82 effect systems declared in models/effects.fxp spawn and play without error; pixel-level particle visibility/counts not asserted. Header line 109 is not the FX system count (82 FILENAME/NAME systems in file).",
+  "evidence": "campaign_fx_effects.py via parallel_batch.py: 12 shards, 26.2 s; parsed all 82 FX_SYSTEM_DATA blocks from models/effects.fxp and spawned+played every named system with native fx_spawn (g_fxMan.CreateFxSystem + FxSystem_c::PlayAndKill); 82/82 ok, all lanes alive; pickup effects 31/31 covered"
  },
  {
   "id": "activities.side_missions",

@@ -98,6 +98,8 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
   and partner mission-marker teleport requests.
 
 ### User-requested overlooks (2026-12-31, added to mechanics.json)
+- [covered] 2026-12-31 all FX systems (`campaign_fx_effects.py`, 12 lanes via dispatcher, 26.2 s): all 82 named
+  FX_SYSTEM_DATA entries in models/effects.fxp spawned+played via native `fx_spawn`; 82/82 OK, pixel-level counts not asserted.
 - [partial] 2026-12-31 cheat effects (`campaign_cheat_effects.py`, 12 lanes via dispatcher, 44.7 s): all 92 cheat slots
   invoked and player recoverable; observable changes recorded for money/health/armour/weapon/weather/vision/time.
   effects.fxp declares 109 FX systems; exhaustive particle/FX spawn matrix still gap.

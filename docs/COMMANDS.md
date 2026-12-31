@@ -208,3 +208,5 @@ months/days/hours/minutes/seconds), `player_breath [set=]` (CPlayerInfo breath g
 (valid/model/health/flags), and `vehicle_info` adds `horn`, `horn_pattern`, `no_horn`, `vehicle_flags`, `auto_flags`.
 
 `hud_text` returns CHud::m_Message, m_BigMessage[7], m_HelpMessage and m_HelpMessageState (used to verify HUD help/side-mission prompts).
+
+- `fx_spawn name= x= y= z=` — create and play-and-kill a named FX system from `models/effects.fxp` via `g_fxMan`.

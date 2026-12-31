@@ -1994,6 +1994,20 @@ std::string HandleCommand(const std::string& request) {
           << ",\"cloud_coverage\":" << rdf("?CloudCoverage@CWeather@@2MA") << "}";
         return o.str();
     }
+    if (cmd == "fx_spawn") {
+        std::string name = arg("name");
+        if (name.empty()) return ErrJson("fx_spawn needs name=");
+        float x = gf("x"), y = gf("y"), z = gf("z");
+        uintptr_t gm = SymRelocated("?g_fxMan@@3VFxManager_c@@A");
+        auto create = reinterpret_cast<void*(__fastcall*)(void*, const char*, void*, void*, uint8_t)>(
+            SymRelocated("?CreateFxSystem@FxManager_c@@QEAAPEAVFxSystem_c@@PEBDPEAURwV3d@@PEAURwMatrixTag@@E@Z"));
+        auto play = reinterpret_cast<void(__fastcall*)(void*)>(SymRelocated("?PlayAndKill@FxSystem_c@@QEAAXXZ"));
+        if (!gm || !create) return ErrJson("fx manager symbols not resolved");
+        float pos[3] = {x, y, z};
+        void* sys = create((void*)gm, name.c_str(), pos, nullptr, 1);
+        if (sys && play) play(sys);
+        return std::string("{\"ok\":") + (sys ? "true" : "false") + ",\"system\":" + (sys ? "true" : "false") + "}";
+    }
     if (cmd == "fire_spawn") {
         float x = gf("x"), y = gf("y"), z = gf("z"), size = gf("size", 0.8f);
         uintptr_t gm = SymRelocated("?gFireManager@@3VCFireManager@@A");

@@ -348,3 +348,10 @@ crane near Doherty garage (rope type 5, top -2080.44,296.46, hook 3054 DYN_WREKI
 invokes every one of the 92 `CCheat` slots, snapshots state/weather/clock/vision before and after, and records changes.
 Slot 29 GOODBYECRUELWORLD kills CJ and is recovered with set_health(100). Remaining gap: spawning all 109 FX systems in
 models/effects.fxp and asserting every cheat's visual/particle effect.
+
+
+## FX systems campaign
+
+Native `fx_spawn name= x= y= z=` calls `?CreateFxSystem@FxManager_c@@...PEBDPEAURwV3d@@...` and
+`?PlayAndKill@FxSystem_c@@QEAAXXZ` via `g_fxMan`. `tools/campaign_fx_effects.py --task shard_0..shard_11` (12 lanes,
+26.2 s) parses all 82 `FILENAME/NAME` systems from `models/effects.fxp` and spawns each; 82/82 OK.

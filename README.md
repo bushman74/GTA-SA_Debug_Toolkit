@@ -190,6 +190,8 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   crane/real tow hoist pickup/headshot remain gaps; follow-up aim-solve batch verified sniper 34 (modes 7/53/30) and rocket 35 aimed hits.
 - **Cranes (12 lanes)**: `campaign_crane_control.py` — dock magnet crane (hook 3053) raise/lower and real car pickup verified;
   Doherty tower crane (hook 3054 wrecking ball) raise/lower verified; control modes 1949/1950/1951 toggle 1/2/0.
+- **FX systems (12 lanes)**: `campaign_fx_effects.py` spawned+played all 82 named effects from `effects.fxp` via native
+  `fx_spawn` (26.2 s, 82/82 OK).
 - **Cheat effects (12 lanes)**: `campaign_cheat_effects.py` invokes all 92 cheat slots and records health/armour/money/
   weapon/weather/vision/time changes; GOODBYECRUELWORLD self-kill is expected; effects.fxp has 109 FX systems not yet
   exhaustively spawned.
