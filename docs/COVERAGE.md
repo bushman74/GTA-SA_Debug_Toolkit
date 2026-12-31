@@ -121,3 +121,4 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | RC Baron + RC Tiger shooting | [~] | Partially covered: RC Baron M4 and RC Tiger minigun damage targets; RC pick/drop-object mission remains pending. |
 | Player spray can/extinguisher damage | [x] | Actual CJ health 100->97.03 spraycan, 100->95.05 extinguisher; player choking animation not observed. |
 | Every vehicle model flat tyres | [x] | 163 tyre-capable models, all wheels burst (632 wheels); 49 overridden non-burstable skipped. |
+| SA:COOP four-client 4-seat cars | [x] | `campaign_four_seat_cars.py`: 12 concurrent game instances (3 servers x 4 clients), 46/46 four-seat cars filled driver + 3 passengers simultaneously; wave1 23/23 110.15 s, wave2 23/23 111.98 s; host + all partners `vehicle_info` show `num_passengers=3`, `max_passengers=3` |

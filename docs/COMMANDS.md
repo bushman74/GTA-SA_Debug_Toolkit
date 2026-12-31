@@ -227,3 +227,11 @@ months/days/hours/minutes/seconds), `player_breath [set=]` (CPlayerInfo breath g
 
 - `radio_state`, `radio_action action=scan|load_tracks|reset_station|retune|start_radio|stop_radio|set_user_track|
   vehicle_on` — inspect `CAERadioTrackManager`/`CAEUserRadioTrackManager`, scan/load `User Tracks`, select stations.
+
+## Four-client 4-seat car occupancy (12 concurrent game instances)
+
+`python gta_toolkit/tools/campaign_four_seat_cars.py --offset 0 --limit 23` then `--offset 23 --limit 23`.
+Launches 3 groups x 4 real SA:COOP clients (host + 3 partners) on servers 7900/7902/7904 with per-client
+toolkit ports; each model is spawned by the host, warped driver + three passengers, checked on host and all
+partners, cleaned up, then deleted. Use `--offset/--limit` to stay inside the 180 s shell cap; each wave covers
+23 cars and takes ~110 s. Requires no stale `gta_sa.exe` / port 7900/7902/7904 listeners.

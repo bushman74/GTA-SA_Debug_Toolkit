@@ -757,7 +757,7 @@
   "category": "vehicles",
   "status": "covered",
   "evidence": "campaign_passengers.py 12 parallel lanes (parallel_batch, 65.2 s wall): all 212 vehicles.ide models spawned; 167 models with m_nMaxPassengers>0 all accepted the player in passenger seat 0 (occupant handle verified at the seat); 45 models reported no passenger seats and were skipped (sports/planes/boats/RC/trailers/bicycles/forklift/tractor/combine/kart/etc.). For non-bus/coach/train models every seat 0..max-1 was tested and passed individually (110 one-seat, 48 three-seat, 6 five-seat, 2 eight-seat, 1 two-seat); bus 431, coach 437 and trains 449/537/538/569/570 tested seat 0 because their script seat indices are remapped/limited (bus/coach AddPassenger picks first free seat; train doors beyond first few rejected).",
-  "notes": "Single-player seat-by-seat verification complete. User addition 2026-12-31 requests at least four concurrent game instances for large 4-seat cars (driver+3 passengers) to fill all seats simultaneously; tracked separately as coop.four_seat_cars_four_clients."
+  "notes": "Seat-by-seat verification complete; simultaneous 4-client occupancy of all 46 four-seat cars is covered by coop.four_seat_cars_four_clients (campaign_four_seat_cars.py)."
  },
  {
   "id": "weapons.passenger_driveby_all",
@@ -771,9 +771,9 @@
   "id": "coop.four_seat_cars_four_clients",
   "name": "Large 4-seat cars with at least four concurrent game instances",
   "category": "coop",
-  "status": "gap",
-  "evidence": "",
-  "notes": "User addition 2026-12-31: for cars with 4 seats total (driver + 3 passengers), launch at least 4 game instances and occupy/verify all four seats simultaneously (SA:COOP/TestBot or multi-instance toolkit), not only seat-by-seat single-player. Pending."
+  "status": "covered",
+  "evidence": "campaign_four_seat_cars.py two 12-instance waves (ports 7900/7902/7904 for 3 SA:COOP servers x 4 real clients; wave1 offset 0 limit 23 = 23/23 models in 110.15 s; wave2 offset 23 limit 23 = 23/23 models in 111.98 s; 46/46 total): host drives, three partners warp into passenger seats 0/1/2 simultaneously. Host vehicle_info shows driver>=0, num_passengers=3, max_passengers=3, all three passenger slots filled; every partner state reports the same vehicle model and each partner's vehicle_info shows driver + all three filled passenger slots. Models: 400,404,405,409,413,416,418,420,421,426,427,428,438,440,445,458,459,466,467,470,479,482,490,492,498,507,516,529,540,546,547,550,551,560,561,566,567,579,580,582,585,596,597,598,604,609.",
+  "notes": "46 four-seat cars (driver + 3 passengers) verified simultaneously with 12 concurrent game instances = 3 groups x 4 clients; excluded 487 maverick and 497 polmav helis already counted in passenger-capable models. Script cleans up players and cars each model; no stale processes."
  },
  {
   "id": "vehicles.special_truck_mechanisms",

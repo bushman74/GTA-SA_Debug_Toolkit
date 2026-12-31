@@ -21,6 +21,8 @@ work survives chat compaction.
 
 ## Current verified baseline (2026-12-31)
 
+- Four-seat cars: `campaign_four_seat_cars.py` two 12-instance waves: 46/46 pass: 3 groups x 4 SA:COOP clients (ports 7900/7902/7904); driver + 3 partners seated simultaneously; wave 1 110.15 s, wave 2 111.98 s; `coop.four_seat_cars_four_clients` covered.
+
 - Toolkit commits: `e6a4ae4` (two-client SA:COOP voice/gift probe 8/8; script menus 14/14), `4d30b50` (README status),
   `004c2c5` (girlfriend MOB_GF call 6/6), `e29c396` (passenger drive-by target damage), `dbb92d1` (infinite mission-menu
   WAIT/GOTO hold loop), `f3f5191` (COOP TestBot menu campaign 11/11), `4e6c233`/`54d76bf` (parallel script-menu campaign).

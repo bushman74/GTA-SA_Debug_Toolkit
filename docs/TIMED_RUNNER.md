@@ -411,3 +411,8 @@ positive play_time. Test WAV and sa-ufiles.dat/sa-utrax.dat removed.
 - `campaign_special_mechanics.py` 12 lanes: Packer/Dumper/Cement/Dozer/Andromada/Firela moving parts pass; RC Baron/Tiger
   guns damage targets; actual player spraycan/extinguisher damage; towtruck/forklift object lift still partial.
 - `campaign_flat_tires.py` 12 lanes x3 waves: 163 models / 632 wheels flat, 49 skipped non-burstable, 0 failures.
+
+- `campaign_four_seat_cars.py` (12 concurrent instances = 3 SA:COOP servers x 4 real clients, ports 7900/7902/7904):
+  wave 1 `--offset 0 --limit 23` 23/23 cars, 110.15 s; wave 2 `--offset 23 --limit 23` 23/23 cars, 111.98 s; total
+  46/46 four-seat cars with driver + 3 simultaneous passengers. Host and all three partners' `vehicle_info`
+  show `num_passengers=3`, `max_passengers=3`, all passenger slots occupied; all partner states match the model.
