@@ -1509,6 +1509,118 @@ def run(task, tool, checks):
         check(checks, "gym_lv_after_accept", bool(h0.get("help")), {"hud0": h0, "hud1": h1, "health": p.get("health"), "mission": [n for n in active_names(tool) if n.lower().startswith("gym")]})
         try: tool.terminate_mission()
         except Exception: pass
+    elif task in ("burglary_onscreen_timer", "burglary_stats_check"):
+        tool.script(gt.ScriptBuilder().op(192).i(22).i(0)); time.sleep(.3)
+        for k in (0x0664, 0x0618, 0x02D4, 0x0250, 0x02D8, 0x027C, 0x0294, 0x0280): tool.script_global(k, value=0)
+        time.sleep(.3)
+        s0 = {str(i): (tool.stat_get(i) or {}).get("value") for i in (40, 41)}
+        p = tool.state().get("player") or {}; x, y, z = float(p.get("x", 2488)), float(p.get("y", -1668)), float(p.get("z", 13.3))
+        v = tool.spawn_vehicle(609, x + 2, y, z + .5, 0.0); h = v.get("handle", -1); time.sleep(.35)
+        tool.warp_vehicle(h); time.sleep(.4); tool.pad_set(ShockButtonR=255); time.sleep(.3); tool.pad_clear(); time.sleep(1.2)
+        if task == "burglary_onscreen_timer":
+            oc = tool.onscreen_counters() or {}
+            timers = oc.get("timers") or []; counters = oc.get("counters") or []
+            g80ac = (tool.script_global(0x80AC) or {}).get("int")
+            check(checks, "burglary_onscreen_timer", bool(v.get("ok") and (any(t.get("index") for t in timers) or g80ac)),
+                  {"timers": timers, "counters": counters[:2], "g80AC": g80ac, "hud": tool.hud_text()})
+        else:
+            s1 = {str(i): (tool.stat_get(i) or {}).get("value") for i in (40, 41)}
+            check(checks, "burglary_stats_check", bool(v.get("ok") and s0 == s1), {"stats_before": s0, "stats_after": s1, "hud": tool.hud_text()})
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task in ("burglary_house_ganton", "burglary_house_sf", "burglary_house_lv"):
+        coords = {"burglary_house_ganton": (2741.0, -2006.807, 14.0, 2741.241, -2011.274, 13.587),
+                  "burglary_house_sf": (-2102.540, -15.593, 34.320, -2109.320, -15.797, 34.320),
+                  "burglary_house_lv": (2609.248, 1439.347, 9.820, 2609.012, 1445.936, 9.820)}[task]
+        tool.script(gt.ScriptBuilder().op(192).i(22).i(0)); time.sleep(.3)
+        for k in (0x0664, 0x0618, 0x02D4, 0x0250, 0x02D8, 0x027C, 0x0294, 0x0280): tool.script_global(k, value=0)
+        time.sleep(.3)
+        p = tool.state().get("player") or {}; x, y, z = float(p.get("x", 2488)), float(p.get("y", -1668)), float(p.get("z", 13.3))
+        v = tool.spawn_vehicle(609, x + 2, y, z + .5, 0.0); h = v.get("handle", -1); time.sleep(.35)
+        tool.warp_vehicle(h); time.sleep(.4); tool.pad_set(ShockButtonR=255); time.sleep(.3); tool.pad_clear(); time.sleep(.9)
+        hits = []; huds = []
+        for label, tx, ty, tz in (("house", coords[0], coords[1], coords[2]), ("lock", coords[3], coords[4], coords[5])):
+            tool.teleport(tx, ty, tz, 0); time.sleep(.8); pl = tool.state().get("player") or {}
+            hh = tool.hud_text(); huds.append({"at": label, "player": {k: pl.get(k) for k in ("x", "y", "z", "area")}, "hud": hh})
+            for key in ("return", "space"):
+                before = hud_snapshot(tool)
+                tool.key_set(key, 1); time.sleep(.18); tool.key_clear(); time.sleep(.4)
+                new = hud_new(tool, before)
+                if new: hits.append({"at": label, "key": key, "new": new[:3], "hud": tool.hud_text()})
+            triangle(tool); time.sleep(.3); new = hud_new(tool, before)
+            if new: hits.append({"at": label, "key": "triangle", "new": new[:3], "hud": tool.hud_text()})
+        check(checks, task + "_probe", bool(v.get("ok")), {"hits": hits[:6], "huds": huds, "mission_active": [n for n in active_names(tool) if n.lower() in ("burgj", "burgjb", "main")][:4]})
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task == "onscreen_timer_inject":
+        import struct
+        tool.script_global(0x80AC, value=123000); time.sleep(.1)
+        b = gt.ScriptBuilder(); b.op(0x014E).raw(b'\x02' + struct.pack('<H', 0x80AC)).i(1); r = tool.script(b)
+        time.sleep(.3); oc0 = tool.onscreen_counters() or {}; time.sleep(.6); oc1 = tool.onscreen_counters() or {}
+        t0 = (oc0.get("timers") or [{}])[0]; t1 = (oc1.get("timers") or [{}])[0]
+        check(checks, "onscreen_timer_inject", bool(r.get("ok") and t1.get("index")),
+              {"script": r, "timer0": t0, "timer1": t1, "g80AC": (tool.script_global(0x80AC) or {}).get("int")})
+    elif task == "crouch_walk_pad2":
+        p = tool.state().get("player") or {}; ph = int(p.get("handle", 1)); x, y, z = float(p.get("x", 0)), float(p.get("y", 0)), float(p.get("z", 0))
+        tool.pad_set(ShockButtonL=255); time.sleep(.2); tool.pad_clear(); time.sleep(.4)
+        duck0 = bool(tool.script(gt.ScriptBuilder().op(1431).i(ph)).get("cond"))
+        tool.pad_set(LeftStickY=255); time.sleep(1.5); tool.pad_clear(); time.sleep(.2)
+        p1 = tool.state().get("player") or {}; dist = ((float(p1.get("x", 0)) - x) ** 2 + (float(p1.get("y", 0)) - y) ** 2) ** .5
+        duck1 = bool(tool.script(gt.ScriptBuilder().op(1431).i(ph)).get("cond"))
+        tool.pad_set(ShockButtonL=255); time.sleep(.2); tool.pad_clear(); time.sleep(.3)
+        check(checks, "crouch_walk_pad2", bool(duck0 and dist > .2 and duck1), {"duck": [duck0, duck1], "moved": dist})
+    elif task == "jetpack_horizontal_pad":
+        ph = int((tool.state().get("player") or {}).get("handle", 1)); tool.script(gt.ScriptBuilder().op(1959).i(ph)); time.sleep(.8)
+        p0 = tool.state().get("player") or {}
+        tool.pad_set(LeftStickY=255); time.sleep(1.5); tool.pad_clear(); time.sleep(.2)
+        p1 = tool.state().get("player") or {}
+        moved = ((float(p1.get("x", 0)) - float(p0.get("x", 0))) ** 2 + (float(p1.get("y", 0)) - float(p0.get("y", 0))) ** 2) ** .5
+        jet = tool.script(gt.ScriptBuilder().op(2572).i(0)).get("cond")
+        check(checks, "jetpack_horizontal_pad", bool(moved > .3 or float(p1.get("z", 0)) > float(p0.get("z", 0)) + .2),
+              {"moved": moved, "z": [p0.get("z"), p1.get("z")], "jetpack": jet})
+    elif task == "parachute_steer":
+        tool.give_weapon(46, 1); tool.select_weapon(46); time.sleep(.15); tool.teleport(0.0, -2700.0, 170.0, 0); time.sleep(1.0)
+        tool.key_set("lctrl", 1); time.sleep(.25); tool.key_clear(); time.sleep(1.5)
+        p0 = tool.state().get("player") or {}
+        tool.key_set("a", 1); time.sleep(1.5); tool.key_clear(); time.sleep(.2)
+        p1 = tool.state().get("player") or {}
+        moved = ((float(p1.get("x", 0)) - float(p0.get("x", 0))) ** 2 + (float(p1.get("y", 0)) - float(p0.get("y", 0))) ** 2) ** .5
+        check(checks, "parachute_steer", bool(p1.get("health", 0) and moved > .5), {"moved": moved, "p0": {k: p0.get(k) for k in ("x", "y", "z")}, "p1": {k: p1.get(k) for k in ("x", "y", "z", "health")}})
+    elif task == "swim_beach_grid":
+        ph = int((tool.state().get("player") or {}).get("handle", 1)); samples = []; wet = None; dry = None
+        for x in (200.0, 280.0, 360.0, 440.0, 520.0):
+            for y in (-1500.0, -1700.0, -1900.0):
+                tool.teleport(x, y, 2.0, 0); time.sleep(.4); pl = tool.state().get("player") or {}
+                sw = bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+                rec = {"x": x, "y": y, "z": round(float(pl.get("z", 0) or 0), 2), "swimming": sw}
+                samples.append(rec)
+                if sw: wet = rec
+                elif float(pl.get("z", -99) or -99) > -1.0 and dry is None: dry = rec
+        check(checks, "swim_beach_grid", bool(wet or dry), {"wet": wet, "dry": dry, "samples": samples})
+    elif task == "shooting_range_hit_retry":
+        e = tool.enter_interior(index=325); time.sleep(.7); tool.teleport(286.165, -30.959, 1000.516, 1); time.sleep(.7)
+        tool.script_global(0x1D20, value=0); r = tool.launch_mission(113); time.sleep(27.0)
+        w0 = ((tool.state().get("player") or {}).get("weapon") or {}); shots = []
+        for _ in range(3):
+            tool.pad_set(ButtonCircle=255); time.sleep(.4); tool.pad_clear(); time.sleep(.5)
+            shots.append(((tool.state().get("player") or {}).get("weapon") or {}).get("clip"))
+        w1 = ((tool.state().get("player") or {}).get("weapon") or {})
+        check(checks, "shooting_range_hit_retry", bool(e.get("ok") and r.get("ok") and w0.get("type") == 22 and w1.get("clip") != w0.get("clip")),
+              {"weapon": [w0, w1], "clips": shots, "hud": tool.hud_text()})
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "shrange_locals_dump":
+        e = tool.enter_interior(index=325); time.sleep(.7); tool.teleport(286.165, -30.959, 1000.516, 1); time.sleep(.7)
+        tool.script_global(0x1D20, value=0); r = tool.launch_mission(113); time.sleep(10.0)
+        locs = {}
+        for i in range(24):
+            try: locs[str(i)] = (tool.script_local(i, name="shrange") or {}).get("int")
+            except Exception: pass
+        check(checks, "shrange_locals_dump", bool(e.get("ok") and r.get("ok") and locs), {"locals": locs, "hud": tool.hud_text()})
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "burglary_house_sf_dummy":
+        pass
     else:
         raise ValueError("unknown task " + task)
 

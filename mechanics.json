@@ -64,8 +64,8 @@
   "name": "Swimming and diving",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch11 swim_shore_probe: y -2700,-2380..-1800 inside water swimming true (z ~-0.4..-0.8); y -2500 swimming false at z -5.90; no dry-land exit found along x=0.",
-  "notes": "Surface/dive covered; shoreline entry/exit and underwater routes remain pending."
+  "evidence": "campaign_mechanics_mix.py batch12 swim_beach_grid: grid x200-520 y-1500..-1900 returned swimming=false (dry positions e.g. 200,-1500 z0.6; 360,-1900 z1.2); ocean x0 y-1800..-2700 swimming=true except y-2500 z-5.9. No ocean->shore exit transition yet.",
+  "notes": "Surface, dive, swim animation/health and dry-land samples verified; shoreline entry/exit transition and underwater routes remain pending."
  },
  {
   "id": "player.sprint_stamina",
@@ -80,8 +80,8 @@
   "name": "Crouch/stealth movement and noise",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch11 crouch_walk_pad: ShockButtonL toggled IS_CHAR_DUCKING true then false; crouched W key movement measured 0.0 in this path.",
-  "notes": "Crouch toggle verified; crouched movement/stealth/noise remains pending."
+  "evidence": "campaign_mechanics_mix.py batch12 crouch_walk_pad2: ShockButtonL toggled IS_CHAR_DUCKING true, pad LeftStickY=255 moved player 6.08 m while ducking; toggle returned.",
+  "notes": "Crouch toggle and crouched movement verified; stealth/noise detection effects remain pending."
  },
  {
   "id": "player.melee_styles",
@@ -96,8 +96,8 @@
   "name": "Jetpack flight and parachute deployment",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_parachute.py 2/2 + campaign_mechanics_mix.py batch10 parachute_landing: weapon46 deploy from z170, descent 120->2.2->1.008, health 100.144; jetpack task active z13.34->25.5 then 28.34 vertical; horizontal key W moved 0.0.",
-  "notes": "Parachute deployment, descent and ground landing verified; jetpack vertical flight verified, horizontal steering/landing still pending."
+  "evidence": "campaign_mechanics_mix.py batches 10-12: parachute deploy + ground landing z170->1.008 health100.144; parachute A-key steering moved 11.16 m while descending; jetpack vertical z13.34->28.34 and pad LeftStickY horizontal moved 8.15 m with jetpack active.",
+  "notes": "Parachute deploy/steer/landing and jetpack vertical/horizontal flight verified; pickup/other edge cases remain."
  },
  {
   "id": "player.wasted",
@@ -266,8 +266,8 @@
   "name": "Burglary, loot, boxing/dance etc.",
   "category": "activities",
   "status": "gap",
-  "evidence": "campaign_mechanics_mix.py batch9 radar_after_burglary: after night BURGLAR mission start (FPA6NTELJ) and driving forward, HUD message \"HANDN DOM B KOTOPSN MOGHO BLOMNTJCR\" (find a house to burglarize) appears; radar traces remain 44.",
-  "notes": "Side mission start + house-search HUD prompt verified; house entry, loot/steal, noise/UI bars and completion/rewards remain pending."
+  "evidence": "campaign_mechanics_mix.py batch12: BURGJB active with house-search message; house/lock coordinates probed (Ganton 2741,-2006.8/2741.241,-2011.274; SF -2102.54,-15.593/-2109.32,-15.797; LV 2609.25,1439.35/2609.01,1445.94) and mission remained active; stats LARGEST_BURGLARY_SWAG(40)/MONEY_MADE_BURGLARY(41) stayed 0; no door/lock prompt or interior transition from Return/Space/Triangle.",
+  "notes": "Side mission start, house coords and house-search message verified; door entry/loot/steal, noise UI and completion/rewards remain pending."
  },
  {
   "id": "activities.homie_camera",
@@ -571,8 +571,8 @@
   "name": "Mission UI bars (noise indicator) and arrow indicators (dance/hydraulics)",
   "category": "activities",
   "status": "gap",
-  "notes": "Onscreen counter/bar storage and live numeric string verified with native reader. Actual dance arrow prompts, hydraulic arrows and mission noise bars still to be driven.",
-  "evidence": "New toolkit native onscreen_counters reads CUserDisplay::OnscnTimer (4 COnscreenCounterEntry). campaign_mechanics_mix.py batch11 onscreen_counter_inject: script display_onscreen_counter_with_string global $001C method1 bar label DNC_001 -> counter index28 key DNC_001 method1 string 42 then 77 live, counter=1 colour3 display=true. Dance script with local13=1 active but counters display=false; locals6=1 exits."
+  "notes": "Onscreen counter bar and countdown timer UI verified via native reader; actual dance/hydraulic arrow prompts and mission noise bars remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch12 onscreen_timer_inject: global $80AC=123000 + display_onscreen_timer_with_string -> OnscnTimer timer index32940 string 02:02 -> 02:01 live clock/countdown; earlier injected bar counter DNC_001 method1 string 42->77; dance script active but no counter/arrow entries."
  },
  {
   "id": "phone.prostitutes",
@@ -683,8 +683,8 @@
   "name": "Shooting range challenges and scores",
   "category": "activities",
   "status": "partial",
-  "notes": "Range entry/start/firing verified again; full round completion, score, pass/fail messages and rewards remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch7 shooting_range_round: SHRANGE 113 in range 0; player weapon type 22, firing reduced clip 17->15->13->11 and big HUD showed RELOAD (BZEPED!)."
+  "notes": "Range entry/start, round-1 header and firing verified; full round completion, score, pass/fail and rewards remain pending.",
+  "evidence": "campaign_mechanics_mix.py batches 11-12: SHRANGE 113 range0; after 27 s firing reduced clip 17->15->13 and big HUD showed RELOAD (BZEPED!) + message; 10 s locals all 0 with big header \"ЗАГОЛОВОК / РАУНД 1\"."
  },
  {
   "id": "activities.vehicle_schools",

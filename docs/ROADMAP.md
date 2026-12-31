@@ -461,3 +461,6 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 ## 2027-01-01 agile batch 11 + onscreen_counters native (ports 67800-67811, 91.4 s)
 - Added native `onscreen_counters` (CUserDisplay::OnscnTimer layout from layouts.txt); injected bar counter DNC_001 method1 string 42->77 live, counter=1 colour3 display=true.
 - Pool lshift charged $1 (4950->4949) and space cleared controls help; trucking117 active with nearby truck515 and trailer450 at dock; GYMLV accept clears help; plane577 warped at airport moved 0.12 m and health reached 0; property radar sprite31 stayed 6 traces after purchase; towtruck z-grid no attach; model462 upside-down 14 s health1000 status4 no burn; crouch pad toggled true->false but crouched W moved 0; swim shoreline probe found no dry exit; dance counters display=false; shooting range clip stayed17 at 25s.
+
+## 2027-01-01 agile batch 12 (ports 67900-67911, 90.6 s)
+- onscreen_timer_inject: $80AC=123000 display timer string 02:02->02:01 live (index32940 clock/countdown). Burglary LS/SF/LV house/lock coords probed with mission active; no door prompts/entry; stats40/41 0. Crouch pad walk moved 6.08 m; jetpack pad horizontal moved 8.15 m; parachute steering moved 11.16 m at z101->86; swim grid x200-520/y-1500..-1900 dry samples; shooting range clip17->13 + RELOAD + round1 header; shrange locals 0 at 10s.
