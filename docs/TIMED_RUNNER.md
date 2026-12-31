@@ -375,3 +375,10 @@ Native `radar_state`, `radar_spawn_all`, `radar_legend_all`, `radar_clear`. `cam
 menu_map|minimap|clear_cycle|legend_only` (parallel dispatcher): all 59 stock sprite ids 5..63 spawned with
 `BLIPDISPLAY_BOTH`; minimap sees 59 tracking sprites; menu screen 5 legend has 61 entries containing all 59 icons with
 all 5 legend groups true; clear/respawn cycle passes.
+
+
+## Gang wars and gang areas
+
+Native `gang_state` / `gang_action`. `campaign_gang_wars.py --task overlay_minimap|overlay_map|offensive|defensive`
+(4 lanes, 29.0 s): all seven offensive states 1->2->3->4->5->6->0; defensive 1->2->0; 52 ON + 1 FLASHING gang zones
+(53) on minimap and menu map screen 5, legend group gang true, ZonesRevealed 100.

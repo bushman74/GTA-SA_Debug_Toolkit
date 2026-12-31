@@ -1973,6 +1973,147 @@ std::string HandleCommand(const std::string& request) {
           << "}";
         return o.str();
     }
+    if (cmd == "gang_state") {
+        auto symI = [](const char* n, int fb) -> int { return SymRelocated(n) ? (int)SymRelocated(n) : 0; };
+        auto readBoolAt = [](const char* n) -> bool { uintptr_t a = SymRelocated(n); return a && ReadAt<uint8_t>(a) != 0; };
+        auto readI32At = [](const char* n, int fb=0) -> int { uintptr_t a = SymRelocated(n); return a ? ReadAt<int32_t>(a) : fb; };
+        auto readU32At = [](const char* n, uint32_t fb=0) -> uint32_t { uintptr_t a = SymRelocated(n); return a ? ReadAt<uint32_t>(a) : fb; };
+        auto readFAt = [](const char* n, float fb=0) -> float { uintptr_t a = SymRelocated(n); return a ? ReadAt<float>(a) : fb; };
+        bool active = readBoolAt("?bGangWarsActive@CGangWars@@2_NA");
+        int state = readI32At("?State@CGangWars@@2HA");
+        int state2 = readI32At("?State2@CGangWars@@2HA");
+        int gang1 = readI32At("?Gang1@CGangWars@@2HA");
+        int gang2 = readI32At("?Gang2@CGangWars@@2HA");
+        int ferocity = readI32At("?WarFerocity@CGangWars@@2HA");
+        int radarBlip = readI32At("?RadarBlip@CGangWars@@2HA");
+        uint32_t timeStarted = readU32At("?TimeStarted@CGangWars@@2IA");
+        float prov = readFAt("?Provocation@CGangWars@@2MA");
+        float timeNext = readFAt("?TimeTillNextAttack@CGangWars@@2MA");
+        int fightTimer = readI32At("?FightTimer@CGangWars@@2HA");
+        float terr = readFAt("?TerritoryUnderControlPercentage@CGangWars@@2MA");
+        float diff = readFAt("?Difficulty@CGangWars@@2MA");
+        int nspec = readI32At("?NumSpecificZones@CGangWars@@2HA");
+        uintptr_t pzi = SymRelocated("?pZoneInfoToFightOver@CGangWars@@2PEAVCZoneInfo@@EA");
+        uintptr_t pz = SymRelocated("?pZoneToFightOver@CGangWars@@2PEAVCZone@@EA");
+        uintptr_t poa = SymRelocated("?PointOfAttack@CGangWars@@2VCVector@@A");
+        uintptr_t nowSym = SymRelocated("?m_snTimeInMilliseconds@CTimer@@2IA");
+        uint32_t nowMs = nowSym ? ReadAt<uint32_t>(nowSym) : 0;
+        uintptr_t navArr = SymRelocated("?NavigationZoneArray@CTheZones@@2PAVCZone@@A");
+        uintptr_t infoArr = SymRelocated("?ZoneInfoArray@CTheZones@@2PAVCZoneInfo@@A");
+        uintptr_t navCntSym = SymRelocated("?TotalNumberOfNavigationZones@CTheZones@@2GA");
+        uintptr_t infoCntSym = SymRelocated("?TotalNumberOfZoneInfos@CTheZones@@2GA");
+        int navCnt = navCntSym ? ReadAt<uint16_t>(navCntSym) : 0;
+        int infoCnt = infoCntSym ? ReadAt<uint16_t>(infoCntSym) : 0;
+        int zonesOn = 0, zonesFlash = 0, zonesGangTotal = 0;
+        std::ostringstream zlist;
+        int zFirst = 1;
+        if (navArr && infoArr) {
+            for (int i = 0; i < navCnt; ++i) {
+                uintptr_t z = navArr + (uintptr_t)i * 32;
+                int infoIdx = ReadAt<uint16_t>(z + 28);
+                if (infoIdx <= 0 || infoIdx >= infoCnt) continue;
+                uintptr_t info = infoArr + (uintptr_t)infoIdx * 17;
+                uint8_t b15 = ReadAt<uint8_t>(info + 15);
+                int mode = (b15 >> 5) & 3;
+                if (mode == 1) ++zonesOn; else if (mode == 2) ++zonesFlash;
+                int16_t x1 = ReadAt<int16_t>(z + 16), y1 = ReadAt<int16_t>(z + 18);
+                int16_t x2 = ReadAt<int16_t>(z + 22), y2 = ReadAt<int16_t>(z + 24);
+                int g0 = ReadAt<uint8_t>(info + 0), g1 = ReadAt<uint8_t>(info + 1), g2 = ReadAt<uint8_t>(info + 2);
+                bool gang = (g0 || g1 || g2);
+                if (gang) ++zonesGangTotal;
+                if (mode != 0 && gang && zFirst < 40) {
+                    if (!zFirst) zlist << ",";
+                    zFirst = 0;
+                    zlist << "{\"nav\":" << i << ",\"info\":" << infoIdx << ",\"mode\":" << mode
+                          << ",\"x1\":" << x1 << ",\"y1\":" << y1 << ",\"x2\":" << x2 << ",\"y2\":" << y2
+                          << ",\"cx\":" << JsonNum((x1 + x2) * 0.5f) << ",\"cy\":" << JsonNum((y1 + y2) * 0.5f)
+                          << ",\"gangs\":[" << g0 << "," << g1 << "," << g2 << "]"
+                          << ",\"rgb\":[" << (int)ReadAt<uint8_t>(info + 11) << "," << (int)ReadAt<uint8_t>(info + 12)
+                          << "," << (int)ReadAt<uint8_t>(info + 13) << "],\"alpha\":" << (int)ReadAt<uint8_t>(info + 14) << "}";
+                }
+            }
+        }
+        uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        int legendGroupGang = mgr ? ReadAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_bShowLegendGroup", 65) + 4) : 0;
+        uintptr_t zonesRevSym = SymRelocated("?ZonesRevealed@CTheZones@@2IA");
+        std::ostringstream o;
+        o << "{\"ok\":true,\"active\":" << (active ? "true" : "false")
+          << ",\"state\":" << state << ",\"state2\":" << state2 << ",\"gang1\":" << gang1 << ",\"gang2\":" << gang2
+          << ",\"war_ferocity\":" << ferocity << ",\"radar_blip\":" << radarBlip
+          << ",\"time_started\":" << timeStarted << ",\"now_ms\":" << nowMs
+          << ",\"provocation\":" << JsonNum(prov) << ",\"time_till_next_attack\":" << JsonNum(timeNext)
+          << ",\"fight_timer\":" << fightTimer << ",\"territory_pct\":" << JsonNum(terr) << ",\"difficulty\":" << JsonNum(diff)
+          << ",\"specific_zones\":" << nspec << ",\"legend_group_gang\":" << legendGroupGang
+          << ",\"zones_on\":" << zonesOn << ",\"zones_flashing\":" << zonesFlash << ",\"zones_gang_total\":" << zonesGangTotal
+          << ",\"nav_zones\":" << navCnt << ",\"zone_infos\":" << infoCnt
+          << ",\"zones_revealed\":" << (zonesRevSym ? ReadAt<uint32_t>(zonesRevSym) : 0)
+          << ",\"point_of_attack\":[";
+        if (poa) o << JsonNum(ReadAt<float>(poa)) << "," << JsonNum(ReadAt<float>(poa + 4)) << "," << JsonNum(ReadAt<float>(poa + 8));
+        o << "]";
+        if (pz) { uintptr_t zp = ReadAt<uintptr_t>(pz); if (zp) o << ",\"fight_zone\":[\"" << [&]{ char b[9] = {}; for (int k = 0; k < 8; ++k) b[k] = ReadAt<char>(zp + 8 + (uintptr_t)k); return std::string(b); }() << "\"," << ReadAt<int16_t>(zp + 16) << "," << ReadAt<int16_t>(zp + 18) << "," << ReadAt<int16_t>(zp + 22) << "," << ReadAt<int16_t>(zp + 24) << "]"; }
+        if (pzi) { uintptr_t ip = ReadAt<uintptr_t>(pzi); if (ip) o << ",\"fight_zone_info\":" << (int)((ip - infoArr) / 17); }
+        o << ",\"active_zone_overlays\":[" << zlist.str() << "]}";
+        return o.str();
+    }
+    if (cmd == "gang_action") {
+        std::string act = arg("action", "");
+        uintptr_t activeSym = SymRelocated("?bGangWarsActive@CGangWars@@2_NA");
+        uintptr_t stateSym = SymRelocated("?State@CGangWars@@2HA");
+        uintptr_t state2Sym = SymRelocated("?State2@CGangWars@@2HA");
+        uintptr_t timeSym = SymRelocated("?TimeStarted@CGangWars@@2IA");
+        uintptr_t fightTimerSym = SymRelocated("?FightTimer@CGangWars@@2HA");
+        auto fillFn = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?FillZonesWithGangColours@CTheZones@@SAX_N@Z"));
+        auto startOffFn = reinterpret_cast<void(__fastcall*)()>(SymRelocated("?StartOffensiveGangWar@CGangWars@@SAXXZ"));
+        auto startDefFn = reinterpret_cast<void(__fastcall*)()>(SymRelocated("?StartDefensiveGangWar@CGangWars@@SAXXZ"));
+        auto updateFn = reinterpret_cast<void(__fastcall*)()>(SymRelocated("?Update@CGangWars@@SAXXZ"));
+        auto releasePedsFn = reinterpret_cast<int(__fastcall*)(bool, bool)>(SymRelocated("?ReleasePedsInAttackWave@CGangWars@@SAH_N_N@Z"));
+        auto releaseCarsFn = reinterpret_cast<void(__fastcall*)()>(SymRelocated("?ReleaseCarsInAttackWave@CGangWars@@SAXXZ"));
+        auto endFn = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?EndGangWar@CGangWars@@SAX_N@Z"));
+        if (act == "overlay_on") {
+            if (activeSym) WriteAt<uint8_t>(activeSym, 1);
+            uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+            if (mgr) for (int i = 0; i < 5; ++i) WriteAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_bShowLegendGroup", 65) + (uintptr_t)i, 1);
+            uintptr_t rev = SymRelocated("?ZonesRevealed@CTheZones@@2IA");
+            if (rev) WriteAt<uint32_t>(rev, 100);
+            if (fillFn) fillFn(false);
+            return "{\"ok\":true,\"action\":\"overlay_on\"}";
+        }
+        if (act == "overlay_off") {
+            if (fillFn) fillFn(true);
+            if (activeSym) WriteAt<uint8_t>(activeSym, 0);
+            return "{\"ok\":true,\"action\":\"overlay_off\"}";
+        }
+        if (act == "active_on") { if (activeSym) WriteAt<uint8_t>(activeSym, 1); return "{\"ok\":true,\"action\":\"active_on\"}"; }
+        if (act == "active_off") { if (activeSym) WriteAt<uint8_t>(activeSym, 0); return "{\"ok\":true,\"action\":\"active_off\"}"; }
+        if (act == "fill_zones") { if (fillFn) fillFn(gi("off", 0) != 0); return "{\"ok\":true}"; }
+        if (act == "start_offensive") { if (startOffFn) startOffFn(); return "{\"ok\":true,\"action\":\"start_offensive\"}"; }
+        if (act == "start_defensive") { if (startDefFn) startDefFn(); return "{\"ok\":true,\"action\":\"start_defensive\"}"; }
+        if (act == "update") { if (updateFn) updateFn(); return "{\"ok\":true,\"action\":\"update\"}"; }
+        if (act == "release_wave") {
+            int peds = releasePedsFn ? releasePedsFn(true, false) : 0;
+            if (releaseCarsFn) releaseCarsFn();
+            return std::string("{\"ok\":true,\"peds\":") + std::to_string(peds) + "}";
+        }
+        if (act == "end") { if (endFn) endFn(gi("wander", 0) != 0); return "{\"ok\":true}"; }
+        if (act == "elapse") {
+            uintptr_t nowSym = SymRelocated("?m_snTimeInMilliseconds@CTimer@@2IA");
+            uint32_t nowMs = nowSym ? ReadAt<uint32_t>(nowSym) : 0;
+            uint32_t val = (uint32_t)gi("value", 11000);
+            if (timeSym) WriteAt<uint32_t>(timeSym, nowMs - val);
+            return std::string("{\"ok\":true,\"now\":") + std::to_string(nowMs) + ",\"time_started\":" + std::to_string(nowMs - val) + "}";
+        }
+        if (act == "set_state") {
+            if (stateSym && args.count("state")) WriteAt<int32_t>(stateSym, gi("state", 0));
+            if (state2Sym && args.count("state2")) WriteAt<int32_t>(state2Sym, gi("state2", 0));
+            if (fightTimerSym && args.count("fight_timer")) WriteAt<int32_t>(fightTimerSym, gi("fight_timer", 0));
+            if (args.count("next_attack")) {
+                uintptr_t na = SymRelocated("?TimeTillNextAttack@CGangWars@@2MA");
+                if (na) WriteAt<float>(na, gf("next_attack", 0.0f));
+            }
+            return "{\"ok\":true}";
+        }
+        return ErrJson("unknown gang_action");
+    }
     if (cmd == "radar_spawn_all") {
         void* pl = FindPlayerPedFn();
         float px = args.count("x") ? gf("x", 0.0f) : 0.0f;

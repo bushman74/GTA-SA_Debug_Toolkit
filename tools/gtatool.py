@@ -784,6 +784,12 @@ class Tool:
     def radar_state(self) -> dict:
         return self.c.request("radar_state")
 
+    def gang_state(self) -> dict:
+        return self.c.request("gang_state")
+
+    def gang_action(self, action: str, **kw) -> dict:
+        return self.c.request("gang_action", action=action, **kw)
+
     def radar_spawn_all(self, x: float | None = None, y: float | None = None, z: float | None = None) -> dict:
         kw = {}
         if x is not None: kw["x"] = x

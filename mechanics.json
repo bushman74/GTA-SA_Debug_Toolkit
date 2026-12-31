@@ -185,8 +185,9 @@
   "id": "world.gang_areas",
   "name": "Gang territories and gang/ballas wars stages",
   "category": "world",
-  "status": "gap",
-  "notes": "user requested explicitly Includes minimap/menu-map gang area overlays and all gang war stages (see world.gang_war_stages)."
+  "status": "covered",
+  "notes": "Gang area radar colours/alpha/modes verified across 53 gang zones on minimap and active menu map; draw state conditions verified (pixel comparison not captured).",
+  "evidence": "campaign_gang_wars.py overlay_minimap/overlay_map lanes: after FillZonesWithGangColours(false) + bGangWarsActive: zones_on=52, zones_flashing=1, zones_gang_total=53, legend_group_gang=1, ZonesRevealed=100; menu map screen 5 active with gang overlay conditions; overlay_off returns zones 0."
  },
  {
   "id": "menus.native",
@@ -730,9 +731,9 @@
   "id": "world.gang_war_stages",
   "name": "Gang wars: all states/stages plus gang areas on minimap and menu map",
   "category": "world",
-  "status": "gap",
-  "evidence": "",
-  "notes": "New user scope 2026-12-31: CGangWars state machine stages, offensive/defensive wars, waves, victory/loss, and gang territory overlays on both maps. Source audit begun; see world.gang_areas."
+  "status": "covered",
+  "evidence": "campaign_gang_wars.py via parallel_batch.py (4 lanes, 29.0 s): offensive war start in Ballas zone GLN (nav/info 138, strength 40) -> state 1; elapse+Update -> wave1 state 2 -> release -> wait wave2 state 3 -> wave2 state 4 -> wait wave3 state 5 -> wave3 state 6 -> victory state 0; defensive war started state2=1 (gang1 Ballas, PointOfAttack 2427,-1787,z10, RadarBlip 131116), player at 55 m -> fight state2=2, release wave -> state2=0.",
+  "notes": "All 7 offensive states seen in order [1,2,3,4,5,6,0]; defensive GW2_WAITINGFORPLAYER -> GW2_FIGHT -> inactive verified. Native gang_state/gang_action commands."
  },
  {
   "id": "coop.skin_f4_vehicle_error",
