@@ -321,3 +321,12 @@ raised suspension 0->504); forklift box was knocked down (`dz -1.13`, health 100
 0->516 only; towtruck hoist lowered to 20000 but real pickup did not occur at 15 offsets (script attach pulled 11.73 m);
 port crane scripts report start ok but immediately inactive; headshot/sniper/rocket probes missed. `object_info` now also
 reports x/y/z for object motion checks.
+
+
+## Aim-first weapon solve batch
+
+`aim_solve_probe.py` (12 lanes through parallel_batch.py, ports 56860-56871, 33.6 s) tested sniper 34 and rocket 35 with
+different camera modes plus RightShoulder1 aim. Sniper hit/killed the north target (health 100->0) with modes 7, 53 and
+30; rocket hit 3-4 target cars with modes 4, 8, 53 and even none (health 1000 -> 0/73/131/204/221/281); modes 4/none for
+sniper missed. Combined with campaign_weapon_aim.py (homing 36 hit 3/4 cars, flame 37 hit ped 100->25.3), aim-first weapon
+hits are now verified. Doherty Garage magnet crane remains untested; location recorded in mechanics/roadmap.

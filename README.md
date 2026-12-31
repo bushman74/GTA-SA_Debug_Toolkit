@@ -187,7 +187,7 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   unless explicitly justified.
 - **Vehicle controls (12 lanes)**: `campaign_vehicle_controls.py` — hydraulics bounce verified on 5 lowriders (0->504),
   packer ramp up movement, towtruck script-attach pull 11.73 m, forklift forks move (object knocked, not lifted); dock
-  crane/real tow hoist pickup/headshot/sniper/rocket remain gaps.
+  crane/real tow hoist pickup/headshot remain gaps; follow-up aim-solve batch verified sniper 34 (modes 7/53/30) and rocket 35 aimed hits.
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.

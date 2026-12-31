@@ -454,7 +454,7 @@
   "name": "Headshot damage/one-shot mechanics on NPCs",
   "category": "player",
   "status": "gap",
-  "notes": "Headshot script bullet probe missed both torso/head; sniper aimed hit also not landing yet"
+  "notes": "Sniper aimed shot killed ped 100->0 in aim-solve test, but headshot-specific bonus not isolated"
  },
  {
   "id": "player.combine_runover",
@@ -507,9 +507,9 @@
   "id": "weapons.aimed_fire",
   "name": "Aimed weapon fire: sniper, rocket launcher and homing missiles",
   "category": "weapons",
-  "status": "partial",
-  "notes": "Homing rocket 36 and aimed/flame target damage verified; sniper 34 and unguided rocket 35 aimed hits still not landing",
-  "evidence": "campaign_weapon_aim.py (12-lane probe): heat-seeking rocket 36 fired with aim held and damaged 3/4 cars (health 1000 -> 0/96/245); flamethrower 37 aimed sustained fire damaged ped 100 -> 25.3; plain hold did not fire sniper 34/rocket 35/homing 36"
+  "status": "covered",
+  "notes": "Aim-first requirement confirmed: plain hold gives no fire; sniper needs scope/aim camera modes 7/53/30, rocket works with camera modes 4/8/53/none",
+  "evidence": "12-lane aim-solve probe (ports 56860-56871): sniper 34 with camera modes 7/53/30 + aim + fire killed target ped 100->0; rocket 35 with modes 4/8/53/none damaged 3-4 cars (1000->0/73/131/204/221/281...); homing rocket 36 hit 3/4 cars; aimed flamethrower 37 damaged ped 100->25.3"
  },
  {
   "id": "cutscenes.skip_prompt",
@@ -685,9 +685,9 @@
  },
  {
   "id": "vehicles.dock_crane",
-  "name": "Huge port dock crane control (dock crane ropes/cab)",
+  "name": "Huge magnet crane at Doherty Garage, Doherty, San Fierro",
   "category": "vehicles",
   "status": "gap",
-  "notes": "User recalled controllable huge crane at port; CRopes dock-crane opcodes 1949/1951 and crane1/2/3 scripts identified; crane scripts start but immediately inactive in freeplay probe, actual dock cab/location not yet driven"
+  "notes": "User corrected location to Doherty Garage, Doherty, San Fierro with magnet to pull cars; main.scm buildingsite crane opcode 1950 and crane1/2/3 scripts identified; earlier dock-crane script start inactive, actual Doherty magnet crane not yet driven"
  }
 ]

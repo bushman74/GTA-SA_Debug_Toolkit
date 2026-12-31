@@ -101,7 +101,9 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [covered/partial] 2026-12-31 vehicle controls batch (`campaign_vehicle_controls.py`, 12 lanes via dispatcher): hydraulics
   bounce (5 lowriders, suspension 0->504) covered; packer ramp up only, towtruck script-attach pull 11.73 m (real hoist
   pickup still unverified), forklift forks 0->592->0 and box knocked not lifted marked partial; headshot/aimed
-  sniper/rocket and port dock-crane probes failed and remain gaps. Dock crane added to catalog/goal (`vehicles.dock_crane`).
+  sniper/rocket and dock-crane probes failed and remain gaps in that batch; follow-up aim-solve 12-lane batch verified sniper 34 (camera modes
+  7/53/30, ped 100->0) and rocket 35 (modes 4/8/53/none, cars 1000->0/73/131/204/221/281) hits. User corrected the huge crane
+  location to Doherty Garage, Doherty, San Fierro with a magnet to pull cars, recorded as `vehicles.dock_crane` gap.
 - [partial] 2026-12-31 trailer/tow/forklift batch (`campaign_vehicle_attach.py`, 12 lanes via `parallel_batch.py`):
   tractor+farmtr1, tug+bagboxa/b/tugstair, utility+utiltr1, petro+petrotr, rdtrain+artict1, linerun+artict2/3,
   baggage+bagboxa attached and pulled (7/10 full, 3 detach/link quirks); towtruck pulled Banshee 11 m via script
