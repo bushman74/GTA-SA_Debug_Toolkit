@@ -146,7 +146,7 @@
   "name": "Pay'n'Spray, car wash, repair, damage stages, hydraulics, towing, impound",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Pay n Spray, hydraulics install/query, door lock covered; car wash, bounce control, towing, alarm, impound remain gaps",
+  "notes": "Pay n Spray, hydraulics install/query, door lock covered; car wash, impound, alarm still gaps",
   "evidence": "campaign_paynspray.py 2/2 (respray repair 400->1000, $100, colour 1->123), campaign_hydraulics.py 2/2 (install/query), campaign_vehicle_lock.py 1/1 (door lock states 2/3/4/1); car wash/bounce/damage stages/towing/impound/alarm still gaps"
  },
  {
@@ -454,7 +454,7 @@
   "name": "Headshot damage/one-shot mechanics on NPCs",
   "category": "player",
   "status": "gap",
-  "notes": "weapon headshot detection/damage not yet tested"
+  "notes": "Headshot script bullet probe missed both torso/head; sniper aimed hit also not landing yet"
  },
  {
   "id": "player.combine_runover",
@@ -508,7 +508,7 @@
   "name": "Aimed weapon fire: sniper, rocket launcher and homing missiles",
   "category": "weapons",
   "status": "partial",
-  "notes": "Homing rocket and sustained flamethrower target damage verified; sniper 34 and unguided rocket 35 aimed hits still not landing",
+  "notes": "Homing rocket 36 and aimed/flame target damage verified; sniper 34 and unguided rocket 35 aimed hits still not landing",
   "evidence": "campaign_weapon_aim.py (12-lane probe): heat-seeking rocket 36 fired with aim held and damaged 3/4 cars (health 1000 -> 0/96/245); flamethrower 37 aimed sustained fire damaged ped 100 -> 25.3; plain hold did not fire sniper 34/rocket 35/homing 36"
  },
  {
@@ -591,7 +591,7 @@
   "name": "Trailer attachment and towing for all cab/trailer pairs",
   "category": "vehicles",
   "status": "covered",
-  "notes": "10 pairs tested: tractor+farmtr1, tug+bagboxa/bagboxb/tugstair, utility+utiltr1, petro+petrotr, rdtrain+artict1, linerun+artict2/artict3, baggage+bagboxa; detach timing/auto reattach quirks on bagboxa/baggage and bagboxb link break during drive noted",
+  "notes": "10 pairs tested; 7 full pass; bagboxa/baggage detach flag quirks and bagboxb link break during drive; all moved with cab",
   "evidence": "campaign_vehicle_attach.py via parallel_batch.py (12 lanes, 30.1 s): attach_trailer_to_cab + is_trailer_attached_to_cab true, cab+trailer moved together; 7/10 full pass, 3 partial detach/link"
  },
  {
@@ -599,23 +599,23 @@
   "name": "Towtruck hoist pickup and towing another vehicle",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Script-attached Banshee to towtruck and pulled 11.0 m; real hoist RightStickY pickup did not attach in that run",
-  "evidence": "campaign_vehicle_attach.py towtruck_pull: attached true, moved 11.0 m, method script-attach"
+  "notes": "Towing physics verified via script attach; real hoist pickup control still unverified",
+  "evidence": "campaign_vehicle_controls.py: towtruck hoist lowered suspension to 20000; 15 car offsets did not trigger real pickup; script-attached Banshee pulled 11.73 m"
  },
  {
   "id": "vehicles.forklift",
   "name": "Forklift fork control and lifting objects",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Forklift 530 suspension/forks moved 0 -> 592 (RightStickY down) and back 592 -> 0 (up); woodenbox 1224 remained present, actual lift not observed",
-  "evidence": "campaign_vehicle_attach.py forklift_lift: forks move true, object valid"
+  "notes": "Fork control verified; actual object lifting not observed yet",
+  "evidence": "campaign_vehicle_controls.py: forklift forks moved 0->592->0; woodenbox 1224 was knocked/moved 0.63 m and dz -1.13 with health 1000->942 (not lifted)"
  },
  {
   "id": "vehicles.cranes",
   "name": "Cranes, crusher, winch and clamp vehicle mechanics",
   "category": "vehicles",
   "status": "gap",
-  "notes": "Crane/crusher/winch/dozer/packer ramp interactions not yet tested"
+  "notes": "Cranes/crusher/winch/dozer not yet verified"
  },
  {
   "id": "vehicles.airport_stairs",
@@ -629,8 +629,9 @@
   "id": "vehicles.packer_ramp",
   "name": "Packer ramp/elevator control",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "Packer 443 ramp test defined in campaign_vehicle_attach.py packer_ramp but not run in this batch"
+  "status": "partial",
+  "notes": "Ramp up movement verified; full up/down cycle not yet",
+  "evidence": "campaign_vehicle_controls.py: packer 443 RightStickY up moved suspension 0->516; down input 0->0"
  },
  {
   "id": "vehicles.car_wash",
@@ -643,8 +644,9 @@
   "id": "vehicles.hydraulics_bounce",
   "name": "Hydraulics bounce/jack control and lowrider competition",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "Install/query verified; bounce/hydraulic competition arrow UI not yet driven"
+  "status": "covered",
+  "notes": "Install + jack/bounce suspension control verified; lowrider hydraulic competition arrow UI still gap",
+  "evidence": "campaign_vehicle_controls.py: Savanna 567, Blade 536, Broadway 575, Tahoma 566, Voodoo 412 installed hydraulics; shock/horn input raised suspension 0->504 on all five"
  },
  {
   "id": "player.bicycles_stunts",
@@ -680,5 +682,12 @@
   "category": "activities",
   "status": "gap",
   "notes": "Asset jobs and property income/asset completion not yet tested"
+ },
+ {
+  "id": "vehicles.dock_crane",
+  "name": "Huge port dock crane control (dock crane ropes/cab)",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "User recalled controllable huge crane at port; CRopes dock-crane opcodes 1949/1951 and crane1/2/3 scripts identified; crane scripts start but immediately inactive in freeplay probe, actual dock cab/location not yet driven"
  }
 ]

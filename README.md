@@ -185,6 +185,9 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - **Mandatory parallel dispatcher**: `tools/parallel_batch.py` launches up to 12 distinct campaign tasks concurrently over
   distinct ports, prepares/restores `sa.ini`, enforces cleanup and writes a work table; single-lane batches are refused
   unless explicitly justified.
+- **Vehicle controls (12 lanes)**: `campaign_vehicle_controls.py` — hydraulics bounce verified on 5 lowriders (0->504),
+  packer ramp up movement, towtruck script-attach pull 11.73 m, forklift forks move (object knocked, not lifted); dock
+  crane/real tow hoist pickup/headshot/sniper/rocket remain gaps.
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.

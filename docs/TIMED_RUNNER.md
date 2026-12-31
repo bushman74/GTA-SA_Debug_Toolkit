@@ -311,3 +311,13 @@ timed-out lanes plus any new gta_sa processes, and writes `runtime/worktable_*.j
 run through it (12 lanes in 30.1 s): 10 trailer pairs, towtruck (script-attach tow, 11 m pull) and forklift
 (RightStickY forks 0->592->0). 7/10 trailer lanes fully passed; bagboxa/baggage detach checks and bagboxb link break
 were noted as quirks. `vehicle_info` now exposes `suspension`.
+
+
+## Vehicle controls batch
+
+`tools/campaign_vehicle_controls.py --task hydraulic_savanna|hydraulic_blade|hydraulic_broadway|hydraulic_tahoma|hydraulic_voodoo|packer_ramp|towtruck_real|forklift_lift_object|headshot_compare|sniper_aim|rocket_aim|port_crane_script`
+run through `tools/parallel_batch.py` (12 lanes, 53.4 s). Results: 5/5 hydraulics bounce lanes passed (ShockButtonL/horn input
+raised suspension 0->504); forklift box was knocked down (`dz -1.13`, health 1000->942) not lifted; packer ramp moved up
+0->516 only; towtruck hoist lowered to 20000 but real pickup did not occur at 15 offsets (script attach pulled 11.73 m);
+port crane scripts report start ok but immediately inactive; headshot/sniper/rocket probes missed. `object_info` now also
+reports x/y/z for object motion checks.
