@@ -240,8 +240,8 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches ports 67000-67211: interior 293 active blackj+2188 tables and wof+1895-1898; blackjack prompt + Triangle opens controls help (lshift/lmb/Z-space); slot_machine brain 2325 -> BANDIT prompt, Triangle spin charged $5 (money 5000->4995); otb_script 2754 -> OTB_MSC prompt + Triangle clears help.",
-  "notes": "Casino floor, table prompts, blackjack bet UI and slot spin charge verified; blackjack deal/results, roulette spin/bets, slot payouts, OTB bet/result and money/stat changes beyond charges remain pending."
+  "evidence": "campaign_mechanics_mix.py batches ports 67000-67411: slot_machine/BANDIT prompt, spin charged $50 (money 5000->4950) and MONEY_SPENT_GAMBLING stat 35 0->50; blackjack prompt + Triangle controls help and max-bet/poor message; OTB_MSC prompt; wof/blackj active tables.",
+  "notes": "Casino floor, prompts, slot charges/gambling stat and blackjack controls verified. Blackjack hand outcomes, roulette spin/bets, slot payouts, OTB bet/result remain pending."
  },
  {
   "id": "activities.arcade",
@@ -263,7 +263,9 @@
   "id": "activities.burglary",
   "name": "Burglary, loot, boxing/dance etc.",
   "category": "activities",
-  "status": "gap"
+  "status": "gap",
+  "evidence": "campaign_mechanics_mix.py batches 67300/67400: night vehicle 609 + ShockButtonR starts BURGLAR mission (big message FPA6NTELJ); radar traces remained 44 before/after 0.8 s with no new house blips.",
+  "notes": "Side mission start verified; actual house entry/loot/steal and mission completion/rewards remain pending."
  },
  {
   "id": "activities.homie_camera",
@@ -278,8 +280,8 @@
   "name": "Buy houses/properties, enter safehouses, save there",
   "category": "properties",
   "status": "partial",
-  "notes": "Buying property verified again; entering the bought house, save disk/save flow and matching garage door remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch5 ports 67200-67211: property marker i=34 (2483,-2001,13, $10k) purchased with retries+freeze; marker removed and money 50000->40000. Nearest garage probe does not yet enter/save."
+  "notes": "Property purchase verified; entering bought safehouse, storing in its garage, save flow and asset income remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch7 property_garage_after_buy: marker i=34 ($10k) bought with retry; no garage_list box near 2483,-2001 and area remained 0 at entry 15 coords."
  },
  {
   "id": "properties.income_assets",
@@ -376,8 +378,8 @@
   "name": "Train riding and high-speed derailment",
   "category": "vehicles",
   "status": "partial",
-  "evidence": "campaign_weapon_modes.py train_guarded: train 537 created at 828.765,-397.226,20.411, SET_TRAIN_SPEED 60 moved, HAS_TRAIN_DERAILED false",
-  "notes": "Create/move verified; player riding and high-speed derailment still gaps"
+  "evidence": "campaign_mechanics_mix.py batch6/7: mission train create + speed 120 and speed 30 probes both ended with ConnectionReset (game crash) in this task path; earlier campaign_train_rails verified create/move under its harness.",
+  "notes": "Create/move verified earlier; player riding and high-speed derailment remain gaps; current train probe path crashes the game and needs root-cause isolation before retry."
  },
  {
   "id": "coop.skin_emote",
@@ -456,8 +458,8 @@
   "name": "Open and enter every garage/garage type",
   "category": "vehicles",
   "status": "partial",
-  "notes": "50 garages listed; vehicle-in-box probe opened 5 garages (18 previously opened via player inside); remaining locked/type-specific garages still pending.",
-  "evidence": "campaign_mechanics_mix.py batch5 garage_open_vehicle probe ports 67200-67211: spawning a car inside garage boxes opened 5 named garages (lasbomb, sprLAe x2, spLAw2, sprsfse); garage_list total 50."
+  "notes": "Garage metadata and opening via player/vehicle inside boxes verified for 14/50 unique; remaining locked/type-specific garages still pending.",
+  "evidence": "campaign_mechanics_mix.py batches 67200/67300/67400: garage_list 50; vehicle-in-box opened 12 (lasbomb, sprLAe x2, spLAw2, sprse/sprsfw, timy1, blob1/2, CNspray/CN2spry/CEspray); player-in-box opened 14."
  },
  {
   "id": "player.headshots",
@@ -504,8 +506,8 @@
   "name": "All gym/martial-arts masters lessons (boxing, kung fu, etc.)",
   "category": "player",
   "status": "partial",
-  "notes": "All three master missions launch and GYMLS trainer dialogue triggers; actual sparring/fight sequence and move-set awards remain pending.",
-  "evidence": "campaign_mechanics_mix.py 12/12 PASS ports 67000-67011 plus batch5: GYMLS 114 starts in interior 295 and trainer dialogue at (767.137,12.511,999.704) shows N/Y choice help with trainers models 80/19/81 present and flags 0x7F60/0x7F64/0x7F6C=0; GYMSF/GYMLV also start."
+  "notes": "All three master missions launch and trainer dialogue triggers in each gym; sparring/fight sequence and move-set awards still pending.",
+  "evidence": "campaign_mechanics_mix.py batches ports 67000-67411: GYMLS/GYMSF/GYMLV missions start in interiors 295/300/301; GYMLS dialogue at (767.137,12.511,999.704) shows N/Y help, DPadRight choice clears it; GYMSF at (769.794,-42.112,999.687) and GYMLV at (763.359,-76.761,999.656) show N/Y dialogue help with trainer peds."
  },
  {
   "id": "player.knife_sneak",
@@ -567,8 +569,8 @@
   "name": "Mission UI bars (noise indicator) and arrow indicators (dance/hydraulics)",
   "category": "activities",
   "status": "gap",
-  "notes": "Streamed dance script can be started with locals; visible arrow/counter and dance/hydraulic prompts remain to be driven.",
-  "evidence": "dance streamed script 25 started with locals (34 set, local6/dance flags) becomes active DANCE with $52C0=0/$94E0=0; onscreen arrow/counter not yet observed."
+  "notes": "Dance streamed script startup verified; visible arrow/counter prompts (dance/hydraulic) and mission noise bars remain to be driven.",
+  "evidence": "dance streamed script 25 active with locals[13]=1 for 0.35 s; locals[6]=1 exits script; no onscreen arrow/counter text observed yet."
  },
  {
   "id": "phone.prostitutes",
@@ -671,16 +673,16 @@
   "name": "Bicycles, BMX stunts, wheelies and stoppies",
   "category": "player",
   "status": "partial",
-  "notes": "Wheelie/stoppie state opcodes and BMX jump verified; wheelie record stat and bunny-hop/other stunt stats remain pending.",
-  "evidence": "campaign_overlooks4.py 12-lane batch (49.3 s): BMX 481 pad acceleration then LeftStickY +255 / ButtonSquare+LeftStickY -255; IS_PLAYER_PERFORMING_WHEELIE 0x7F1 true 8 samples, IS_PLAYER_PERFORMING_STOPPIE 0x7F2 true 2 samples (both PASS); earlier bmx_jump airborne pass and overlook8 stoppie LONGEST_STOPPIE_TIME stat 0->4."
+  "notes": "Wheelie/stoppie state and jump covered; continuous >5 s wheelie record stats, bunny-hop and other stunt records remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch7 wheelie_record: BMX 481 wheelie detected 7 samples but record stats 10/11/17/18 stayed 0 (needs >5 s continuous; rider fell before 5 s)."
  },
  {
   "id": "activities.shooting_range",
   "name": "Shooting range challenges and scores",
   "category": "activities",
   "status": "partial",
-  "notes": "All four shooting ranges verified accessible, starting SHRANGE with the pistol round and live ammo consumption. Remaining: completing all rounds to max score, pass/fail messages, cash and weapon-skill rewards.",
-  "evidence": "campaign_user_additions.py range0-range3 tasks (12-lane batch, 58.1 s): all four Ammu-Nation shooting range interiors (entries 325 AMMUN1 area1, 338 AMMUN2 area4, 339 AMMUN3 area6, 340 AMMUN4 area7) entered, player teleported to each range trigger coordinate, $1D20 set, SHRANGE mission 113 launched; all four gave pistol 22 with clip 17 / total 99999 and HUD intro; firing with ButtonCircle consumed ammo in every range (range0 17->16, range1 17->15, range2 17->15, range3 17->16). Separate range0 multishot run advanced stage global $7E2C 8->9->11->12->13 and countdown big messages, consuming ammo 17->16->14->12."
+  "notes": "Range entry/start/firing verified again; full round completion, score, pass/fail messages and rewards remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch7 shooting_range_round: SHRANGE 113 in range 0; player weapon type 22, firing reduced clip 17->15->13->11 and big HUD showed RELOAD (BZEPED!)."
  },
  {
   "id": "activities.vehicle_schools",
