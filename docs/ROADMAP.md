@@ -439,3 +439,8 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 - Toolkit: `start_streamed_script locals=...` writes CRunningScript locals (used to start GYMTREA with local28=1).
 - Catalog: 109 entries — 68 covered, 36 partial, 5 gap. (activities.arcade, player.martial_arts_masters, player.melee_styles, phone.prostitutes moved gap->partial.)
 - Treadmill parked per user steering; diagnostic in `scratch/campaign_treadmill_probe2.py`; rapid Cross tapping is required (source cadence `$88D8` path 13D9-1476).
+
+## 2027-01-01 agile batches 4-5 (multi-task probes, ports 67100-67211)
+- Batch4 (48.2 s): slot spin charged $20; blackjack prompt+Triangle controls; OTB prompt; pool prompt; arcade prompt; prostitute model63 wait; towtruck 6-input matrix no attach; forklift drive pushed crate 5.29 m; property marker missed without retry/freeze; train_ride warp crashed.
+- Batch5 (105.8 s): slot multi-spin charged $5 (5000->4995); pool paid interaction prompt and controls, money 1000->950; blackjack bet controls help; GYMLS trainer dialogue N/Y prompt at (767.137,12.511,999.704) with peds 80/19/81; property buy retry removed marker and deducted 50000->40000; forklift raise 0->635->0; garage vehicle-open probe opened 5 garages (lasbomb, sprLAe x2, spLAw2, sprsfse); dance script started active with locals (no arrows yet); prostitute 5 s stationary no passenger; towtruck no attach.
+- Catalog remains 68 covered / 36 partial / 5 gap. Remaining gaps: activities.burglary, activities.ui_bars_arrows, properties.income_assets, missions.natural, cutscenes.failed_completed.
