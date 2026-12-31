@@ -429,3 +429,13 @@ floor positions auto-started streamed scripts `blackj`, `wof` (wheel of fortune/
 Nearby objects: 2188 blck_jack, 1895 wheel_o_fortune, 1896 wheel_table, 1897 wheel_support, 1898 clicker,
 2640 NEIL_SLOT, 2964 k_pooltablesm; dealers/casino peds present. `activities.casino` gap -> partial (betting/hand
 results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 32 partial, 9 gap.
+
+## 2027-01-01 agile mixed batch (12 distinct tasks, 12/12 PASS, 78.3 s)
+
+`campaign_mechanics_mix.py` ports 67000-67011, `worktable_20270101_014629.jsonl`:
+- Casino/arcade: blackj + 2188 tables; wof + 1895-1898 wheel; slot_machine 2325 BANDIT $20 prompt; otb_script 2754 OTB_MSC prompt; arcade 2872 ARCADE prompt at (0,-1,1); pool_script 2964 POOL + `$93D8=1`.
+- Gym masters: GYMLS/GYMSF/GYMLV missions 114/115/116 start in interiors 295/300/301 with trainer peds.
+- Street/vehicles: prostitute pedtype22 model63 spawn observed near car; natural upside-down burn 411 (1000->0 at 8 s, status5); forklift fork 0->704->0; towtruck spawn/enter (real hoist attach still false).
+- Toolkit: `start_streamed_script locals=...` writes CRunningScript locals (used to start GYMTREA with local28=1).
+- Catalog: 109 entries — 68 covered, 36 partial, 5 gap. (activities.arcade, player.martial_arts_masters, player.melee_styles, phone.prostitutes moved gap->partial.)
+- Treadmill parked per user steering; diagnostic in `scratch/campaign_treadmill_probe2.py`; rapid Cross tapping is required (source cadence `$88D8` path 13D9-1476).

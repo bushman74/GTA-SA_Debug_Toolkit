@@ -86,8 +86,9 @@
   "id": "player.melee_styles",
   "name": "Melee fighting styles and gym-unlocked moves",
   "category": "player",
-  "status": "gap",
-  "notes": "fighting styles/martial arts masters lessons and knife sneak attack not yet tested"
+  "status": "partial",
+  "notes": "Gym master mission starts verified; actual fight completion and learned fighting style/move verification remain pending.",
+  "evidence": "campaign_mechanics_mix.py 12/12 PASS: gym master missions 114/115/116 launch; disassembly confirms give_melee_attack_to_char grant path (styles 5/6/7) after master fights in GYMLS/GYMSF/GYMLV."
  },
  {
   "id": "player.jetpack_parachute",
@@ -239,15 +240,16 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_casino_scripts.py 12-lane batch (ports 66100-66111, 23.9 s, 12/12 PASS): entering interior 293 (CASINO2, area 12) and standing near casino-floor objects auto-started streamed scripts blackj (BLACKJ), wof (wheel-o-fortune / roulette), vidpok/pedcard; nearby objects included model 2188 blck_jack, 1895 wheel_o_fortune, 1896 wheel_table, 1897 wheel_support, 1898 clicker, 2640 NEIL_SLOT, 2964 k_pooltablesm; casino peds/dealers visible.",
-  "notes": "Casino floor activation and table/machine scripts verified (blackjack, wheel/roulette, video poker, slot machines). Actual betting interaction, hand results, roulette spin, slot payouts, OTB betting and money/stat changes remain pending."
+  "evidence": "campaign_mechanics_mix.py 12/12 PASS (ports 67000-67011, 78.3 s): interior 293 active blackj + model 2188 tables, active wof + 1895-1898 wheel parts; spawned slot_machine brain 2325 -> BANDIT with $20 prompt; otb_script 2754 -> OTB_MSC prompt hit.",
+  "notes": "Casino floor activation plus table/machine prompts verified. Actual blackjack hand, roulette spin, slot payout, OTB bet and money/stat changes remain pending."
  },
  {
   "id": "activities.arcade",
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
-  "status": "gap",
-  "evidence": "brain scripts start; actual interactive play not verified"
+  "status": "partial",
+  "evidence": "campaign_mechanics_mix.py 12/12 PASS (ports 67000-67011, 78.3 s): arcade object brain model 2872 starts ARCADE script and interacting at offset (0,-1,1) with Triangle shows arcade machine help prompt; pool table brain model 2964 starts POOL and sets $93D8=1; slot_machine brain model 2325 starts BANDIT and shows $20 slot prompt; OTB brain model 2754 starts OTB_MSC and shows OTB prompt.",
+  "notes": "Arcade/pool/slot/OTB brain scripts and in-world prompts verified. Actual arcade minigame play, pool cue/game, basketball (brain model 946 started object but script not observed active yet), payout/results remain pending."
  },
  {
   "id": "activities.races_jobs",
@@ -438,8 +440,8 @@
   "name": "Vehicle rollover/turnover explosion and destroyed wrecks",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Rollover and script explosion broadly covered; natural upside-down burn/explosion timing per model not individually waited out",
-  "evidence": "campaign_vehicle_explosions.py: SET_CAR_ROLL 180 on all 212 models -> 211 upsidedown, PCJ600 health 0; earlier Banshee upsidedown damage 1000->249; EXPLODE_CAR then destroyed 203/212"
+  "notes": "Natural upside-down burn/explosion timing verified for model 411 (destroyed at 8 s). Other selected models remain diagnostic (462 vehicle_info response gap at t=4).",
+  "evidence": "campaign_mechanics_mix.py 12/12 PASS: model 411 rolled 180 with ADD_UPSIDEDOWN_CAR_CHECK; natural burn without script explode: health 1000->984->248->0 over 8 s, status 5 destroyed; upside_down true."
  },
  {
   "id": "vehicles.breakable_objects",
@@ -501,8 +503,9 @@
   "id": "player.martial_arts_masters",
   "name": "All gym/martial-arts masters lessons (boxing, kung fu, etc.)",
   "category": "player",
-  "status": "gap",
-  "notes": "all martial art masters and learned move sets not yet tested"
+  "status": "partial",
+  "notes": "All three gym master missions launch in their gym interiors with trainers/objects. Actual master fight progression and move-set awards remain pending.",
+  "evidence": "campaign_mechanics_mix.py 12/12 PASS (ports 67000-67011, 78.3 s): GYMSF 115 in interior 300 active with trainer peds; GYM1LS/LV 114/116 also launched active in earlier mix lanes (interiors 295/301); peds present and flags $7F60-$7F74=0, $25B0=1."
  },
  {
   "id": "player.knife_sneak",
@@ -570,8 +573,9 @@
   "id": "phone.prostitutes",
   "name": "Prostitute mechanics and interactions",
   "category": "phone",
-  "status": "gap",
-  "notes": "street prostitute pickup/service/jealousy/ostrich situations not yet tested"
+  "status": "partial",
+  "notes": "Prostitute ped spawn/observation verified. Street pickup/solicit, car service, money/health effects, jealousy/ostrich situations remain pending.",
+  "evidence": "campaign_mechanics_mix.py 12/12 PASS: spawn_ped pedtype 22 model 63 near player car; nearby_peds observed model 63 health 100 at 1.18-1.36 m from player for >1.5 s."
  },
  {
   "id": "phone.gf_situations",
@@ -610,16 +614,16 @@
   "name": "Towtruck hoist pickup and towing another vehicle",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Towing physics verified via script attach; real hoist pickup control still unverified",
-  "evidence": "campaign_vehicle_controls.py: towtruck hoist lowered suspension to 20000; 15 car offsets did not trigger real pickup; script-attached Banshee pulled 11.73 m"
+  "notes": "Spawn/enter verified; real hoist pickup control still unverified.",
+  "evidence": "campaign_mechanics_mix.py 12/12 PASS: towtruck 525 spawn/enter verified with car 411 behind; real hoist attach false."
  },
  {
   "id": "vehicles.forklift",
   "name": "Forklift fork control and lifting objects",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Forklift forks move and can knock/push crates; a repeatable lift-and-carry of an object is still partial (previous pass dz +0.3224 m and carried; latest attempts failed). Control input is ButtonCross, RightStickY fork control or script 0x8A4.",
-  "evidence": "campaign_special_mechanics.py forklift_object task: forks suspension responds to CONTROL_MOVABLE_VEHICLE_PART 0->2500->0; adaptive drive-under attempts with object 1224 crate moved/pushed it (attempt1 moved 7.5 m, health dropped; one earlier run lifted dz +0.32 m and carried it); latest 12-lane run attempts mostly pushed the crate or missed, so reliable pick-up is not proven."
+  "notes": "Fork controls verified; repeatable lift-and-carry of an object remains pending.",
+  "evidence": "campaign_mechanics_mix.py 12/12 PASS: forklift 530 + object 1224; RightStickY down/up moved fork suspension 0->704->0; object remained valid at dz 0.0."
  },
  {
   "id": "vehicles.cranes",

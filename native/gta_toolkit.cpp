@@ -3551,9 +3551,27 @@ std::string HandleCommand(const std::string& request) {
             if (!startSs) return ErrJson("StartNewStreamedScript symbol not found");
             void* sc = startSs((void*)base, idx);
             if (!sc) return ErrJson("streamed script did not start");
+            std::string locArg = arg("locals");
+            int localsSet = 0;
+            if (!locArg.empty()) {
+                int offLocals = FieldOffset("CRunningScript", "Locals", 108);
+                std::string item;
+                std::istringstream ls(locArg);
+                int li = 0;
+                while (std::getline(ls, item, ',') && li < 34) {
+                    if (item.empty()) { ++li; continue; }
+                    uintptr_t addr = (uintptr_t)sc + (uintptr_t)offLocals + (uintptr_t)li * 4;
+                    if (item.find('.') != std::string::npos || item.find('e') != std::string::npos || item.find('E') != std::string::npos) {
+                        WriteAt<float>(addr, (float)atof(item.c_str()));
+                    } else {
+                        WriteAt<int32_t>(addr, (int32_t)strtol(item.c_str(), nullptr, 0));
+                    }
+                    ++localsSet; ++li;
+                }
+            }
             std::ostringstream o;
             o << "{\"ok\":true,\"index\":" << idx << ",\"name\":\"" << JsonEscape(name) << "\",\"script\":\"0x"
-              << std::hex << (unsigned long long)(uintptr_t)sc << std::dec << "\"}";
+              << std::hex << (unsigned long long)(uintptr_t)sc << std::dec << "\",\"locals_set\":" << localsSet << "}";
             return o.str();
         }
         // stop_streamed_script

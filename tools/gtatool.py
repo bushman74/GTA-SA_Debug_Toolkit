@@ -595,10 +595,13 @@ class Tool:
             return self.c.request("load_streamed_script", index=index)
         return self.c.request("load_streamed_script", name=name or "")
 
-    def start_streamed_script(self, name: str | None = None, index: int | None = None) -> dict:
-        if index is not None:
-            return self.c.request("start_streamed_script", index=index)
-        return self.c.request("start_streamed_script", name=name or "")
+    def start_streamed_script(self, name: str | None = None, index: int | None = None,
+                              locals: list[int | float] | None = None) -> dict:
+        kw = {}
+        if index is not None: kw["index"] = index
+        elif name: kw["name"] = name
+        if locals is not None: kw["locals"] = ",".join(str(v) for v in locals)
+        return self.c.request("start_streamed_script", **kw)
 
     def stop_streamed_script(self, name: str | None = None, index: int | None = None) -> dict:
         if index is not None:

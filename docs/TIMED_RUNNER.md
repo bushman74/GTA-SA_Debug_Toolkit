@@ -482,3 +482,9 @@ Command: `parallel_batch.py --script gta_toolkit/tools/campaign_side_jobs_more.p
 
 Command: `parallel_batch.py --script gta_toolkit/tools/campaign_casino_scripts.py --base-port 66100 --timeout 110
 --tasks c_0_0_0,c_-5_0_0,c_-6_0_0,c_-8_0_0,c_0_5_0,c_0_4_0,c_0_3_0,c_0_-5_0,c_0_-6_0,c_10_0_0,c_8_0_0,c_-15_0_0` -> 12/12 PASS.
+
+## Mixed mechanics 12 distinct tasks (78.3 s, 12/12 PASS)
+
+Command: `parallel_batch.py --script gta_toolkit/tools/campaign_mechanics_mix.py --base-port 67000 --timeout 150
+--tasks arcade_play,pool_table,casino_slots,casino_otb,casino_blackjack_state,casino_roulette_state,gym_master_ls,gym_master_sf,prostitute_spawn,forklift_carry,towtruck_hoist,rollover_burn`
+Worktable `worktable_20270101_014629.jsonl`.

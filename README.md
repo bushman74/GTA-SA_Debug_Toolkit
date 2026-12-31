@@ -241,3 +241,5 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   members and verifies Tab -> homie holds camera -> Tab photo -> camera returns (extra crew in camera local7);
   `campaign_stealth_knife.py` verifies crouch C + right-mouse lock + KILL_Partial ready + Circle stealth kill
   1000->0. New Python helper `ScriptBuilder.l(local)` passes local values as inputs.
+
+- **Mixed mechanics**: `campaign_mechanics_mix.py` 12/12 PASS (78.3 s): arcade/pool/slot/OTB prompts, casino tables, gym master missions, prostitute spawn observation, natural upside-down burn (model 411, 8 s), forklift fork control, towtruck spawn/enter; `start_streamed_script locals=...` added.
