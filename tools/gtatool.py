@@ -873,6 +873,9 @@ class Tool:
     def fire_count(self, x: float, y: float, z: float, radius: float = 5.0) -> dict:
         return self.c.request("fire_count", x=x, y=y, z=z, radius=radius)
 
+    def onscreen_counters(self) -> dict:
+        return self.c.request("onscreen_counters")
+
     def hud_help(self) -> dict:
         return self.c.request("hud_help")
 

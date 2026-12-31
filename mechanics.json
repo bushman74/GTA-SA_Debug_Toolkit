@@ -64,8 +64,8 @@
   "name": "Swimming and diving",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_swim.py 3/3 (ocean swim/dive); campaign_mechanics_mix.py batch10 swim_beach_exit at (0,-2380,1) still swimming (IS_CHAR_SWIMMING true) after W for 4 s, health 100.144.",
-  "notes": "Surface, dive, swim animation/health covered; entry/exit and underwater routes remain partial."
+  "evidence": "campaign_mechanics_mix.py batch11 swim_shore_probe: y -2700,-2380..-1800 inside water swimming true (z ~-0.4..-0.8); y -2500 swimming false at z -5.90; no dry-land exit found along x=0.",
+  "notes": "Surface/dive covered; shoreline entry/exit and underwater routes remain pending."
  },
  {
   "id": "player.sprint_stamina",
@@ -80,7 +80,8 @@
   "name": "Crouch/stealth movement and noise",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_crouch.py 1/1 PASS (C key toggles IS_CHAR_DUCKING); crouched movement/stealth/noise still gap"
+  "evidence": "campaign_mechanics_mix.py batch11 crouch_walk_pad: ShockButtonL toggled IS_CHAR_DUCKING true then false; crouched W key movement measured 0.0 in this path.",
+  "notes": "Crouch toggle verified; crouched movement/stealth/noise remains pending."
  },
  {
   "id": "player.melee_styles",
@@ -157,8 +158,8 @@
   "name": "Aircraft/airport mechanics and airport access",
   "category": "vehicles",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch10 airport_check: teleported to LS airport apron (-1370,-350,8.47) and spawned plane model577 valid at (-1367,-350,10.99), health 961.",
-  "notes": "Plane spawn at airport apron verified; airport activities and plane takeoff/landing not yet verified."
+  "evidence": "campaign_mechanics_mix.py batch11: plane577 spawned valid at LS apron (-1367,-350,10.99); warped and SET_CAR_FORWARD_SPEED 25 gave moved 0.12 m and health 0 (ground crash), player in plane.",
+  "notes": "Plane spawn at airport verified; ground drive/takeoff and airport activities still pending."
  },
  {
   "id": "objects.all_ide",
@@ -249,8 +250,8 @@
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch10: pool paid $50, controls help, space key clears help (exit); arcade Triangle start with $0664=0 crashed at CColStore::LoadCollision+0x1ae (streaming.cpp:614) in crash-20270101-020417.txt; basketball model3496 inactive with 1E20 0/1.",
-  "notes": "Pool paid interaction/exit verified. Arcade start crashes in collision streaming (blocker), basketball script inactive; arcade/basketball results pending."
+  "evidence": "Pool paid $50 and controls; batch11 pool_bet_keys: lshift charged $1 (4950->4949), space cleared controls help (exit). Arcade Triangle start with $0664=0 crashes CColStore::LoadCollision+0x1ae (crash-20270101-020417.txt); basketball script inactive.",
+  "notes": "Pool paid interaction, betting key charge and exit verified. Arcade start crashes in collision streaming (blocker), basketball inactive; results pending."
  },
  {
   "id": "activities.races_jobs",
@@ -281,8 +282,8 @@
   "name": "Buy houses/properties, enter safehouses, save there",
   "category": "properties",
   "status": "partial",
-  "notes": "Purchase verified; bought-house interior/save and nearby pickup state unchanged immediately after buy; asset income pending.",
-  "evidence": "campaign_mechanics_mix.py batch10 property_pickup_types_after_buy: type18 count 6->5 after buying marker i=34; no new pickup type near property within 30 m; total pickups 541; door ring 1.5-11 m no interior area change."
+  "notes": "Purchase verified; property radar trace not removed immediately, no interior transition/pickup; save/asset income still pending.",
+  "evidence": "campaign_mechanics_mix.py batch11 property_radar_removal: marker i=34 bought/removed ($10k); radar sprite31 property trace count stayed 6 and coordinates unchanged; no new pickup near property."
  },
  {
   "id": "properties.income_assets",
@@ -443,8 +444,8 @@
   "name": "Vehicle rollover/turnover explosion and destroyed wrecks",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Natural upside-down burn/explosion timing verified for model 411 (destroyed at 8 s). Other selected models remain diagnostic (462 vehicle_info response gap at t=4).",
-  "evidence": "campaign_mechanics_mix.py 12/12 PASS: model 411 rolled 180 with ADD_UPSIDEDOWN_CAR_CHECK; natural burn without script explode: health 1000->984->248->0 over 8 s, status 5 destroyed; upside_down true."
+  "notes": "Natural burn verified for model411; model462 did not burn in 14 s (per-model difference); other models still diagnostic.",
+  "evidence": "campaign_mechanics_mix.py batch11 rollover_462_retry: model462 upside-down true but health stayed 1000/status4 for 14 s (no burn/damage); model411 earlier burned 1000->0 at 8 s status5."
  },
  {
   "id": "vehicles.breakable_objects",
@@ -570,8 +571,8 @@
   "name": "Mission UI bars (noise indicator) and arrow indicators (dance/hydraulics)",
   "category": "activities",
   "status": "gap",
-  "notes": "Dance streamed script startup verified; visible arrow/counter prompts (dance/hydraulic) and mission noise bars remain to be driven.",
-  "evidence": "dance streamed script 25 active with locals[13]=1 for 0.35 s; locals[6]=1 exits script; no onscreen arrow/counter text observed yet."
+  "notes": "Onscreen counter/bar storage and live numeric string verified with native reader. Actual dance arrow prompts, hydraulic arrows and mission noise bars still to be driven.",
+  "evidence": "New toolkit native onscreen_counters reads CUserDisplay::OnscnTimer (4 COnscreenCounterEntry). campaign_mechanics_mix.py batch11 onscreen_counter_inject: script display_onscreen_counter_with_string global $001C method1 bar label DNC_001 -> counter index28 key DNC_001 method1 string 42 then 77 live, counter=1 colour3 display=true. Dance script with local13=1 active but counters display=false; locals6=1 exits."
  },
  {
   "id": "phone.prostitutes",
@@ -618,8 +619,8 @@
   "name": "Towtruck hoist pickup and towing another vehicle",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Hoist down-limit control verified; real tow hitch pickup geometry/attach still unverified.",
-  "evidence": "campaign_mechanics_mix.py batch8/9: towtruck hoist lowered with RightStickY- to suspension 20000 (TOWTRUCK_HOIST_DOWN_LIMIT) in 9 s; aligned car attempts along -3.0..-6.5 relative truck axes all gave attach false."
+  "notes": "Hoist down-limit control verified; real hitch pickup still unverified.",
+  "evidence": "campaign_mechanics_mix.py batch11 towtruck_geom_z: hoist reached 20000; car grid along -3.0..-6.0 and dz -1.0..1.0 all attach false."
  },
  {
   "id": "vehicles.forklift",
@@ -706,8 +707,8 @@
   "name": "Asset missions (courier, quarry, valet, trucking) and property income",
   "category": "activities",
   "status": "partial",
-  "notes": "Asset/side job scripts launched; full job objectives, completion, rewards and asset income/debt remain pending.",
-  "evidence": "campaign_side_jobs_more.py starts; campaign_mechanics_mix.py batch10 asset_truck_start: mission 117 TRUCK active as truck, player teleported to (-77.03,-1134.4,1.08), vehicle null, HUD empty."
+  "notes": "Asset/side job scripts launched; trucking mission spawns nearby truck/trailer; full objectives/completion/rewards/income remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch11 truck_asset_nearby: mission117 active truck; player teleported to (-76.97,-1134.64,1.08) with nearby truck model515 at (-76.17,-1128.96,2.10) and trailer model450 at (-67.28,-1132.2,1.67)."
  },
  {
   "id": "vehicles.dock_crane",

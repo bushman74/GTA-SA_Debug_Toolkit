@@ -2676,6 +2676,52 @@ std::string HandleCommand(const std::string& request) {
         o << "]}";
         return o.str();
     }
+    if (cmd == "onscreen_counters") {
+        uintptr_t base = SymRelocated("?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A");
+        if (!base) base = SymRelocated("CUserDisplay::OnscnTimer");
+        if (!base) return ErrJson("OnscnTimer symbol not found");
+        int cStride = ClassSize("COnscreenCounterEntry", 68);
+        int cOff = FieldOffset("COnscreenTimer", "CounterEntry", 64);
+        int tStride = ClassSize("COnscreenTimerEntry", 64);
+        int tOff = FieldOffset("COnscreenTimer", "TimerEntry", 0);
+        auto readStr = [](uintptr_t addr, int maxLen) {
+            std::string out;
+            for (int i = 0; i < maxLen; ++i) {
+                char c = ReadAt<char>(addr + (uintptr_t)i);
+                if (!c) break;
+                out.push_back(c);
+            }
+            return out;
+        };
+        std::ostringstream o;
+        o << "{\"ok\":true,\"counters\":[";
+        for (int i = 0; i < 4; ++i) {
+            uintptr_t e = base + (uintptr_t)cOff + (uintptr_t)i * (uintptr_t)cStride;
+            if (i) o << ",";
+            o << "{\"slot\":" << i
+              << ",\"index\":" << ReadAt<uint32_t>(e + 0)
+              << ",\"index2\":" << ReadAt<uint32_t>(e + 4)
+              << ",\"key\":" << JsonStr(readStr(e + 8, 10))
+              << ",\"method\":" << ReadAt<uint16_t>(e + 18)
+              << ",\"string\":" << JsonStr(readStr(e + 20, 42))
+              << ",\"counter\":" << (int)ReadAt<uint8_t>(e + 62)
+              << ",\"flash\":" << (int)ReadAt<uint8_t>(e + 63)
+              << ",\"colour\":" << (int)ReadAt<uint8_t>(e + 64) << "}";
+        }
+        o << "],\"timers\":[";
+        for (int i = 0; i < 1; ++i) {
+            uintptr_t e = base + (uintptr_t)tOff + (uintptr_t)i * (uintptr_t)tStride;
+            if (i) o << ",";
+            o << "{\"slot\":" << i << ",\"index\":" << ReadAt<uint32_t>(e + 0)
+              << ",\"key\":" << JsonStr(readStr(e + 4, 10))
+              << ",\"string\":" << JsonStr(readStr(e + 14, 42))
+              << ",\"clock\":" << (int)ReadAt<uint8_t>(e + 56)
+              << ",\"countdown\":" << (int)ReadAt<uint8_t>(e + 57) << "}";
+        }
+        o << "],\"display\":" << ((int)ReadAt<uint8_t>(base + (uintptr_t)FieldOffset("COnscreenTimer", "ClockOrCountersToDisplay", 336)) ? "true" : "false")
+          << ",\"freeze\":" << ((int)ReadAt<uint8_t>(base + (uintptr_t)FieldOffset("COnscreenTimer", "FreezeTimers", 337)) ? "true" : "false") << "}";
+        return o.str();
+    }
     if (cmd == "hud_text") {
         auto readStr = [](uintptr_t addr, int maxLen) {
             std::string out;
