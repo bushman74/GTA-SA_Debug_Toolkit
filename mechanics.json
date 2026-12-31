@@ -88,8 +88,8 @@
   "name": "Melee fighting styles and gym-unlocked moves",
   "category": "player",
   "status": "partial",
-  "notes": "Gym master mission starts verified; actual fight completion and learned fighting style/move verification remain pending.",
-  "evidence": "campaign_mechanics_mix.py 12/12 PASS: gym master missions 114/115/116 launch; disassembly confirms give_melee_attack_to_char grant path (styles 5/6/7) after master fights in GYMLS/GYMSF/GYMLV."
+  "notes": "Master sparring start and win-to-learn prompt verified; actually defeating trainer and learned melee style/move set remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch18: GYMLS/GYMSF high-muscle sparring starts after DPadRight with trainer attacks (player health 100.1->61.2 LS, 100.1->97.2 SF) and help to beat opponent to learn new moves."
  },
  {
   "id": "player.jetpack_parachute",
@@ -242,8 +242,8 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch17 roulette_confirm_sequence: after prompt+Triangle controls, 3 lshift bets + mouse_left click + space changed money 50000->49975->49976, stat MONEY_SPENT_GAMBLING(35) 0->24, and cleared help (controls exited); roulette_mouse_spin without space kept controls; slot stats 35 up to150; pool lshift+click+space clears controls.",
-  "notes": "Casino prompts/control UI, slot spend/stat, roulette bet chips+click+space completing a round (stat35=24, help cleared), pool bet/exit verified. Blackjack hand deal, slot payout, OTB bet/result remain pending."
+  "evidence": "campaign_mechanics_mix.py batch17-18: roulette lshift+click+space spent 24 with stat35 0->24 and cleared help; blackjack with 50000 money: prompt -> Triangle controls -> lshift money 50000->49998 -> mouse_left 49999 -> space clears controls help; slot spins stat35 up to150; pool lshift $1.",
+  "notes": "Casino prompts/controls, roulette bet sequence with stat35, blackjack bet/click/space sequence, slot spend/stat, pool bets verified. Hand outcomes/cards, roulette spin result, slot payout, OTB bet remain pending."
  },
  {
   "id": "activities.arcade",
@@ -266,8 +266,8 @@
   "name": "Burglary, loot, boxing/dance etc.",
   "category": "activities",
   "status": "gap",
-  "evidence": "campaign_mechanics_mix.py batch17 debug key 1/2 presses via key_set left player at (2489.8,-1665.5,13.7) health100.144 no event; previous Ganton lock z13.587 gave WASTED+0 loot; z14.6 no event; stats40/41 0.",
-  "notes": "Start/coords/timer/counter verified; successful house entry/loot and completion remain pending."
+  "evidence": "campaign_mechanics_mix.py batch18 two-stage approach: Ganton debug approach outside then lock coords led to health0/WASTED at ~5 s; SF/LV approach+lock stayed healthy 100.1 no event; stats40/41 0.",
+  "notes": "Mission, timer/counter UI, house coords verified; reliable interior entry/loot/steal remain pending."
  },
  {
   "id": "activities.homie_camera",
@@ -508,8 +508,8 @@
   "name": "All gym/martial-arts masters lessons (boxing, kung fu, etc.)",
   "category": "player",
   "status": "partial",
-  "notes": "All three master missions launch and accept/decline choice works; actual sparring turns and move-set awards remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch16: GYMLS/GYMLV DPadRight accept then repeated Cross presses (8 attempts) for 2.6 s leave help/health/flags unchanged (flags 0, health100.144)."
+  "notes": "All three master missions launch; high-muscle choice starts real trainer sparring with attack damage and win-to-learn prompt. Winning the spar and verifying move-set grant remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch18: with BODY_MUSCLE stat23=1000 and DPadRight accept, GYMLS trainer attacks player (health 100.1->79.4->66.8->61.2 over 10 samples) and shows help \"ПОБЕДИ СВОЕГО ПРОТИВНИКА, ЧТОБЫ УЗНАТЬ НОВЫЕ ДВИЖЕНИЯ!\"; GYMSF health drops 100.1->97.2; GYMLV health hits 0 (WASTED) then respawns 100."
  },
  {
   "id": "player.knife_sneak",
@@ -580,8 +580,8 @@
   "name": "Prostitute mechanics and interactions",
   "category": "phone",
   "status": "partial",
-  "notes": "Natural night population spawn and approach to 0.84 m verified; passenger entry/solicit task completion, service, money/health, jealousy/ostrich remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch16 prostitute pickup attempts near natural LS spawns (models 64/243): high-value cars 411/506 placed adjacent, prostitute approached to 0.84 m but never entered passenger seat in 11 s; natural spawn models 63/243/64 observed at night."
+  "notes": "Natural night spawn and approach verified; passenger entry/service remains pending.",
+  "evidence": "campaign_mechanics_mix.py batch18 prostitute_offer_wait: natural LS prostitute model243, car spawned at her coords and waited 20 s; passengers stayed empty, prostitute left radius."
  },
  {
   "id": "phone.gf_situations",
@@ -684,8 +684,8 @@
   "name": "Shooting range challenges and scores",
   "category": "activities",
   "status": "partial",
-  "notes": "Range entry, firing/reload cycles, target objects/attendant and shoot-at-coord HUD \"1\" observed; target health/score, round completion, pass/fail and rewards remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch17 shooting_range_task_shoot: after SHRANGE start, TASK_SHOOT_AT_COORD at gallery target (293.685,-19.555,1004.52) produced big HUD \"~s~1\" then \"~s~BZEPED!\" (RELOAD); target object health stayed 1000; earlier 40 shots produced 4 reload cycles."
+  "notes": "Range entry, target set, task-shoot HUD, firing/reload cycles verified; score/round completion and rewards pending.",
+  "evidence": "campaign_mechanics_mix.py batch18: 24 gallery target objects found; TASK_SHOOT_AT_COORD at target gave big \"~s~1\" then BZEPED!; clip stayed17 in those task-shot samples; 40 manual fire shots produced four reload cycles."
  },
  {
   "id": "activities.vehicle_schools",

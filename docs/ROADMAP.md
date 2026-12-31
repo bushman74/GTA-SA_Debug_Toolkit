@@ -506,3 +506,8 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 - Pool lshift+click+space clears controls; mouse click alone kept controls; slot/pool costs confirmed.
 - Shooting range TASK_SHOOT_AT_COORD at target coords produced big HUD "~s~1" then RELOAD (BZEPED!).
 - Dance counter DNC_001 index21184 active after arrow key presses; swim exit still y=-2050; burglary debug key_set didn't teleport; blackjack table prompt missed in that lane; towtruck unlock task had Python tool.state missing-call bug.
+
+## 2027-01-01 agile batch 18 (ports 68500-68511, 94 s)
+- GYMLS/GYMSF/GYMLV high-muscle (stat23=1000) + DPadRight starts real trainer sparring: LS player health 100.1->61.2 with win-to-learn help; SF 100.1->97.2; LV health0 WASTED then respawn 100.
+- Blackjack 50000: prompt -> controls -> lshift 50000->49998 -> mouse_left 49999 -> space clears controls help.
+- Ganton two-stage burglary approach -> WASTED at t5; SF/LV no event. Prostitute offer wait 20 s no passenger. Shooting range target task-shoot big "~s~1"/BZEPED!, clip unchanged.
