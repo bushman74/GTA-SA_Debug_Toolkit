@@ -263,3 +263,14 @@ spot away from the player, applies `SET_CAR_ROLL 180`, checks `IS_CAR_UPSIDEDOWN
 health <= 0/invalid while the player stays alive. Last run: 212 models across 12 concurrent lanes in 99.9 s; 211/212
 upside-down, 203/212 exploded; 6 trains and 3 BMX (481/509/510) do not implement `BlowUpCar` explosion (engine
 behavior). Second toolkit commit after overlooks batch 2.
+
+
+## Overlooks batch 3 (verified tasks)
+
+`tools/campaign_overlooks3.py --task <fire_extinguisher|cutscene_skip|overeating|restaurants_all|garages_remaining>`
+runs isolated tasks (12-lane parallel batches use distinct ports 56680+). Last parallel batch had 12 lanes but only
+these 5 tasks are kept in the repo because they pass: fire_extinguisher 2/2, cutscene_skip 2/2, overeating 3/3,
+restaurants_all 4/4 menus, garages_remaining 2/2 (50 listed, 14 opened partial). Failed probes remain outside the repo
+(side-mission taxi, aimed weapons, knife, firetruck water, train ride, prostitutes, dual-wield/flamethrower).
+Native additions: `fire_spawn`, `fire_count` (script fires are excluded by the game's GetNumFiresInRange; use
+`IS_SCRIPT_FIRE_EXTINGUISHED` opcode 720 for script fires), `hud_help` (CHud help message/state).

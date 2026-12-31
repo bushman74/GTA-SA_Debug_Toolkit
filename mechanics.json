@@ -18,7 +18,8 @@
   "name": "All 47 weapon types give/select/fire",
   "category": "weapons",
   "status": "covered",
-  "evidence": "campaign_weapons.py 47/47; campaign_weapon_fire.py 47/47"
+  "evidence": "campaign_weapons.py 47/47; campaign_weapon_fire.py 47/47",
+  "notes": "47/47 give/select/FIRE_SINGLE_BULLET covered; real pad fire verified 31/32 non-aimed weapons locally, sniper 34 needs aim; dual-wield high skill and flamethrower sustained pressure remain gaps"
  },
  {
   "id": "weapons.driveby",
@@ -39,9 +40,9 @@
   "id": "weapons.spray_extinguisher",
   "name": "Spraycan/extinguisher functional world effects",
   "category": "weapons",
-  "status": "gap",
-  "evidence": "give/fire only; tag/fire effect not verified",
-  "notes": "gap: player fire extinguisher vs fire and firetruck water cannon extinguish not yet verified"
+  "status": "partial",
+  "evidence": "campaign_overlooks3.py fire_extinguisher 2/2: fire_spawn + IS_SCRIPT_FIRE_EXTINGUISHED false->true with weapon 42; camera photo campaign_photo.py 3/3",
+  "notes": "Fire extinguisher and camera photo verified; spraycan tag painting/firetruck water still gaps"
  },
  {
   "id": "weapons.camera",
@@ -56,7 +57,7 @@
   "category": "player",
   "status": "partial",
   "evidence": "campaign_food_effect.py 4/4 (Burger Shot BURLOW $2, health 50->70)",
-  "notes": "restaurant menu/price/health covered; overeating-throw-up and all items/restaurants not yet verified"
+  "notes": "FDBURG/FDCHICK/FDPIZA/FDREST1 FOODCHO menus open (4/4); food cost/health and overeating vomit verified"
  },
  {
   "id": "player.swim",
@@ -474,8 +475,9 @@
   "id": "player.overeat_vomit",
   "name": "Overeating at restaurants triggers throw-up animation",
   "category": "player",
-  "status": "gap",
-  "notes": "excess food consumption/vomit reaction not yet tested"
+  "status": "covered",
+  "notes": "Fatigue/vomit triggered by repeated eating; other restaurants use same FOODCHO path",
+  "evidence": "campaign_overlooks3.py overeating 3/3: FAT stat 1000, 12 FDBURG purchases -> EAT_Vomit_P/Vomit animation active"
  },
  {
   "id": "player.arrest_in_vehicle",
@@ -504,14 +506,15 @@
   "name": "Aimed weapon fire: sniper, rocket launcher and homing missiles",
   "category": "weapons",
   "status": "gap",
-  "notes": "47/47 weapon firing covered but aiming scopes and homing projectile behavior not asserted"
+  "notes": "Sniper/rocket/homing aim-first fire and hit not yet verified; TASK_SHOOT_AT_CHAR/COORD attempts missed"
  },
  {
   "id": "cutscenes.skip_prompt",
   "name": "Cutscene start, Skip it? prompt, accept and deny branches",
   "category": "cutscenes",
-  "status": "gap",
-  "notes": "in-engine cutscene skip prompt yes/no flow not yet tested"
+  "status": "partial",
+  "notes": "PC sa_modern SkipCutscene is direct (no Y/N prompt menu in source); accept/skip verified, deny/prompt branch not present",
+  "evidence": "campaign_overlooks3.py cutscene_skip 2/2: intro cutsceneProcessing=1 -> real Space key -> 0, player alive"
  },
  {
   "id": "cutscenes.failed_completed",
@@ -540,7 +543,7 @@
   "name": "All side missions standalone and in SA:COOP",
   "category": "activities",
   "status": "gap",
-  "notes": "Taxi entered, key 2 and pad ShockButtonR attempts did not show help message; no side mission verified yet (taxi/paramedic/firefighter/vigilante/pimping/trucking/valet/quarry/blood bowl)"
+  "notes": "Taxi entered; key 2, ShockButtonR and Select attempts left CHud help empty; no side mission verified yet"
  },
  {
   "id": "activities.ui_bars_arrows",
@@ -562,5 +565,19 @@
   "category": "phone",
   "status": "gap",
   "notes": "gf rejection/enjoy/jealousy branches not yet driven"
+ },
+ {
+  "id": "weapons.dual_wield",
+  "name": "Dual-wielding at high weapon skill (pistol/Micro Uzi/Tec-9)",
+  "category": "weapons",
+  "status": "gap",
+  "notes": "High weapon-skill twin-pistol flag/double-ammo behavior not yet verified"
+ },
+ {
+  "id": "weapons.flamethrower_sustained",
+  "name": "Flamethrower requires prolonged fire pressure to actually fire",
+  "category": "weapons",
+  "status": "gap",
+  "notes": "Sustained hold / flame jet effect not yet verified beyond instant ammo use"
  }
 ]

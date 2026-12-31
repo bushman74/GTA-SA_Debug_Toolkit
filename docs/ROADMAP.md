@@ -106,10 +106,13 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [covered] 2026-12-31 explosion/rollover batch (12 concurrent lanes, `campaign_vehicle_explosions.py`): all 212
   vehicle models rolled 180 (211/212 upside-down; PCJ600 destroyed), 203/212 exploded/destroyed; 6 trains and 3 BMX are
   engine non-explodable (CBmx empty BlowUpCar override); Banshee rollover damage 1000->249. 12 lanes, 99.9 s, 0 stale.
-- [gap] Still pending from user list: all side missions standalone+COOP, headshots, overeating vomit, fire extinguisher/
-  firetruck water, cutscene skip, aimed weapons (sniper/rocket/homing), knife sneak, natural upside-down burn/explosion
-  timing per model, mission UI bars/arrows, failed/completed/fat-rejection cutscenes, prostitutes, gf rejection/enjoy/
-  jealousy, remaining 36 garages opening, train riding/derail, all particle effects, gym equipment, martial-arts masters.
+- [covered] 2026-12-31 batch 3 (`campaign_overlooks3.py` verified tasks): fire extinguisher 2/2; cutscene Space skip
+  2/2; overeating vomit 3/3; all four FD* restaurant FOODCHO menus open; garages reverified 50 listed/14 opened (partial).
+- [gap] Still pending from user list: all side missions standalone+COOP, headshots, firetruck water, cutscene Y/N prompt
+  (PC direct skip only), aimed weapons (sniper/rocket/homing), knife sneak, high-skill dual wield, flamethrower sustained
+  pressure, natural upside-down burn timing per model, mission UI bars/arrows, failed/completed/fat-rejection cutscenes,
+  prostitutes, gf rejection/enjoy/jealousy, remaining 36 garages opening, train riding/derail, all particle effects,
+  gym equipment, martial-arts masters.
 - [covered] Vehicle camera/view modes across all 212 vehicle models (12 parallel lanes, 212/212 PASS); includes special
   tank/Rhino 432, military helicopter Hunter 425, fire jet Hydra 520, firetruck 407, RC vehicles and fixed-camera trains.
 - [gap] Standalone and COOP side missions (taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry,

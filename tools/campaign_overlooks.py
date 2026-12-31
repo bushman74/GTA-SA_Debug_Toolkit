@@ -10,7 +10,7 @@ DEFAULT_DLL = Path(os.environ.get("GTA_TOOLKIT_DLL", str(Path(__file__).resolve(
 DEFAULT_GAME = Path(os.environ.get("GTA_TOOLKIT_GAME_DIR", "gta_sa"))
 DEFAULT_RUNTIME = Path(os.environ.get("GTA_TOOLKIT_RUNTIME", str(Path(__file__).resolve().parent.parent / "runtime")))
 
-def launch(port, game_dir, dll):
+def launch(port, game_dir, dll, skip_intro=True):
     last = None
     for attempt in range(2):
         pid = 0; client = None
@@ -38,14 +38,15 @@ def launch(port, game_dir, dll):
                 except Exception: pass
                 time.sleep(.3)
             else: raise RuntimeError("player not ready")
-            tool.wait_freeplay()
-            time.sleep(1.5)
-            for _ in range(4):
-                try: tool.skip_prologue()
-                except Exception: pass
-                time.sleep(.35)
-            tool.wait_freeplay(initial_wait=0.2, timeout=10)
-            time.sleep(.3)
+            if skip_intro:
+                tool.wait_freeplay()
+                time.sleep(1.5)
+                for _ in range(4):
+                    try: tool.skip_prologue()
+                    except Exception: pass
+                    time.sleep(.35)
+                tool.wait_freeplay(initial_wait=0.2, timeout=10)
+                time.sleep(.3)
             return pid, client, tool
         except Exception as e:
             last = repr(e)

@@ -169,6 +169,9 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   50 garages (14 opened); cloud/rain/fog values from `weather_get`; taxi side-mission trigger still unverified.
 - **All vehicle explosion/rollover batch (12 parallel lanes)**: `campaign_vehicle_explosions.py` — 212/212 rolled,
   203/212 exploded; 6 trains + 3 BMX are engine non-explodable; 99.9 s, no stale processes.
+- **Overlooks batch 3 verified**: `campaign_overlooks3.py` — fire extinguisher extinguished a real script fire (2/2),
+  intro cutscene skipped with real Space key (2/2), FAT=1000 + 12 FDBURG purchases triggered EAT_Vomit_P (3/3), all
+  4 FD* restaurants opened FOODCHO, 50 garages re-enumerated with 14 opened (partial).
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.
