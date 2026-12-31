@@ -98,6 +98,12 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
   and partner mission-marker teleport requests.
 
 ### User-requested overlooks (2026-12-31, added to mechanics.json)
+- [covered] 2026-12-31 CJ body stages (`campaign_cheat_specifics.py` body_slim/body_fat/body_buff): sack
+  cheat slots 38/36/37 set stats, clothes fat/strength and motion groups 54/55/56 (slim/fat/buff); native `body_state`.
+- [partial] 2026-12-31 named cheat specifics (9 lanes, 26.4 s): time-scale 1->0.5->0.25->0.5->1->2->4;
+  spawns Rhino 432/Hydra 520/Caddy 457; weather WMO 1/0/4/16/9; FLYINGCARS slot 48 function null (flag controllable).
+- [partial] 2026-12-31 gym equipment (`campaign_gym_equipment.py`, 4 lanes, 39.1 s): all menus; dumbbell/bench muscle
+  gain, bike stamina/fat; treadmill stuck at exercise start with no stat delta.
 - [covered] 2026-12-31 all FX systems (`campaign_fx_effects.py`, 12 lanes via dispatcher, 26.2 s): all 82 named
   FX_SYSTEM_DATA entries in models/effects.fxp spawned+played via native `fx_spawn`; 82/82 OK, pixel-level counts not asserted.
 - [partial] 2026-12-31 cheat effects (`campaign_cheat_effects.py`, 12 lanes via dispatcher, 44.7 s): all 92 cheat slots

@@ -1194,6 +1194,11 @@ int g_keyCount = 0;
 uintptr_t g_padUpdateAddr = 0;
 uint8_t g_padOriginal[14] = {};
 bool g_padHookInstalled = false;
+int g_padMacroMode = 0; // 1 tap Cross, 2 alternate Cross/Circle
+int g_padMacroStep = 0;
+int g_padMacroInterval = 45;
+uint32_t g_padMacroNext = 0;
+uint32_t g_padMacroEnd = 0;
 
 int KeyFieldOffset(const std::string& name) {
     int ascii = FieldOffset("CKeyboardState", "kAscii", 24);
@@ -1247,12 +1252,57 @@ void ApplyPadOverrides() {
         }
     }
 }
+void ApplyPadMacro() {
+    if (!g_padMacroMode) return;
+    uint32_t now = GetTickCount();
+    if (now >= g_padMacroEnd) {
+        g_padMacroMode = 0;
+        uintptr_t pad = PadPtr();
+        if (pad) {
+            for (int i = 0; i < kPadFieldCount; ++i) {
+                if (std::string(kPadFields[i].name) == "ButtonCross" || std::string(kPadFields[i].name) == "ButtonCircle") {
+                    int off = g_padFieldOff[i] ? g_padFieldOff[i] : FieldOffset("CControllerState", kPadFields[i].name, kPadFields[i].fallback);
+                    int16_t zero = 0;
+                    memcpy((void*)(pad + (uintptr_t)FieldOffset("CPad", "NewState", 0) + (uintptr_t)off), &zero, sizeof(zero));
+                }
+            }
+        }
+        return;
+    }
+    uintptr_t pad = PadPtr();
+    if (!pad) return;
+    int newOff = FieldOffset("CPad", "NewState", 0);
+    auto setBtn = [&](const char* name, int16_t val) {
+        for (int i = 0; i < kPadFieldCount; ++i) {
+            if (std::string(kPadFields[i].name) == name) {
+                int off = g_padFieldOff[i] ? g_padFieldOff[i] : FieldOffset("CControllerState", name, kPadFields[i].fallback);
+                memcpy((void*)(pad + (uintptr_t)newOff + (uintptr_t)off), &val, sizeof(val));
+                return;
+            }
+        }
+    };
+    if (now >= g_padMacroNext) {
+        g_padMacroNext = now + (uint32_t)g_padMacroInterval;
+        int states = (g_padMacroMode == 1) ? 2 : 4;
+        g_padMacroStep = (g_padMacroStep + 1) % states;
+    }
+    // step 0 = no button, 1 = Cross, 2 = no button, 3 = Circle
+    int16_t cross = 0, circle = 0;
+    if (g_padMacroMode == 1) cross = (g_padMacroStep == 1) ? 255 : 0;
+    else {
+        if (g_padMacroStep == 1) cross = 255;
+        else if (g_padMacroStep == 3) circle = 255;
+    }
+    setBtn("ButtonCross", cross);
+    setBtn("ButtonCircle", circle);
+}
 void __fastcall PadUpdateHook() {
     ApplyKeyOverridesToTemp();
     memcpy((void*)g_padUpdateAddr, g_padOriginal, sizeof(g_padOriginal));
     ((void (__cdecl*)())g_padUpdateAddr)();
     PadWriteJump();
     ApplyPadOverrides();
+    ApplyPadMacro();
 }
 void InstallPadHook() {
     if (g_padHookInstalled) return;
@@ -1684,6 +1734,25 @@ std::string HandleCommand(const std::string& request) {
     if (cmd == "menu_state") return MenuStateJson(true);
     if (cmd == "menu_screen_info") return MenuScreenInfoJson(gi("screen", -1));
     if (cmd == "pad_state") return PadStateJson();
+    if (cmd == "pad_macro") {
+        InstallPadHook();
+        std::string mode = arg("mode", "stop");
+        if (mode == "stop") {
+            g_padMacroMode = 0;
+            return "{\"ok\":true,\"stopped\":true}";
+        }
+        if (mode == "tap") g_padMacroMode = 1;
+        else if (mode == "alt") g_padMacroMode = 2;
+        else return ErrJson("pad_macro mode must be tap, alt or stop");
+        g_padMacroInterval = gi("interval", 45);
+        if (g_padMacroInterval < 10) g_padMacroInterval = 10;
+        uint32_t duration = (uint32_t)gi("duration", 15000);
+        g_padMacroStep = 0;
+        g_padMacroNext = GetTickCount();
+        g_padMacroEnd = g_padMacroNext + duration;
+        return std::string("{\"ok\":true,\"mode\":\"") + mode + "\",\"interval\":" + std::to_string(g_padMacroInterval) +
+               ",\"duration\":" + std::to_string(duration) + "}";
+    }
     if (cmd == "pad_set" || cmd == "pad_clear") {
         uintptr_t pad = PadPtr();
         if (!pad) return ErrJson("GetPad(0) unavailable");
@@ -1831,6 +1900,58 @@ std::string HandleCommand(const std::string& request) {
           << ",\"infrared_vision\":" << (ReadAt<uint8_t>(ir) ? "true" : "false")
           << ",\"heat_haze\":" << (ReadAt<uint8_t>(hh) ? "true" : "false") << "}";
         return o.str();
+    }
+    if (cmd == "timer_scale") {
+        uintptr_t ts = SymRelocated("?ms_fTimeScale@CTimer@@2MA");
+        if (!ts) return ErrJson("CTimer time scale symbol not found");
+        if (args.count("set")) WriteAt<float>(ts, gf("set", 1.0f));
+        float v = ReadAt<float>(ts);
+        return std::string("{\"ok\":true,\"scale\":") + JsonNum(v) + "}";
+    }
+    if (cmd == "cheat_active") {
+        int slot = gi("slot", -1);
+        if (slot < 0 || slot >= 92) return ErrJson("cheat slot out of range");
+        uintptr_t active = SymRelocated("?m_aCheatsActive@CCheat@@1PAEA");
+        if (!active) return ErrJson("cheat active array symbol not found");
+        if (args.count("set")) WriteAt<uint8_t>(active + (uintptr_t)slot, gi("set", 0) ? 1 : 0);
+        bool isActive = ReadAt<uint8_t>(active + (uintptr_t)slot) != 0;
+        return std::string("{\"ok\":true,\"slot\":") + std::to_string(slot) + ",\"active\":" + (isActive ? "true" : "false") + "}";
+    }
+    if (cmd == "body_state") {
+        auto getStat = reinterpret_cast<float(__fastcall*)(uint16_t)>(SymRelocated("?GetStatValue@CStats@@SAMG@Z"));
+        auto toLoad = reinterpret_cast<int(__fastcall*)()>(SymRelocated("?GetPlayerMotionGroupToLoad@CClothes@@SA?AW4AssocGroupId@@XZ"));
+        auto defLoad = reinterpret_cast<int(__fastcall*)()>(SymRelocated("?GetDefaultPlayerMotionGroup@CClothes@@SA?AW4AssocGroupId@@XZ"));
+        if (!getStat) return ErrJson("CStats GetStatValue symbol not found");
+        uintptr_t players = SymRelocated("?Players@CWorld@@2PAVCPlayerInfo@@A");
+        if (!players) players = SymRelocated("CWorld::Players");
+        void* ped = FindPlayerPedFn();
+        if (!ped || !players) return ErrJson("player not available");
+        uintptr_t cl = ReadAt<uintptr_t>(players + (uintptr_t)FieldOffset("CPlayerInfo", "PlayerPedData", 8) + (uintptr_t)FieldOffset("CPlayerPedData", "m_pClothes", 8));
+        float fatStat = getStat(21), muscleStat = getStat(23);
+        float clothesFat = cl ? ReadAt<float>(cl + (uintptr_t)FieldOffset("CPedClothesDesc", "m_fatStat", 112)) : 0.0f;
+        float clothesStrength = cl ? ReadAt<float>(cl + (uintptr_t)FieldOffset("CPedClothesDesc", "m_strengthStat", 116)) : 0.0f;
+        int motion = (int)ReadAt<int32_t>((uintptr_t)ped + (uintptr_t)FieldOffset("CPed", "m_motionAnimGroup", 1568));
+        int groupToLoad = toLoad ? toLoad() : -1;
+        int defaultGroup = defLoad ? defLoad() : -1;
+        const char* stage = "slim";
+        if (groupToLoad == 55) stage = "fat"; else if (groupToLoad == 56) stage = "buff";
+        float fatness = (fatStat - 200.0f) / 800.0f; if (fatness < 0.0f) fatness = 0.0f; if (fatness > 1.0f) fatness = 1.0f;
+        float strength = muscleStat / 1000.0f; if (strength < 0.0f) strength = 0.0f; if (strength > 1.0f) strength = 1.0f;
+        float normal = 1.0f - (fatness + strength); if (normal < 0.0f) normal = 0.0f;
+        std::ostringstream o;
+        o << "{\"ok\":true,\"fat\":" << JsonNum(fatStat) << ",\"muscle\":" << JsonNum(muscleStat)
+          << ",\"clothes_fat\":" << JsonNum(clothesFat) << ",\"clothes_strength\":" << JsonNum(clothesStrength)
+          << ",\"motion_group\":" << motion << ",\"group_to_load\":" << groupToLoad << ",\"default_group\":" << defaultGroup
+          << ",\"stage\":\"" << stage << "\",\"fatness\":" << JsonNum(fatness) << ",\"strength_ratio\":" << JsonNum(strength)
+          << ",\"normal\":" << JsonNum(normal) << "}";
+        return o.str();
+    }
+    if (cmd == "body_rebuild") {
+        auto rebuild = reinterpret_cast<void(__fastcall*)(void*, bool)>(SymRelocated("?RebuildPlayer@CClothes@@SAXPEAVCPlayerPed@@_N@Z"));
+        void* ped = FindPlayerPedFn();
+        if (!rebuild || !ped) return ErrJson("RebuildPlayer unavailable");
+        rebuild(ped, false);
+        return "{\"ok\":true}";
     }
     if (cmd == "stat_get" || cmd == "stat_set") {
         auto getStat = reinterpret_cast<float(__fastcall*)(uint16_t)>(SymRelocated("?GetStatValue@CStats@@SAMG@Z"));

@@ -355,3 +355,15 @@ models/effects.fxp and asserting every cheat's visual/particle effect.
 Native `fx_spawn name= x= y= z=` calls `?CreateFxSystem@FxManager_c@@...PEBDPEAURwV3d@@...` and
 `?PlayAndKill@FxSystem_c@@QEAAXXZ` via `g_fxMan`. `tools/campaign_fx_effects.py --task shard_0..shard_11` (12 lanes,
 26.2 s) parses all 82 `FILENAME/NAME` systems from `models/effects.fxp` and spawns each; 82/82 OK.
+
+
+## Gym equipment, body stages and named cheats
+
+- `campaign_gym_equipment.py` (4 lanes via `parallel_batch.py`, 39.1 s): real prompts + 10-option menus for GYMD/E/F/G;
+  dumbbells muscle 50->60 fat 200->198; bench muscle 50->65 fat 200->198; bike stamina 100->104 fat 200->192;
+  treadmill prompt/menu/state4+GYM_TREAD_WALK entered but stat delta not observed (partial). Native `pad_macro` drives
+  timed Cross / Cross-Circle input without per-frame RPC calls.
+- `campaign_cheat_specifics.py` (9 lanes, 26.4 s): SLOWITDOWN/SPEEDITUP 13/12 scale 1->0.5->0.25->0.5->1->2->4;
+  FAT/MUSCLE/SKINNY 36/37/38 -> body_state stages fat/buff/slim, motion groups 55/56/54, clothes fat/strength;
+  Tank 17->432, Hydra 50->520, Caddy 25->457; weather 6-10 -> WMO 1/0/4/16/9; FLYINGCARS slot 48 has_function=false;
+  native `cheat_active` toggles m_aCheatsActive[48].

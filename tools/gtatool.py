@@ -771,6 +771,22 @@ class Tool:
     def vision_state(self) -> dict:
         return self.c.request("vision_state")
 
+    def timer_scale(self, set: float | None = None) -> dict:
+        kw = {}
+        if set is not None: kw["set"] = set
+        return self.c.request("timer_scale", **kw)
+
+    def cheat_active(self, slot: int, set: int | None = None) -> dict:
+        kw = {"slot": int(slot)}
+        if set is not None: kw["set"] = int(set)
+        return self.c.request("cheat_active", **kw)
+
+    def body_state(self) -> dict:
+        return self.c.request("body_state")
+
+    def body_rebuild(self) -> dict:
+        return self.c.request("body_rebuild")
+
     def stat_get(self, index: int) -> dict:
         return self.c.request("stat_get", index=int(index))
 
@@ -847,6 +863,9 @@ class Tool:
 
     def key_clear(self) -> dict:
         return self.c.request("key_clear")
+    def pad_macro(self, mode: str = "stop", interval: int = 45, duration: int = 15000) -> dict:
+        return self.c.request("pad_macro", mode=mode, interval=int(interval), duration=int(duration))
+
     def pad_state(self) -> dict:
         return self.c.request("pad_state")
 

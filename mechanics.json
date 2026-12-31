@@ -115,16 +115,17 @@
   "id": "player.gym",
   "name": "Gym exercise stat progression (muscle/stamina)",
   "category": "player",
-  "status": "gap",
-  "evidence": "gym menu blocks GYM1_D/E/F/G covered, actual exercise/stat effect not yet",
-  "notes": "gym script/menu entry covered; all exercise machines and stat gains not yet tested"
+  "status": "partial",
+  "evidence": "campaign_gym_equipment.py via parallel_batch.py (4 lanes, 39.1 s): all 4 gym equipment prompts and 10-option menus (GYM1_D/E/F/G) open; dumbbells muscle 50->60 fat 200->198; bench muscle 50->65 fat 200->198; bike stamina 100->104 fat 200->192; treadmill prompt/menu and state 4 + GYM_TREAD_WALK entered but no stat delta observed in 9.5 s",
+  "notes": "Treadmill stat gain remains unverified (prompt/menu/exercise entry verified; state reset/animation checks may be truncating the workout in this test path); martial arts masters separate gap."
  },
  {
   "id": "player.stats",
   "name": "Player stat read/write API and progression checks",
   "category": "player",
   "status": "partial",
-  "evidence": "stat_get/stat_set native commands added; food/swim/progress uses stat framework not all stats"
+  "evidence": "stat_get/stat_set native commands added; food/swim/progress uses stat framework not all stats",
+  "notes": "Body stages now read via body_state (fat/muscle stats, clothes fat/strength, motion group 54 slim / 55 fat / 56 buff, body ratios)."
  },
  {
   "id": "vehicles.models",
@@ -285,8 +286,8 @@
   "name": "Cheats and progression/stat effects",
   "category": "stats",
   "status": "partial",
-  "evidence": "campaign_cheat_effects.py 12-lane shards: all 92 cheat slots invoked with player alive/recoverable; observable state changes captured for money/health/armour/weapon/weather/vision (e.g. THUGSARMOURY weapon+ammo, INEEDSOMEHELP health/armour/money, weather cheats, CRAZYTOWN vision); GOODBYECRUELWORLD self-kill expected",
-  "notes": "All 92 cheat slots invoke and produce identifiable state changes where applicable; all 82 effects.fxp FX systems spawned/played separately; every cheat visual side effect still not exhaustively asserted"
+  "evidence": "campaign_cheat_effects.py 12 lanes: all 92 slots invoked, recoverable; campaign_cheat_specifics.py 9 lanes, 26.4 s: SPEEDITUP/SLOWITDOWN time scale 1->0.5->0.25->0.5->1->2->4 (slot 13/12); FAT/MUSCLE/SKINNY slots 36/37/38 set stats/clothes and motion groups 55/56/54; vehicle spawn cheats slot 17 Tank=432, slot 50 Hydra=520, slot 25 Caddy=457; weather slots 6-10 force WMO ids 1/0/4/16/9; FLYINGCARS slot 48 reports has_function=false; cheat_active toggles its flag",
+  "notes": "All 92 slots invoke; named tests cover time scale, body stages, vehicle spawn, weather and flying-cars slot availability. Flying-cars effect via cheat function unavailable in m_aCheatFunctions (slot 48 null); full particle/side-effect matrix still partial."
  },
  {
   "id": "missions.story",
@@ -692,5 +693,21 @@
   "status": "covered",
   "notes": "Magnet crane verified. Player must be within 200 m for CRope::Update. The Doherty tower crane at -2080.44,296.46 is rope type 5 / hook 3054 DYN_WREKING_BALL: raise/lower works, no car pickup.",
   "evidence": "campaign_crane_control.py 12-lane batch: rope type 4 (CRANEDOCKS) at -1569.60,98.22 top z 42.49 with hook model 3053 INDUS_MAGNET; opcode 1949 sets control 1; ButtonSquare raised winch 0.50->0.725 and hook +11.22 m, ButtonCross lowered 0.50->0.274 and hook -11.33 m; car spawned under hook with WINCH_CAN_PICK_VEHICLE_UP picked up (carried=true)"
+ },
+ {
+  "id": "player.body_stages",
+  "name": "CJ body development stages: slim, average, fat, buff",
+  "category": "player",
+  "status": "covered",
+  "evidence": "campaign_cheat_specifics.py tasks body_slim/body_fat/body_buff via parallel_batch.py (3 lanes): SKINNY slot 38 -> fat=0 muscle=0 clothes fat=0 strength=0 motion_group 54; FAT slot 36 -> fat=1000 clothes_fat=1000 motion_group 55 stage fat; MUSCLE slot 37 -> muscle=1000 clothes_strength=1000 motion_group 56 stage buff; initial slim motion_group 54.",
+  "notes": "Native body_state reads CStats fat 21/muscle 23, CPedClothesDesc m_fatStat/m_strengthStat, CPed m_motionAnimGroup 1568 and CClothes group-to-load 54/55/56 with ratio metrics. Average stage shares slim group 54 below thresholds."
+ },
+ {
+  "id": "stats.cheat_flyingcars",
+  "name": "Flying cars cheat (CHITTYCHITTYBANGBANG / FLYINGCARS_CHEAT)",
+  "category": "stats",
+  "status": "partial",
+  "evidence": "campaign_cheat_specifics.py flyingcars lane: CCheat::m_aCheatFunctions slot 48 has_function=false (nullptr in cheat.cpp table), so invoking slot 48 cannot activate FLYINGCARS_CHEAT; native cheat_active slot=48 set=1 toggles m_aCheatsActive[48] false->true->false (flag controllable).",
+  "notes": "Underlying CAutomobile::ProcessFlyingCarStuff checks IsCheatActive(FLYINGCARS_CHEAT); actual car flight effect via flag not yet exercised. PC typed cheat has no function entry in this build."
  }
 ]

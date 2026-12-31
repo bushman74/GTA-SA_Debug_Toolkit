@@ -210,3 +210,10 @@ months/days/hours/minutes/seconds), `player_breath [set=]` (CPlayerInfo breath g
 `hud_text` returns CHud::m_Message, m_BigMessage[7], m_HelpMessage and m_HelpMessageState (used to verify HUD help/side-mission prompts).
 
 - `fx_spawn name= x= y= z=` — create and play-and-kill a named FX system from `models/effects.fxp` via `g_fxMan`.
+
+- `timer_scale [set=]` — read/write `CTimer::ms_fTimeScale`; `cheat_active slot= [set=]` — read/write
+  `CCheat::m_aCheatsActive[slot]`.
+- `body_state` — fat/muscle stats, clothes fat/strength, motion group 54 slim/55 fat/56 buff, group-to-load and ratios;
+  `body_rebuild` — call `CClothes::RebuildPlayer`.
+- `pad_macro mode=tap|alt|stop [interval=] [duration=]` — frame-scheduled Cross/Cross-Circle pad pulses for time-based
+  exercises without per-pulse RPC traffic.
