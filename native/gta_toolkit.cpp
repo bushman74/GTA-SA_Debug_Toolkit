@@ -3654,6 +3654,12 @@ std::string HandleCommand(const std::string& request) {
         sb.Op(0x036A).I(ph).I(gi("handle", -1));
         return RunHighLevelScript(sb, {});
     }
+    if (cmd == "warp_passenger") {
+        if (!p || ph < 0) return ErrJson("no player");
+        ScriptBuf sb;
+        sb.Op(0x0430).I(ph).I(gi("handle", -1)).I(gi("seat", 0));
+        return RunHighLevelScript(sb, {});
+    }
     if (cmd == "vehicle_info") {
         int handle = gi("handle", -1);
         uintptr_t v = VehicleFromHandle(handle);
@@ -3718,7 +3724,27 @@ std::string HandleCommand(const std::string& request) {
             ax[3] = ReadAt<float>(mat + (uintptr_t)mxy); ax[4] = ReadAt<float>(mat + (uintptr_t)myy); ax[5] = ReadAt<float>(mat + (uintptr_t)mzy);
             ax[6] = ReadAt<float>(mat + (uintptr_t)mxz); ax[7] = ReadAt<float>(mat + (uintptr_t)myz); ax[8] = ReadAt<float>(mat + (uintptr_t)mzz);
         }
-        o << "],\"physFlags\":" << physFlags << ",\"mass\":" << JsonNum(mass)
+        int canLean = 0;
+        if (p) {
+            static auto canLeanFn = reinterpret_cast<bool(__fastcall*)(const void*, void*)>(
+                SymRelocated("?CanPedLeanOut@CVehicle@@QEBA_NPEAVCPed@@@Z"));
+            if (canLeanFn) canLean = canLeanFn((const void*)v, p) ? 1 : 0;
+        }
+        int maxPass = (int)ReadAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_nMaxPassengers", 1508));
+        int numPass = (int)ReadAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_nNumPassengers", 1504));
+        uintptr_t drvPtr = ReadAt<uintptr_t>(v + (uintptr_t)FieldOffset("CVehicle", "pDriver", 1432));
+        int drvHandle = drvPtr ? GetPedRefFn((void*)drvPtr) : -1;
+        uintptr_t passBase = v + (uintptr_t)FieldOffset("CVehicle", "pPassengers", 1440);
+        o << "],\"max_passengers\":" << maxPass << ",\"num_passengers\":" << numPass
+          << ",\"can_lean_out\":" << canLean
+          << ",\"driver\":" << drvHandle << ",\"passengers\":[";
+        for (int i = 0; i < 8; ++i) {
+            if (i) o << ",";
+            uintptr_t pp = ReadAt<uintptr_t>(passBase + (uintptr_t)i * sizeof(uintptr_t));
+            o << (pp ? GetPedRefFn((void*)pp) : -1);
+        }
+        o << "]";
+        o << ",\"physFlags\":" << physFlags << ",\"mass\":" << JsonNum(mass)
           << ",\"moveSpeed\":[" << JsonNum(mvx) << "," << JsonNum(mvy) << "," << JsonNum(mvz) << "]"
           << ",\"turnSpeed\":[" << JsonNum(tvx) << "," << JsonNum(tvy) << "," << JsonNum(tvz) << "]"
           << ",\"axes\":{\"right\":[" << JsonNum(ax[0]) << "," << JsonNum(ax[1]) << "," << JsonNum(ax[2])

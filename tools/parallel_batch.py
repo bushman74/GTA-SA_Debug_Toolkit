@@ -37,7 +37,7 @@ def gta_pids():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--script", required=True, help="campaign script accepting --task/--port/--game-dir/--dll/--runtime")
-    ap.add_argument("--tasks", required=True, help="comma-separated distinct tasks (2..12 concurrent; no duplicate task unless --allow-shards)")
+    ap.add_argument("--tasks", required=True, help="comma-separated distinct tasks (12 concurrent minimum; no duplicate task unless --allow-shards)")
     ap.add_argument("--max-instances", type=int, default=MAX_INSTANCES)
     ap.add_argument("--base-port", type=int, default=56900)
     ap.add_argument("--timeout", type=float, default=150.0)
@@ -45,7 +45,7 @@ def main():
     ap.add_argument("--dll", default=str(DEFAULT_DLL))
     ap.add_argument("--sa-ini", default=str(DEFAULT_SA))
     ap.add_argument("--runtime", default=str(DEFAULT_RT))
-    ap.add_argument("--allow-single", action="store_true", help="explicit reason required in --reason for inherently single-client run")
+    ap.add_argument("--allow-single", action="store_true", help="explicit reason required in --reason for inherently single-client/exclusive run; normal batches must launch 12")
     ap.add_argument("--reason", default="", help="why fewer than 2 lanes are used / why a shard repeats")
     ap.add_argument("--allow-shards", action="store_true", help="allow duplicate base task for explicit sharded batches")
     args = ap.parse_args()
@@ -55,8 +55,12 @@ def main():
         raise SystemExit("no tasks")
     if len(tasks) > MAX_INSTANCES or len(tasks) > args.max_instances:
         raise SystemExit(f"{len(tasks)} lanes requested; hard cap is {min(MAX_INSTANCES, args.max_instances)}")
-    if len(tasks) < 2 and not args.allow_single:
-        raise SystemExit("single-lane launch refused: supply >=2 independent tasks or pass --allow-single --reason ... (multi-instance rule)")
+    target = min(MAX_INSTANCES, args.max_instances)
+    if len(tasks) < target and not args.allow_single:
+        raise SystemExit(f"{len(tasks)} lanes refused: 12 concurrent game instances is the absolute minimum batch size; "
+                         f"supply {target} distinct tasks/shards or pass --allow-single --reason ... for inherently exclusive work")
+    if args.allow_single and not args.reason.strip():
+        raise SystemExit("--allow-single requires a non-empty --reason")
     if len(set(tasks)) != len(tasks) and not args.allow_shards:
         raise SystemExit("duplicate tasks: use distinct activities or --allow-shards for explicit sharded groups")
     script = Path(args.script)

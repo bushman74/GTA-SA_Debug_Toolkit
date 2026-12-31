@@ -500,6 +500,9 @@ class Tool:
     def warp_vehicle(self, handle: int) -> dict:
         return self.c.request("warp_vehicle", handle=handle)
 
+    def warp_passenger(self, handle: int, seat: int = 0) -> dict:
+        return self.c.request("warp_passenger", handle=handle, seat=seat)
+
     def leave_vehicle(self) -> dict:
         return self.c.request("leave_vehicle")
 

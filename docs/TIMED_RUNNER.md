@@ -391,3 +391,19 @@ set_user_track). `campaign_radio_custom.py --task full` (single lane, reason: ex
 files, 25.0 s): scan/load stereo 44.1 kHz 8 s WAV from Documents\GTA San Andreas User Files\User Tracks, enter Banshee
 411, stop, start RS_MP3 (12), verify act/req TrackTypes USER (7), playing_track_type 7, track_length_ms 8000 and
 positive play_time. Test WAV and sa-ufiles.dat/sa-utrax.dat removed.
+
+
+## 2026-12-31 F4/radio, passengers, passenger drive-by, and late scope
+
+- `campaign_coop_voice.py`: **27/27 PASS** with SA:COOP 1b20066; F4 on foot/in-vehicle, partner radio notice and
+  driver station sync; root-cause fixes SA:COOP `7f0f618` (x64 Damage/BikeTyres offsets -> pPassengers corruption)
+  and `1b20066` (passenger pad retune notice).
+- `campaign_passengers.py` 12 lanes: all 212 vehicles spawned; 167 passenger-capable seat 0 pass, all non-bus/coach/
+  train seats pass; 45 no-seat skipped.
+- `campaign_passenger_driveby.py` 36 shards/3 batches of 12 lanes (ports 58300/58320/58340; 82.5/77.8/67.2 s):
+  212 models = 45 no seats + 21 CanPedLeanOut-blocked + 146 allowed x 3 SMG weapons = 438/438 shots consumed ammo;
+  0 failures; player seated/weapon matched throughout.
+- Late user scope gaps added to mechanics.json: `coop.four_seat_cars_four_clients` (4 instances for 4-seat cars),
+  `vehicles.special_truck_mechanisms`, `vehicles.rc_weapons_objects`, `missions.weed_burn`,
+  `vehicles.flat_tires_all`, `weapons.player_spray_extinguisher`, plus updated
+  `activities.vehicle_schools`/`activities.shooting_range`.

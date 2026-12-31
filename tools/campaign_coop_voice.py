@@ -389,12 +389,96 @@ def main():
         h_after_partner_send = data(host.request("state")).get("chat_lines", 0)
         p_after_partner_send = data(partner.request("state")).get("chat_lines", 0)
         host.request("chat_close"); partner.request("chat_close")
-        res["notes"] = {"partner_player_ready": bool(ps.get("player_ready") and ps.get("in_game")),
-                        "partner_in_shared_world": partner_in_shared, "host_in_shared_world": host_in_shared,
-                        "chat_lines": {"host_before": h_before, "partner_after_host_send": p_after_host_send,
-                                       "host_after_host_send": h_after_host_send,
-                                       "host_after_partner_send": h_after_partner_send,
-                                       "partner_after_partner_send": p_after_partner_send}}
+# ---- SA:COOP F4 skins menu (on foot), F4 in vehicle HUD error and partner radio under host driver ----
+        res["notes"] = {}
+        h_cur = data(host.request("state")); p_cur = data(partner.request("state"))
+        f4_open = host.request("skins_toggle"); time.sleep(0.35)
+        f4_open_state = data(host.request("state"))
+        f4_close = host.request("skins_toggle"); time.sleep(0.35)
+        f4_close_state = data(host.request("state"))
+        res["steps"]["f4_on_foot"] = {"open": f4_open, "open_state": f4_open_state, "close": f4_close, "close_state": f4_close_state}
+        hx, hy, hz = float(h_cur.get("x", 0)), float(h_cur.get("y", 0)), float(h_cur.get("z", 0))
+        spawn_v = host.request(f"spawn_vehicle 411 {hx + 5.0} {hy} {hz}")
+        veh_h = int(spawn_v.get("handle", -1) or -1)
+        if veh_h >= 0:
+            host.request(f"warp_vehicle {veh_h}")
+            deadline = time.time() + 6
+            while time.time() < deadline:
+                h_cur = data(host.request("state"))
+                if h_cur.get("in_vehicle"): break
+                time.sleep(0.25)
+        h_before_f4 = data(host.request("state"))
+        chat_before_vehicle = int(h_before_f4.get("chat_lines", 0) or 0)
+        veh_skin_toggle = host.request("skins_toggle"); time.sleep(0.4)
+        h_after_vehicle_toggle = data(host.request("state"))
+        time.sleep(0.5)
+        h_alive_vehicle = data(host.request("state"))
+        veh_skin_wear = host.request("skins_wear item=7"); time.sleep(0.25)
+        h_after_vehicle_wear = data(host.request("state"))
+        res["steps"]["f4_in_vehicle_error"] = {"toggle": veh_skin_toggle, "before": h_before_f4,
+                                       "after_toggle": h_after_vehicle_toggle, "after_wait": h_alive_vehicle,
+                                       "wear_attempt": veh_skin_wear, "after_wear": h_after_vehicle_wear}
+        partner.request(f"teleport {hx - 3.5} {hy} {hz}")
+        time.sleep(0.6)
+        find_v = {}
+        deadline = time.time() + 8
+        while time.time() < deadline:
+            find_v = partner.request(f"find_vehicle 411 {hx} {hy} 45")
+            if int(find_v.get("handle", -1) or -1) >= 0: break
+            time.sleep(0.4)
+        p_veh = int(find_v.get("handle", -1) or -1)
+        p_enter = partner.request("try_passenger") if p_veh >= 0 else {"ok": False, "error": "no vehicle"}
+        deadline = time.time() + 10
+        p_in = h_in = {}
+        while time.time() < deadline:
+            p_in = data(partner.request("state")); h_in = data(host.request("state"))
+            if p_in.get("in_vehicle") and h_in.get("in_vehicle"): break
+            time.sleep(0.3)
+        time.sleep(2.5)
+        h_radio0 = host.request("radio_probe"); p_radio0 = partner.request("radio_probe")
+        deadline = time.time() + 8
+        while time.time() < deadline:
+            if int(h_radio0.get("requested_station", -2)) == int(p_radio0.get("requested_station", -99)): break
+            time.sleep(0.6); h_radio0 = host.request("radio_probe"); p_radio0 = partner.request("radio_probe")
+        p_chat_before = int(data(partner.request("state")).get("chat_lines", 0) or 0)
+        partner.request("pad_set DPadUp=255"); time.sleep(0.2); partner.request("pad_clear"); time.sleep(0.8)
+        p_state_try = data(partner.request("state")); p_radio_try = partner.request("radio_probe")
+        h_state_try = data(host.request("state")); h_radio_try = host.request("radio_probe")
+        time.sleep(0.5)
+        p_alive_try = data(partner.request("state")); h_alive_try = data(host.request("state"))
+        h_before_driver = host.request("radio_probe")
+        host.request("pad_set DPadUp=255"); time.sleep(0.2); host.request("pad_clear"); time.sleep(3.5)
+        h_after_driver = host.request("radio_probe"); p_after_driver = partner.request("radio_probe")
+        res["steps"]["partner_radio_under_driver"] = {
+            "host_vehicle": veh_h, "find_vehicle": find_v, "partner_enter": p_enter, "partner_in": p_in, "host_in": h_in,
+            "host_radio0": h_radio0, "partner_radio0": p_radio0,
+            "partner_chat_before": p_chat_before, "partner_try_state": p_state_try, "partner_radio_try": p_radio_try,
+            "host_radio_try": h_radio_try, "partner_alive": p_alive_try, "host_alive": h_alive_try,
+            "driver_before": h_before_driver, "driver_after": h_after_driver, "partner_after_driver": p_after_driver}
+        f4_open_ok = bool(f4_open.get("handled") and f4_open.get("visible") and f4_open_state.get("skins_menu") and
+                  f4_close.get("handled") and not f4_close_state.get("skins_menu"))
+        f4_vehicle_ok = bool(veh_skin_toggle.get("handled") and not veh_skin_toggle.get("visible") and
+                     not h_after_vehicle_toggle.get("skins_menu") and
+                     int(h_after_vehicle_toggle.get("chat_lines", 0) or 0) > chat_before_vehicle and
+                     int(h_after_vehicle_toggle.get("chat_last_color", 0) or 0) == 0xFFFF6464 and
+                     bool(h_after_vehicle_toggle.get("chat_last")) and h_alive_vehicle.get("player_ready") and
+                     not veh_skin_wear.get("ok", False) and
+                     int(h_after_vehicle_wear.get("model", 0) or 0) == int(h_before_f4.get("model", 0) or 0))
+        partner_seated = bool(p_enter.get("ok") and p_in.get("in_vehicle") and h_in.get("in_vehicle"))
+        radio_message = str(p_state_try.get("chat_last", ""))
+        radio_blocked = bool(radio_message and ("Only the driver can change the station." in radio_message or
+                                        "Радио переключает только водитель." in radio_message))
+        partner_radio_ok = bool(partner_seated and int(p_chat_before or 0) < int(p_state_try.get("chat_lines", 0) or 0) and
+                        radio_blocked and p_radio_try.get("requested_station") == p_radio0.get("requested_station") and
+                        h_radio_try.get("requested_station") == h_radio0.get("requested_station") and
+                        p_alive_try.get("player_ready") and h_alive_try.get("player_ready") and
+                        p_alive_try.get("in_vehicle") and h_alive_try.get("in_vehicle"))
+        driver_sync_ok = bool(h_after_driver.get("requested_station") == p_after_driver.get("requested_station"))
+        res["notes"]["f4_on_foot"] = f4_open_ok
+        res["notes"]["f4_in_vehicle_error"] = f4_vehicle_ok
+        res["notes"]["partner_radio_under_driver"] = partner_radio_ok
+        res["notes"]["driver_radio_sync"] = driver_sync_ok
+        res["notes"]["partner_radio_message"] = radio_message
         checks = {
             "host_players_menu": bool(res["steps"]["host_state_players"].get("players_menu")),
             "host_gift_peer": res["steps"]["host_state_after_gift"].get("players_gift_to") == pid_partner,
@@ -419,6 +503,10 @@ def main():
             "host_chat_reaches_partner": p_after_host_send > p_before,
             "partner_chat_reaches_host": h_after_partner_send > h_after_host_send,
             "host_chat_echoed": h_after_host_send > h_before,
+            "f4_skins_menu_on_foot": f4_open_ok,
+            "f4_vehicle_hud_error_no_crash": f4_vehicle_ok,
+            "partner_radio_blocked_message": partner_radio_ok,
+            "driver_radio_sync_partner": driver_sync_ok,
         }
         res["checks"] = checks; res["ok"] = all(checks.values())
         res["ids"] = {"host": pid_host, "partner": pid_partner}

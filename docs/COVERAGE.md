@@ -99,3 +99,20 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Parachute | [x] | `campaign_parachute.py` **2/2 PASS**: weapon 46 slot 11 selected; fall from z141.6, fire deploys, 1 s descent 7.3 m, health 100.144. |
 
 | Vehicle door locks | [x] | `campaign_vehicle_lock.py` **1/1 PASS**: LOCK_CAR_DOORS states 2 -> 3 -> 4 -> 1 all reflected in `m_eDoorLockState`; car alarm/theft/impound still untested. |
+
+
+| All map/minimap icons | [x] | `campaign_map_icons.py`: 59/59 stock sprite blips on minimap, menu map legend 61 entries/all 5 groups. |
+| Gang wars all stages + gang areas | [x] | `campaign_gang_wars.py`: offensive 1..6->0, defensive 1..2->0, 53 zones mapped. |
+| Custom user-music radio | [x] | `campaign_radio_custom.py`: User Tracks WAV scan, RS_MP3 station 12, USER tracks (type 7) playback. |
+| SA:COOP F4 skin menu + vehicle HUD error | [x] | `campaign_coop_voice.py` 27/27 at SA:COOP 1b20066; on foot menu opens/closes; in vehicle red HUD error, no crash/model change. |
+| SA:COOP partner radio under remote driver | [x] | partner DPadUp shows one-time driver-only notice, station unchanged, no crash; driver DPadUp 6->7 syncs to partner. |
+| Passenger in all vehicles | [x] | `campaign_passengers.py` 12 lanes: 212 spawned; 167 passenger-capable seat 0 and all valid seats pass; 45 no-seat skipped. |
+| Passenger drive-by all allowed weapons | [x] | `campaign_passenger_driveby.py` 36 shards/3x12-lane waves: 146 allowed vehicles x (28/29/32) = 438/438 ammo-consuming shots; 21 blocked (CanPedLeanOut false); 45 no seats; 0 failures. |
+| Four-seat cars with 4 concurrent instances | [ ] | gap (new user request): launch 4 instances to fill driver+3 seats simultaneously. |
+| Special trucks/platform mechanics | [ ] | gap: rising rear platform truck, trampoline-trick truck, other special vehicle mechanisms. |
+| RC shooting + pick/drop objects | [ ] | gap. |
+| Weed plantation burn mission | [ ] | gap. |
+| Vehicle schools (driving/flying/boat/bike) | [ ] | gap. |
+| Shooting ranges | [ ] | gap. |
+| All cars flat tires | [ ] | gap. |
+| Player suffocation by spray can/extinguisher | [ ] | gap. |

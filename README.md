@@ -182,9 +182,9 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - **Trailers/tow/forklift (12 lanes)**: `parallel_batch.py` ran `campaign_vehicle_attach.py`; 10 trailer pairs attached and
   pulled (7 full pass), towtruck pulled a Banshee 11 m via script attach (real hoist pickup pending), forklift forks
   moved 0->592->0 (object lift not observed).
-- **Mandatory parallel dispatcher**: `tools/parallel_batch.py` launches up to 12 distinct campaign tasks concurrently over
-  distinct ports, prepares/restores `sa.ini`, enforces cleanup and writes a work table; single-lane batches are refused
-  unless explicitly justified.
+- **Mandatory parallel dispatcher**: `tools/parallel_batch.py` launches the absolute minimum of 12 distinct campaign
+  tasks concurrently over distinct ports (cap 12), prepares/restores `sa.ini`, enforces cleanup and writes a work table;
+  fewer than 12 lanes are refused unless an explicit `--allow-single --reason` covers inherently exclusive work.
 - **Vehicle controls (12 lanes)**: `campaign_vehicle_controls.py` — hydraulics bounce verified on 5 lowriders (0->504),
   packer ramp up movement, towtruck script-attach pull 11.73 m, forklift forks move (object knocked, not lifted); dock
   crane/real tow hoist pickup/headshot remain gaps; follow-up aim-solve batch verified sniper 34 (modes 7/53/30) and rocket 35 aimed hits.
@@ -201,8 +201,20 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - **FX systems (12 lanes)**: `campaign_fx_effects.py` spawned+played all 82 named effects from `effects.fxp` via native
   `fx_spawn` (26.2 s, 82/82 OK).
 - **Cheat effects (12 lanes)**: `campaign_cheat_effects.py` invokes all 92 cheat slots and records health/armour/money/
-  weapon/weather/vision/time changes; GOODBYECRUELWORLD self-kill is expected; effects.fxp has 109 FX systems not yet
-  exhaustively spawned.
+  weapon/weather/vision/time changes; GOODBYECRUELWORLD self-kill is expected; all 82 actual `effects.fxp` FX systems
+  were separately spawned/played by `campaign_fx_effects.py` (header count 109 is not the system count).
+- **Passengers (12 lanes)**: `campaign_passengers.py` — all 212 vehicle models spawned; 167 passenger-capable models
+  accept the player in seat 0 and all valid seats (bus/coach/train seat 0), 45 no-seat models skipped; native
+  `warp_passenger`, `vehicle_info.max_passengers/num_passengers/can_lean_out/driver/passengers`.
+- **Passenger drive-by (3x12-lane waves)**: `campaign_passenger_driveby.py` — 212 models; 45 no seats; 21 blocked by
+  `CanPedLeanOut`; 146 allowed models x SMG drive-by weapons 28/29/32 = 438/438 ammo-consuming shots, 0 failures.
+- **SA:COOP F4/radio/passenger crash**: `campaign_coop_voice.py` **27/27 PASS** after SA:COOP `7f0f618`/`1b20066`
+  fixed x64 Damage/BikeTyres offsets overwriting `pPassengers` and passenger radio notice; F4 menu on foot, red HUD
+  error in vehicle, partner radio blocked notice, host driver station 6->7 sync all pass.
+- **New scope pending (2026-12-31 late)**: four concurrent instances occupying large 4-seat cars; special trucks
+  (rising rear platform, trampoline trick truck); RC shooting and RC pick/drop-object missions; weed plantation burn
+  mission; driving/flying/boat/bike schools; shooting ranges; all cars flat tires; actual player spray can/extinguisher
+  suffocation. Tracked in `mechanics.json` and `docs/ROADMAP.md`.
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.

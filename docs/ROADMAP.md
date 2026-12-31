@@ -195,3 +195,37 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - Custom user-music radio folder; SA:COOP F4 skin changer on foot/in vehicle and HUD error no-crash;
   partner radio switch while another player is driver; passenger in all possible vehicles; passenger drive-by
   with all allowed weapons.
+
+
+## 2026-12-31 late additions and completed passenger/F4/radio work
+
+Completed and committed after the 17:00 scope:
+- `campaign_coop_voice.py` 27/27 PASS with SA:COOP 1b20066 (two clients): F4 skins menu on foot opens/closes; F4 in a
+  host-driven Infernus emits the red HUD chat error and does not crash/change model; skin wear rejected while seated;
+  partner station key shows the one-time driver-only chat notice while both stay on host station, no crash; host
+  station DPadUp 6->7 syncs to partner. SA:COOP fixes: `7f0f618` resolves CAutomobile::Damage / CBike::m_nWheelStatus
+  offsets on x64 (0x5A0 was CVehicle::pPassengers, corrupting partner passenger pointers and crashing camera);
+  `1b20066` reads passenger pad release edge for the radio notice.
+- `campaign_passengers.py` 12 lanes, 212 vehicles: 167 passenger-capable models all floor/seat 0 occupied and all
+  non-bus/coach/train seats verified; 45 no-seat models skipped. Bus 431/coach 437/trains seat 0 only (script seat
+  index mapping); multi-client four-seat simultaneous occupancy is a new gap.
+- `campaign_passenger_driveby.py` 36 shards in three 12-lane batches (ports 58300/58320/58340, 82.5/77.8/67.2 s wall):
+  212 models; 45 skipped; 21 CanPedLeanOut=false verified blocked; 146 allowed models x 3 SMG drive-by weapons
+  (Micro Uzi 28/MP5 29/Tec-9 32) = 438/438 shots consumed ammo, player stayed seated with matching weapon, 0 failures.
+  Fresh driver per model at a quiet airport base; cleanup uses 0x9C9 remove-from-car + task/health/position reset.
+- `tools/parallel_batch.py` rule: 12 instances is the absolute minimum for a batch (single-lane only with explicit
+  `--allow-single --reason` for inherently exclusive work).
+
+### New user scope added 2026-12-31 (late)
+- **At least 4 concurrent instances for large 4-seat cars** (driver + 3 passengers) to occupy/verify all four seats at
+  once with real multi-client/multi-instance play (`coop.four_seat_cars_four_clients`, gap).
+- **Special truck mechanics**: big truck with rising rear platform and the other truck that acts like a trampoline for a
+  trick, plus other special vehicle platform/ramp mechanics (`vehicles.special_truck_mechanisms`, gap).
+- **RC vehicles**: shooting weapons and RC missions that pick up/drop objects (`vehicles.rc_weapons_objects`, gap).
+- **Weed plantation burn mission** (`missions.weed_burn`, gap).
+- **All vehicle schools**: driving, flying, boat and bike schools (`activities.vehicle_schools`, gap).
+- **All shooting ranges** (`activities.shooting_range`, gap).
+- **All possible cars with flat/burst tires** (`vehicles.flat_tires_all`, gap).
+- **Actual players suffocating from spray can / fire extinguisher** (`weapons.player_spray_extinguisher`, gap).
+- Always update mechanics.json/ROADMAP/COVERAGE/TIMED_RUNNER/PROGRESS immediately on user additions or discoveries;
+  finish the current job before switching unless a fix/parallel workflow is mandatory.

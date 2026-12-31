@@ -42,7 +42,7 @@
   "category": "weapons",
   "status": "partial",
   "evidence": "campaign_overlooks3.py fire_extinguisher 2/2: fire_spawn + IS_SCRIPT_FIRE_EXTINGUISHED false->true with weapon 42; camera photo campaign_photo.py 3/3",
-  "notes": "Fire extinguisher and camera photo verified; spraycan tag painting/firetruck water still gaps"
+  "notes": "Fire extinguisher on fire and camera photo verified; spraycan tag painting/firetruck water remain gaps. Actual player suffocation tracked as weapons.player_spray_extinguisher."
  },
  {
   "id": "weapons.camera",
@@ -664,14 +664,14 @@
   "name": "Shooting range challenges and scores",
   "category": "activities",
   "status": "gap",
-  "notes": "Ammu-Nation shooting range scripts/challenges not yet tested"
+  "notes": "All shooting range challenges, scores and rewards (user re-requested 2026-12-31). Pending."
  },
  {
   "id": "activities.vehicle_schools",
   "name": "Driving, flying, boat and bike schools",
   "category": "activities",
   "status": "gap",
-  "notes": "School missions/lessons and licenses not yet tested"
+  "notes": "Driving, flying, boat and bike schools: all lessons, pass/fail states and licenses (user re-requested all schools 2026-12-31). Pending."
  },
  {
   "id": "activities.unique_collectibles",
@@ -739,32 +739,80 @@
   "id": "coop.skin_f4_vehicle_error",
   "name": "SA:COOP F4 skin changer on foot and in vehicle; HUD error must not crash",
   "category": "coop",
-  "status": "gap",
-  "evidence": "",
-  "notes": "New user scope 2026-12-31: F4 skins menu on foot, and in a vehicle the \"Get out of the vehicle first.\" error must display without crash."
+  "status": "covered",
+  "evidence": "campaign_coop_voice.py 27/27 PASS with SA:COOP 1b20066 (two clients): F4 on foot opens the skins menu (skins_menu true) and F4 closes it; in the host's Infernus F4 is handled, leaves skins_menu false, adds a Chinese/Russian HUD chat error (chat_last_color 0xFFFF6464) and the player stays alive with unchanged model; skins_wear while seated is refused. Root causes fixed in SA:COOP 7f0f618 (x64 Damage/BikeTyres offsets were overwriting pPassengers and crashing partner camera) and 1b20066 (passenger radio notice).",
+  "notes": "Both on-foot menu toggle and in-vehicle rejection path verified; chat error text observed in RU locale ('Сначала выйдите из транспорта.'), English string exists in code. SA:COOP test-only TestBot hooks under COOP_TESTBOT."
  },
  {
   "id": "coop.radio_driver_conflict",
   "name": "SA:COOP partner radio switch when another player is driver",
   "category": "coop",
-  "status": "gap",
-  "evidence": "",
-  "notes": "New user scope 2026-12-31: partner changing radio while another player drives must not crash/desync/misroute."
+  "status": "covered",
+  "evidence": "campaign_coop_voice.py 27/27 PASS at SA:COOP 1b20066: partner seated in host-driven Infernus presses DPadUp; partner receives one-time chat notice (only driver can change station), requested station remains 6 on both and no crash; host presses DPadUp and station changes 6->7 with partner following to 7 on radio_probe (car_radio true, mode 2).",
+  "notes": "Radio.cpp now reads the passenger's own pad release edge when skipping CheckForStationRetune, so the one-time notice appears while the station stays the driver's."
  },
  {
   "id": "vehicles.passengers_all",
   "name": "Player as passenger in literally all vehicles possible",
   "category": "vehicles",
-  "status": "gap",
-  "evidence": "",
-  "notes": "New user scope 2026-12-31: spawn/enter every vehicle model as passenger where a passenger seat exists."
+  "status": "covered",
+  "evidence": "campaign_passengers.py 12 parallel lanes (parallel_batch, 65.2 s wall): all 212 vehicles.ide models spawned; 167 models with m_nMaxPassengers>0 all accepted the player in passenger seat 0 (occupant handle verified at the seat); 45 models reported no passenger seats and were skipped (sports/planes/boats/RC/trailers/bicycles/forklift/tractor/combine/kart/etc.). For non-bus/coach/train models every seat 0..max-1 was tested and passed individually (110 one-seat, 48 three-seat, 6 five-seat, 2 eight-seat, 1 two-seat); bus 431, coach 437 and trains 449/537/538/569/570 tested seat 0 because their script seat indices are remapped/limited (bus/coach AddPassenger picks first free seat; train doors beyond first few rejected).",
+  "notes": "Single-player seat-by-seat verification complete. User addition 2026-12-31 requests at least four concurrent game instances for large 4-seat cars (driver+3 passengers) to fill all seats simultaneously; tracked separately as coop.four_seat_cars_four_clients."
  },
  {
   "id": "weapons.passenger_driveby_all",
   "name": "Passenger drive-by with all possible weapons per vehicle",
   "category": "weapons",
+  "status": "covered",
+  "evidence": "campaign_passenger_driveby.py run as 36 shards across three 12-lane parallel_batch waves (ports 58300/58320/58340; 82.5/77.8/67.2 s wall), 212 models total: 45 no-seat models skipped; 21 passenger-capable models had CanPedLeanOut false and correctly created no active drive-by task/consumed no ammo; 146 models with CanPedLeanOut true fired all three SMG-slot drive-by weapons Micro Uzi 28, MP5 29 and Tec-9 32 via TASK_DRIVE_BY (opcode 1811) and each shot consumed clip/ammo (438/438 weapon tests), player stayed in the vehicle with matching weapon type and alive, 0 failures.",
+  "notes": "Drive-by weapons per CPed::RemoveWeaponWhenEnteringVehicle and CVehicle::DoDriveByShootings are the SMG slot instant-hit weapons: 28 Micro Uzi, 29 MP5, 32 Tec-9. Vehicles pass CanPedLeanOut or are verified to reject the task. Driver path also tested by campaign_driveby.py. Each model spawns a fresh driver ped and target peds; airport runway location avoids traffic collisions; cleanup resets tasks/health/position."
+ },
+ {
+  "id": "coop.four_seat_cars_four_clients",
+  "name": "Large 4-seat cars with at least four concurrent game instances",
+  "category": "coop",
   "status": "gap",
   "evidence": "",
-  "notes": "New user scope 2026-12-31: passenger shooting from vehicles with every weapon the vehicle allows."
+  "notes": "User addition 2026-12-31: for cars with 4 seats total (driver + 3 passengers), launch at least 4 game instances and occupy/verify all four seats simultaneously (SA:COOP/TestBot or multi-instance toolkit), not only seat-by-seat single-player. Pending."
+ },
+ {
+  "id": "vehicles.special_truck_mechanisms",
+  "name": "Special truck mechanics: rising rear platform truck and trampoline-trick truck",
+  "category": "vehicles",
+  "status": "gap",
+  "evidence": "",
+  "notes": "User additions 2026-12-31: verify the big truck with an uprising back platform, the other truck that acts like a trampoline for a stunt, and any other special vehicle platform/ramp mechanics beyond Packer ramp basic movement (existing vehicles.packer_ramp partial). Pending."
+ },
+ {
+  "id": "vehicles.rc_weapons_objects",
+  "name": "RC vehicles firing weapons and picking up/dropping mission objects",
+  "category": "vehicles",
+  "status": "gap",
+  "evidence": "",
+  "notes": "User additions 2026-12-31: test RC vehicles that can shoot, and missions where RC toys pick up/drop objects (auction/mission crate dropping). Existing vehicles.rc covered only one RC drive plus camera/controls. Pending."
+ },
+ {
+  "id": "missions.weed_burn",
+  "name": "Burn the weed plantation mission",
+  "category": "missions",
+  "status": "gap",
+  "evidence": "",
+  "notes": "User addition 2026-12-31: verify the mission where a weed plantation must be burned (identify exact mission script, run to mission objective with flamethrower/vehicle if required, verify burn targets and completion). Pending."
+ },
+ {
+  "id": "vehicles.flat_tires_all",
+  "name": "Make all possible cars have flat/burst tires",
+  "category": "vehicles",
+  "status": "gap",
+  "evidence": "",
+  "notes": "User addition 2026-12-31: burst/flatten the tires of every possible vehicle model (cars/bikes/trucks/etc with tires) and verify tire state + behavior, separate from prior full-destruction/explosion tests. Pending."
+ },
+ {
+  "id": "weapons.player_spray_extinguisher",
+  "name": "Actual players suffocating from spray can or fire extinguisher",
+  "category": "weapons",
+  "status": "gap",
+  "evidence": "",
+  "notes": "User addition 2026-12-31: apply spray can and fire extinguisher to actual players (not just NPCs/objects) and verify suffocation/damage/health effects, including in SA:COOP if applicable. Pending."
  }
 ]
