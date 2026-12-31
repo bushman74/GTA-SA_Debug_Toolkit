@@ -1917,6 +1917,131 @@ std::string HandleCommand(const std::string& request) {
         bool isActive = ReadAt<uint8_t>(active + (uintptr_t)slot) != 0;
         return std::string("{\"ok\":true,\"slot\":") + std::to_string(slot) + ",\"active\":" + (isActive ? "true" : "false") + "}";
     }
+    if (cmd == "radar_state") {
+        uintptr_t traces = SymRelocated("?ms_RadarTrace@CRadar@@2PAUsRadarTrace@@A");
+        uintptr_t legList = SymRelocated("?MapLegendList@CRadar@@2PAFA");
+        uintptr_t legCount = SymRelocated("?MapLegendCounter@CRadar@@2GA");
+        if (!traces) return ErrJson("ms_RadarTrace symbol not found");
+        int stride = ClassSize("sRadarTrace", 48);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"traces\":[";
+        int first = 1, count = 0;
+        for (int i = 0; i < 175; ++i) {
+            uintptr_t t = traces + (uintptr_t)i * (uintptr_t)stride;
+            uint8_t flags = ReadAt<uint8_t>(t + 41);
+            uint8_t dispType = ReadAt<uint8_t>(t + 42);
+            int sprite = (int)ReadAt<int8_t>(t + 40);
+            int type = (dispType >> 2) & 0xF;
+            int display = dispType & 3;
+            bool tracking = (flags & 2) != 0;
+            if (!tracking && type == 0 && sprite == 0) continue;
+            if (!first) o << ","; first = 0; ++count;
+            int ref = (int)ReadAt<uint16_t>(t + 20);
+            o << "{\"index\":" << i << ",\"sprite\":" << sprite << ",\"type\":" << type
+              << ",\"display\":" << display << ",\"tracking\":" << (tracking ? "true" : "false")
+              << ",\"ref\":" << ref << ",\"colour\":" << ReadAt<uint32_t>(t + 0)
+              << ",\"scale\":" << (int)ReadAt<int16_t>(t + 28)
+              << ",\"x\":" << JsonNum(ReadAt<float>(t + 8)) << ",\"y\":" << JsonNum(ReadAt<float>(t + 12))
+              << ",\"z\":" << JsonNum(ReadAt<float>(t + 16)) << "}";
+        }
+        o << "],\"count\":" << count;
+        o << ",\"legend\":[";
+        int lc = legCount ? (int)ReadAt<uint16_t>(legCount) : 0;
+        for (int i = 0; i < lc && i < 175; ++i) { if (i) o << ","; o << (int)ReadAt<int16_t>(legList + (uintptr_t)i * 2); }
+        o << "],\"legend_count\":" << lc;
+        uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        bool displaying = false, prefLegend = false;
+        uint8_t groups = 0;
+        if (mgr) {
+            displaying = ReadAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "DisplayingMap", 85)) != 0;
+            prefLegend = ReadAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_PrefsShowLegend", 70)) != 0;
+            groups = ReadAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_bShowLegendGroup", 65));
+        }
+        o << ",\"displaying_map\":" << (displaying ? "true" : "false")
+          << ",\"prefs_show_legend\":" << (prefLegend ? "true" : "false")
+          << ",\"legend_groups\":[";
+        for (int i = 0; i < 5; ++i) { if (i) o << ","; o << (int)ReadAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_bShowLegendGroup", 65) + (uintptr_t)i); }
+        o << "]";
+        uintptr_t gangActive = SymRelocated("?bGangWarsActive@CGangWars@@2_NA");
+        uintptr_t gangState = SymRelocated("?State@CGangWars@@2HA");
+        uintptr_t gangBlip = SymRelocated("?RadarBlip@CGangWars@@2HA");
+        uintptr_t zonesRevealed = SymRelocated("?ZonesRevealed@CTheZones@@2IA");
+        o << ",\"gang_active\":" << ((gangActive && ReadAt<uint8_t>(gangActive)) ? "true" : "false")
+          << ",\"gang_state\":" << (gangState ? ReadAt<int32_t>(gangState) : -1)
+          << ",\"gang_radar_blip\":" << (gangBlip ? ReadAt<int32_t>(gangBlip) : -1)
+          << ",\"zones_revealed\":" << (zonesRevealed ? ReadAt<uint32_t>(zonesRevealed) : 0)
+          << "}";
+        return o.str();
+    }
+    if (cmd == "radar_spawn_all") {
+        void* pl = FindPlayerPedFn();
+        float px = args.count("x") ? gf("x", 0.0f) : 0.0f;
+        float py = args.count("y") ? gf("y", 0.0f) : 0.0f;
+        float pz = args.count("z") ? gf("z", 0.0f) : 0.0f;
+        if (!pl && !args.count("x")) return ErrJson("player not available");
+        if (pl && !args.count("x")) {
+            GetEntityPos(pl, px, py, pz, nullptr);
+        }
+        int spawned = 0, failed = 0;
+        for (int sprite = 5; sprite <= 63; ++sprite) {
+            int i = sprite - 5;
+            float x = px - 54.0f + (float)(i % 10) * 12.0f;
+            float y = py + 8.0f + (float)(i / 10) * 9.0f;
+            ScriptBuf sb;
+            sb.Op(680).F(x).F(y).F(pz + 1.0f).I(sprite).Out(0);
+            ScriptResult r = RunScriptBytes(sb.code, false);
+            if (r.ok) ++spawned; else ++failed;
+        }
+        ScriptBuf arrow;
+        arrow.Op(394).F(px + 4.0f).F(py + 70.0f).F(pz + 1.0f).Out(0);
+        ScriptResult ar = RunScriptBytes(arrow.code, false);
+        std::ostringstream o;
+        o << "{\"ok\":" << ((spawned == 59) ? "true" : "false") << ",\"spawned\":" << spawned
+          << ",\"failed\":" << failed << ",\"arrow\":" << (ar.ok ? "true" : "false") << "}";
+        return o.str();
+    }
+    if (cmd == "radar_legend_all") {
+        uintptr_t legList = SymRelocated("?MapLegendList@CRadar@@2PAFA");
+        uintptr_t legCount = SymRelocated("?MapLegendCounter@CRadar@@2GA");
+        if (!legList || !legCount) return ErrJson("map legend symbols not found");
+        std::vector<int16_t> entries;
+        entries.push_back(3); // MAP_HERE
+        for (int s = 5; s <= 63; ++s) entries.push_back((int16_t)s);
+        for (int a = -1; a >= -5; --a) entries.push_back((int16_t)a);
+        int n = (int)entries.size();
+        for (int i = 0; i < 175; ++i) WriteAt<int16_t>(legList + (uintptr_t)i * 2, i < n ? entries[(size_t)i] : 0);
+        WriteAt<uint16_t>(legCount, (uint16_t)n);
+        uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        if (mgr) {
+            WriteAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_PrefsShowLegend", 70), 1);
+            for (int i = 0; i < 5; ++i) WriteAt<uint8_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_bShowLegendGroup", 65) + (uintptr_t)i, 1);
+        }
+        return std::string("{\"ok\":true,\"legend_count\":") + std::to_string(n) + "}";
+    }
+    if (cmd == "radar_clear") {
+        uintptr_t traces = SymRelocated("?ms_RadarTrace@CRadar@@2PAUsRadarTrace@@A");
+        uintptr_t legList = SymRelocated("?MapLegendList@CRadar@@2PAFA");
+        uintptr_t legCount = SymRelocated("?MapLegendCounter@CRadar@@2GA");
+        if (!traces) return ErrJson("ms_RadarTrace symbol not found");
+        int stride = ClassSize("sRadarTrace", 48);
+        int cleared = 0;
+        for (int i = 0; i < 175; ++i) {
+            uintptr_t t = traces + (uintptr_t)i * (uintptr_t)stride;
+            uint8_t flags = ReadAt<uint8_t>(t + 41);
+            if ((flags & 2) != 0) {
+                uint8_t nf = (uint8_t)(flags & ~2);
+                WriteAt<uint8_t>(t + 41, nf);
+                WriteAt<int8_t>(t + 40, 0);
+                WriteAt<uint8_t>(t + 42, 0);
+                WriteAt<uint32_t>(t + 0, 0);
+                WriteAt<uint16_t>(t + 20, 0);
+                ++cleared;
+            }
+        }
+        if (legCount) WriteAt<uint16_t>(legCount, 0);
+        if (legList) for (int i = 0; i < 175; ++i) WriteAt<int16_t>(legList + (uintptr_t)i * 2, 0);
+        return std::string("{\"ok\":true,\"cleared\":") + std::to_string(cleared) + "}";
+    }
     if (cmd == "body_state") {
         auto getStat = reinterpret_cast<float(__fastcall*)(uint16_t)>(SymRelocated("?GetStatValue@CStats@@SAMG@Z"));
         auto toLoad = reinterpret_cast<int(__fastcall*)()>(SymRelocated("?GetPlayerMotionGroupToLoad@CClothes@@SA?AW4AssocGroupId@@XZ"));

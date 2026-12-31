@@ -781,6 +781,22 @@ class Tool:
         if set is not None: kw["set"] = int(set)
         return self.c.request("cheat_active", **kw)
 
+    def radar_state(self) -> dict:
+        return self.c.request("radar_state")
+
+    def radar_spawn_all(self, x: float | None = None, y: float | None = None, z: float | None = None) -> dict:
+        kw = {}
+        if x is not None: kw["x"] = x
+        if y is not None: kw["y"] = y
+        if z is not None: kw["z"] = z
+        return self.c.request("radar_spawn_all", **kw)
+
+    def radar_legend_all(self) -> dict:
+        return self.c.request("radar_legend_all")
+
+    def radar_clear(self) -> dict:
+        return self.c.request("radar_clear")
+
     def body_state(self) -> dict:
         return self.c.request("body_state")
 

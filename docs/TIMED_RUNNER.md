@@ -367,3 +367,11 @@ Native `fx_spawn name= x= y= z=` calls `?CreateFxSystem@FxManager_c@@...PEBDPEAU
   FAT/MUSCLE/SKINNY 36/37/38 -> body_state stages fat/buff/slim, motion groups 55/56/54, clothes fat/strength;
   Tank 17->432, Hydra 50->520, Caddy 25->457; weather 6-10 -> WMO 1/0/4/16/9; FLYINGCARS slot 48 has_function=false;
   native `cheat_active` toggles m_aCheatsActive[48].
+
+
+## Map/minimap all icons
+
+Native `radar_state`, `radar_spawn_all`, `radar_legend_all`, `radar_clear`. `campaign_map_icons.py --task
+menu_map|minimap|clear_cycle|legend_only` (parallel dispatcher): all 59 stock sprite ids 5..63 spawned with
+`BLIPDISPLAY_BOTH`; minimap sees 59 tracking sprites; menu screen 5 legend has 61 entries containing all 59 icons with
+all 5 legend groups true; clear/respawn cycle passes.

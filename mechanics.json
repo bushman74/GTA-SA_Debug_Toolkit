@@ -714,9 +714,9 @@
   "id": "world.map_icons_all",
   "name": "All map/mini-map icons forced visible (menu map + radar)",
   "category": "world",
-  "status": "gap",
-  "evidence": "",
-  "notes": "New user scope 2026-12-31: enumerate all radar sprite icons and force them onto the minimap and menu-map legend."
+  "status": "covered",
+  "evidence": "campaign_map_icons.py via parallel_batch.py: menu_map/minimap 2 lanes 30.0 s + clear_cycle/legend_only earlier pass; native radar_spawn_all spawns all 59 sprite blips (RADAR_SPRITE_AIRYARD..SPRAY ids 5..63) via CRadar SetCoordBlip script commands with BLIPDISPLAY_BOTH plus arrow coord; minimap lane sees all 59 tracking sprites; menu map screen 5 sees all 59 sprites in legend (61 entries incl MAP_HERE), legend groups 1,1,1,1,1, prefs legend true; radar_legend_all forces all 65 icons incl arrows, radar_clear clears 104 traces/legend and respawn works.",
+  "notes": "All 59 stock radar sprite icons forced visible on minimap and menu map; all arrow categories can be forced with radar_legend_all; actual pixel rendering not screenshot-diffed but blip/legend/draw state verified with map screen active."
  },
  {
   "id": "world.radio_custom",

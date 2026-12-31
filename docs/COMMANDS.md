@@ -217,3 +217,6 @@ months/days/hours/minutes/seconds), `player_breath [set=]` (CPlayerInfo breath g
   `body_rebuild` — call `CClothes::RebuildPlayer`.
 - `pad_macro mode=tap|alt|stop [interval=] [duration=]` — frame-scheduled Cross/Cross-Circle pad pulses for time-based
   exercises without per-pulse RPC traffic.
+
+- `radar_state`, `radar_spawn_all [x= y= z=]`, `radar_legend_all`, `radar_clear` — inspect/force all 59 radar icon
+  sprites plus arrows, legend entries and menu-map legend groups.
