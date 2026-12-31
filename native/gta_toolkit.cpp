@@ -3315,6 +3315,7 @@ std::string HandleCommand(const std::string& request) {
         if (!poolSym) poolSym = SymRelocated("CPools::ms_pObjectPool");
         uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
         bool valid = false; int model = 0; float health = 0.0f; uint32_t flags = 0;
+        float ox = 0.0f, oy = 0.0f, oz = 0.0f;
         if (pool && objHandle >= 0) {
             uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
             uintptr_t fmap = ReadAt<uintptr_t>(pool + 8);
@@ -3324,13 +3325,15 @@ std::string HandleCommand(const std::string& request) {
                 valid = true;
                 uintptr_t obj = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CCutsceneObject", 536);
                 model = FieldInt((void*)obj, "CEntity", "m_nModelIndex", 46) & 0xFFFF;
+                GetEntityPos((void*)obj, ox, oy, oz, nullptr);
                 health = ReadAt<float>(obj + (uintptr_t)FieldOffset("CObject", "m_fHealth", 432));
                 flags = ReadAt<uint32_t>(obj + (uintptr_t)FieldOffset("CObject", "m_nObjectFlags", 412));
             }
         }
         std::ostringstream o;
         o << "{\"ok\":true,\"valid\":" << (valid ? "true" : "false") << ",\"handle\":" << objHandle
-          << ",\"model\":" << model << ",\"health\":" << JsonNum(health) << ",\"flags\":" << flags << "}";
+          << ",\"model\":" << model << ",\"health\":" << JsonNum(health) << ",\"flags\":" << flags
+          << ",\"x\":" << JsonNum(ox) << ",\"y\":" << JsonNum(oy) << ",\"z\":" << JsonNum(oz) << "}";
         return o.str();
     }
     if (cmd == "object_cycle") {
