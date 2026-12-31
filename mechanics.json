@@ -40,7 +40,8 @@
   "name": "Spraycan/extinguisher functional world effects",
   "category": "weapons",
   "status": "gap",
-  "evidence": "give/fire only; tag/fire effect not verified"
+  "evidence": "give/fire only; tag/fire effect not verified",
+  "notes": "gap: player fire extinguisher vs fire and firetruck water cannon extinguish not yet verified"
  },
  {
   "id": "weapons.camera",
@@ -55,7 +56,7 @@
   "category": "player",
   "status": "partial",
   "evidence": "campaign_food_effect.py 4/4 (Burger Shot BURLOW $2, health 50->70)",
-  "notes": "other restaurant/drink items and weight stat not covered"
+  "notes": "restaurant menu/price/health covered; overeating-throw-up and all items/restaurants not yet verified"
  },
  {
   "id": "player.swim",
@@ -63,7 +64,7 @@
   "category": "player",
   "status": "partial",
   "evidence": "campaign_swim.py 3/3 (ocean swim z -0.197; LCtrl+W dive z -2.47; Swim_Glide)",
-  "notes": "surfacing, oxygen/drowning damage, entry/exit still gaps"
+  "notes": "surface, dive, swim animation/health covered; drowning/oxygen damage, entry/exit and underwater routes still gaps"
  },
  {
   "id": "player.sprint_stamina",
@@ -84,7 +85,8 @@
   "id": "player.melee_styles",
   "name": "Melee fighting styles and gym-unlocked moves",
   "category": "player",
-  "status": "gap"
+  "status": "gap",
+  "notes": "fighting styles/martial arts masters lessons and knife sneak attack not yet tested"
  },
  {
   "id": "player.jetpack_parachute",
@@ -105,7 +107,7 @@
   "name": "Busted/arrest flow and police station respawn",
   "category": "player",
   "status": "covered",
-  "notes": "user requested explicitly",
+  "notes": "busted on foot covered (campaign_arrest 3/3); arrest while in a vehicle still gap",
   "evidence": "campaign_arrest.py 3/3 PASS (wanted 2 + cop arrest -> police station respawn, $200 fine, weapon removed)"
  },
  {
@@ -113,7 +115,8 @@
   "name": "Gym exercise stat progression (muscle/stamina)",
   "category": "player",
   "status": "gap",
-  "evidence": "gym menu blocks GYM1_D/E/F/G covered, actual exercise/stat effect not yet"
+  "evidence": "gym menu blocks GYM1_D/E/F/G covered, actual exercise/stat effect not yet",
+  "notes": "gym script/menu entry covered; all exercise machines and stat gains not yet tested"
  },
  {
   "id": "player.stats",
@@ -134,14 +137,15 @@
   "name": "Vehicle explosion destroys car and damages nearby ped",
   "category": "vehicles",
   "status": "covered",
-  "evidence": "campaign_core_hazards.py 3/3 PASS"
+  "evidence": "campaign_core_hazards.py 3/3 PASS",
+  "notes": "EXPLODE_CAR + nearby ped damage covered; rollover explosions, all vehicle models and vehicles into water remain gaps"
  },
  {
   "id": "vehicles.services",
   "name": "Pay'n'Spray, car wash, repair, damage stages, hydraulics, towing, impound",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Pay n Spray covered; remaining services still to test",
+  "notes": "Pay n Spray, hydraulics install/query, door lock covered; car wash, bounce control, towing, alarm, impound remain gaps",
   "evidence": "campaign_paynspray.py 2/2 (respray repair 400->1000, $100, colour 1->123), campaign_hydraulics.py 2/2 (install/query), campaign_vehicle_lock.py 1/1 (door lock states 2/3/4/1); car wash/bounce/damage stages/towing/impound/alarm still gaps"
  },
  {
@@ -208,7 +212,8 @@
   "name": "Natural girlfriend MOB_GF incoming call, answer and animations",
   "category": "phone",
   "status": "covered",
-  "evidence": "campaign_gf_phone.py 6/6 PASS"
+  "evidence": "campaign_gf_phone.py 6/6 PASS",
+  "notes": "MOB_GF call/answer covered; date/meeting/sex progression and gf situation branches remain gaps"
  },
  {
   "id": "phone.missions_debt",
@@ -221,7 +226,8 @@
   "id": "phone.gf_dates",
   "name": "Girlfriend gf_date/gf_meeting/gf_sex progression and six girlfriends",
   "category": "activities",
-  "status": "gap"
+  "status": "gap",
+  "notes": "gf_date/gf_meeting/gf_sex natural progression not yet driven"
  },
  {
   "id": "activities.casino",
@@ -243,7 +249,7 @@
   "name": "Races, tournaments and side missions (taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry, blood bowl)",
   "category": "activities",
   "status": "gap",
-  "notes": "user requested races/side activities explicitly"
+  "notes": "user requested side jobs/races: taxi/paramedic/firefighter/vigilante/pimping/trucking/valet/quarry/blood bowl; none exercised yet"
  },
  {
   "id": "activities.burglary",
@@ -277,7 +283,8 @@
   "name": "Cheats and progression/stat effects",
   "category": "stats",
   "status": "partial",
-  "evidence": "campaign_cheats.py 92/92 triggered; effects beyond activation list not all verified"
+  "evidence": "campaign_cheats.py 92/92 triggered; effects beyond activation list not all verified",
+  "notes": "all 92 cheat slots invoked/alive; actual effect assertions (weather/time/effects) and hidden debug cheats remain gaps"
  },
  {
   "id": "missions.story",
@@ -306,14 +313,14 @@
   "category": "coop",
   "status": "covered",
   "evidence": "campaign_coop_menus 11/11; campaign_coop_voice 19/19 (host+partner shared world, real money+weapon gifts, chat both ways, voice strip targets/percentages); PR #254",
-  "notes": "skin/emote effects and actual voice-packet audio path remain gaps"
+  "notes": "skin/emote effects now covered; actual voice-packet audio and four-client menu interactions remain gaps"
  },
  {
   "id": "coop.gift_transfer",
   "name": "Actual money/weapon gift transfer confirmed by peer receipt",
   "category": "coop",
   "status": "covered",
-  "notes": "Weapon gift used full-stack transfer via real Submit path",
+  "notes": "Money partial/full transfer and whole pistol transfer verified via real network",
   "evidence": "campaign_coop_voice 19/19: host sent $125 (1000->875), partner received $125 (0->125); host pistol 167 rounds removed, partner received type 22 ammo>=150"
  },
  {
@@ -321,7 +328,7 @@
   "name": "Two-client partner fully joining host shared world",
   "category": "coop",
   "status": "covered",
-  "notes": "Host world upload required waiting for intro mission then skip_prologue before partner join",
+  "notes": "Partner joined shared host world after host intro clearance; COOP side missions/teleport requests still gaps",
   "evidence": "campaign_coop_voice 19/19: after host prologue clear, partner flow_phase 5 with player_ready/in_game/in_shared_world/in_host_world true"
  },
  {
@@ -329,7 +336,7 @@
   "name": "Voice-strip volume actually affects peer audio",
   "category": "coop",
   "status": "partial",
-  "notes": "Actual voice packet/audio mixing path not driven; state only",
+  "notes": "Targets and applied percentages 75/50 verified; actual voice-packet audio mixing not driven",
   "evidence": "campaign_coop_voice verifies players_voice_pct 75 host / 50 partner while strip open"
  },
  {
@@ -345,5 +352,204 @@
   "category": "menus",
   "status": "covered",
   "evidence": "campaign_menu_file_actions.py 4/4 PASS; pre-game forced crashes diagnosed unreachable"
+ },
+ {
+  "id": "vehicles.cameras",
+  "name": "All vehicle camera/view modes across all vehicle models",
+  "category": "vehicles",
+  "status": "covered",
+  "evidence": "campaign_vehicle_cameras.py 212/212 PASS across 12 concurrent lanes",
+  "notes": "All 212 vehicle models covered across 12 lanes including Rhino, Hunter, Hydra, Firetruck, RC vehicles; trains fixed mode 15"
+ },
+ {
+  "id": "vehicles.train_ride_derail",
+  "name": "Train riding and high-speed derailment",
+  "category": "vehicles",
+  "status": "partial",
+  "evidence": "campaign_train_rails.py 16/16 PASS; train camera mode 15 covered",
+  "notes": "all 16 TrainConfigs spawn on rails covered; riding as passenger and derailing at high speed still gaps"
+ },
+ {
+  "id": "coop.skin_emote",
+  "name": "SA:COOP skin and emote selection with replication",
+  "category": "coop",
+  "status": "covered",
+  "evidence": "campaign_coop_voice.py 23/23 PASS (scratch/coop_voice_skin.json)",
+  "notes": "host skins_wear item=7 model 7 and partner remote model 7; host anims_play emote=5 emote_id 5 then ended"
+ },
+ {
+  "id": "coop.side_missions",
+  "name": "Side missions together with host and partners",
+  "category": "coop",
+  "status": "gap",
+  "notes": "side-mission starts/sync with two or more connected clients not yet tested"
+ },
+ {
+  "id": "coop.mission_teleport_request",
+  "name": "Partner requests teleport to mission start marker",
+  "category": "coop",
+  "status": "gap",
+  "notes": "mission initiation marker teleport request flow not yet tested"
+ },
+ {
+  "id": "vehicles.horns",
+  "name": "Vehicle horn sounds and effects across vehicle classes",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "horn input/audio/state not yet verified"
+ },
+ {
+  "id": "vehicles.emergency_lights",
+  "name": "Emergency vehicle red/blue lights and siren states",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "police/ambulance/firetruck light and siren toggles not yet verified"
+ },
+ {
+  "id": "vehicles.rc",
+  "name": "RC toy vehicle riding and controls",
+  "category": "vehicles",
+  "status": "partial",
+  "notes": "RC Bandit/Barron/Tiger/Cam camera modes checked; remote-control driving, detonation/rockets remain gaps"
+ },
+ {
+  "id": "vehicles.water_throw",
+  "name": "Throw or push vehicles into water and buoyancy/sinking",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "vehicle water entry/sinking/respawn not yet tested"
+ },
+ {
+  "id": "vehicles.rollover_explosion",
+  "name": "Vehicle rollover/turnover explosion and destroyed wrecks",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "turning vehicles over and explosion timing across models not yet tested"
+ },
+ {
+  "id": "vehicles.breakable_objects",
+  "name": "Breakable world objects and destruction fragments",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "breakable object models and destruction effects not yet tested"
+ },
+ {
+  "id": "vehicles.garages_all",
+  "name": "Open and enter every garage/garage type",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "only Pay n Spray garage sprLAe verified; all garage doors/types not yet opened"
+ },
+ {
+  "id": "player.headshots",
+  "name": "Headshot damage/one-shot mechanics on NPCs",
+  "category": "player",
+  "status": "gap",
+  "notes": "weapon headshot detection/damage not yet tested"
+ },
+ {
+  "id": "player.combine_runover",
+  "name": "Combine/harvester run-over on peds",
+  "category": "player",
+  "status": "gap",
+  "notes": "vehicle 532 Combine pedestrian harvesting not yet tested"
+ },
+ {
+  "id": "player.drowning",
+  "name": "Drowning and oxygen damage underwater/surface",
+  "category": "player",
+  "status": "gap",
+  "notes": "swimming covered; prolonged submersion oxygen/drowning damage not yet tested"
+ },
+ {
+  "id": "player.overeat_vomit",
+  "name": "Overeating at restaurants triggers throw-up animation",
+  "category": "player",
+  "status": "gap",
+  "notes": "excess food consumption/vomit reaction not yet tested"
+ },
+ {
+  "id": "player.arrest_in_vehicle",
+  "name": "Getting arrested while inside a vehicle",
+  "category": "player",
+  "status": "gap",
+  "notes": "busted flow in vehicle not yet tested"
+ },
+ {
+  "id": "player.martial_arts_masters",
+  "name": "All gym/martial-arts masters lessons (boxing, kung fu, etc.)",
+  "category": "player",
+  "status": "gap",
+  "notes": "all martial art masters and learned move sets not yet tested"
+ },
+ {
+  "id": "player.knife_sneak",
+  "name": "Knife sneak attack on unsuspecting NPC",
+  "category": "player",
+  "status": "gap",
+  "notes": "stealth knife kill/backstab not yet tested"
+ },
+ {
+  "id": "weapons.aimed_fire",
+  "name": "Aimed weapon fire: sniper, rocket launcher and homing missiles",
+  "category": "weapons",
+  "status": "gap",
+  "notes": "47/47 weapon firing covered but aiming scopes and homing projectile behavior not asserted"
+ },
+ {
+  "id": "cutscenes.skip_prompt",
+  "name": "Cutscene start, Skip it? prompt, accept and deny branches",
+  "category": "cutscenes",
+  "status": "gap",
+  "notes": "in-engine cutscene skip prompt yes/no flow not yet tested"
+ },
+ {
+  "id": "cutscenes.failed_completed",
+  "name": "Failed/completed mission cutscenes and fat/rejection/call branches",
+  "category": "cutscenes",
+  "status": "gap",
+  "notes": "mission fail cutscenes, Mr Truth fat rejection, Big Smoke weight call not yet driven"
+ },
+ {
+  "id": "world.weather_time",
+  "name": "All weather conditions and all day/night times",
+  "category": "world",
+  "status": "gap",
+  "notes": "forcing and verifying every weather id and 24 hour/clock states not yet tested"
+ },
+ {
+  "id": "world.effects_all",
+  "name": "Spawn literally all particle/FX effects and debug cheats",
+  "category": "world",
+  "status": "gap",
+  "notes": "pickup effects 31/31 covered; full effects catalog (smoke/fire/particles) not yet enumerated/spawned"
+ },
+ {
+  "id": "activities.side_missions",
+  "name": "All side missions standalone and in SA:COOP",
+  "category": "activities",
+  "status": "gap",
+  "notes": "taxi/paramedic/firefighter/vigilante/pimping/trucking/valet/quarry/blood bowl not yet started/verified standalone or together"
+ },
+ {
+  "id": "activities.ui_bars_arrows",
+  "name": "Mission UI bars (noise indicator) and arrow indicators (dance/hydraulics)",
+  "category": "activities",
+  "status": "gap",
+  "notes": "mission HUD noise bars and dance/hydraulic arrow prompts not yet driven"
+ },
+ {
+  "id": "phone.prostitutes",
+  "name": "Prostitute mechanics and interactions",
+  "category": "phone",
+  "status": "gap",
+  "notes": "street prostitute pickup/service/jealousy/ostrich situations not yet tested"
+ },
+ {
+  "id": "phone.gf_situations",
+  "name": "Girlfriend situation branches: rejection, enjoy, jealousy seeing another girlfriend",
+  "category": "phone",
+  "status": "gap",
+  "notes": "gf rejection/enjoy/jealousy branches not yet driven"
  }
 ]

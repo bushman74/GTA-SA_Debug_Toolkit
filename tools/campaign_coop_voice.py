@@ -292,6 +292,41 @@ def main():
         partner_in_shared = bool(ps.get("player_ready") and ps.get("in_game") and ps.get("in_shared_world") and ps.get("in_host_world"))
         pid_host = int(hs.get("my_id", 0))
         pid_partner = int(ps.get("my_id", 1)) if ps.get("my_id") is not None else 1
+        # ---- Skin selection (real skins menu Wear path) and replication to partner ----
+        skin_wear = host.request("skins_wear item=7")
+        h_skin = p_skin = {}
+        partner_sees_skin = False
+        h_model = 0
+        deadline = time.time() + 10
+        while time.time() < deadline:
+            h_skin = data(host.request("state")); p_skin = data(partner.request("state"))
+            h_model = int(h_skin.get("model", 0) or 0)
+            partner_sees_skin = any(int(r.get("id", -1)) == pid_host and int(r.get("model", 0) or 0) == 7
+                                    for r in (p_skin.get("remote") or []))
+            if h_model == 7 and partner_sees_skin:
+                break
+            time.sleep(0.35)
+        res["steps"]["skin_wear"] = {"wear": skin_wear, "host_model": h_model, "partner_sees_skin": partner_sees_skin}
+        # ---- Emote selection (same Play action as the Animations menu Play button) ----
+        emote_play = host.request("anims_play emote=5")
+        emote_seen = False
+        h_emote = {}
+        deadline = time.time() + 8
+        while time.time() < deadline:
+            h_emote = data(host.request("state"))
+            if int(h_emote.get("emote_id", 0) or 0) == 5:
+                emote_seen = True
+                break
+            time.sleep(0.15)
+        emote_ended = False
+        deadline = time.time() + 8
+        while time.time() < deadline:
+            he = data(host.request("state"))
+            if int(he.get("emote_id", 0) or 0) == 0:
+                emote_ended = True
+                break
+            time.sleep(0.2)
+        res["steps"]["emote_play"] = {"play": emote_play, "emote_id": h_emote.get("emote_id"), "seen": emote_seen, "ended": emote_ended}
         # Host: players menu, gift, voice strip targeting partner
         res["steps"]["host_players_show"] = host.request("players_menu 1"); time.sleep(0.2)
         res["steps"]["host_state_players"] = data(host.request("state"))
@@ -376,6 +411,10 @@ def main():
             "partner_money_gift_received": int(p1.get("money", 0)) == int(p0.get("money", 0)) + 125,
             "host_weapon_gift_sent": bool(gun_give.get("ok")) and int(hw0.get("weapon_ammo", 0) or 0) >= 150 and int(hw1.get("weapon_ammo", 0) or 0) < 150,
             "partner_weapon_gift_received": p_has_gun,
+            "skin_wear_applied": bool(skin_wear.get("ok")) and h_model == 7,
+            "partner_sees_skin": partner_sees_skin,
+            "emote_play_started": bool(emote_play.get("ok")) and emote_seen,
+            "emote_play_finished": emote_ended,
             "peer_ids_distinct": pid_host != pid_partner,
             "host_chat_reaches_partner": p_after_host_send > p_before,
             "partner_chat_reaches_host": h_after_partner_send > h_after_host_send,

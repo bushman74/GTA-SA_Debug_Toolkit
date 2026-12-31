@@ -13,3 +13,15 @@ These rules are mandatory for every automated multi-instance run:
 
 9. **Adaptive rule.** Learn from each run: turn repeated failures into toolkit helpers/commands or campaign fixes before rerunning; never block the whole batch on one lane, and use short per-step timeouts with explicit cleanup.
 10. **Push before context risk.** Commit/push each verified slice (with attribution sentence) before long runs or context growth; never assume work survives compaction.
+
+11. **Use all 12 lanes for independent checks (user direction 2026-12-31).** Do not probe one instance while other
+    independent mechanics checks are waiting. Split into up to 12 concurrent lanes with diverse tasks or explicit shards,
+    unique ports and per-lane cleanup; launch failures must not stop other lanes. Single-instance runs need a logged
+    reason (inherently single-client follow-up or root-cause repro after a parallel batch).
+12. **Every new user-requested mechanic goes into `mechanics.json` and `docs/ROADMAP.md` at once**, and the active goal is
+    adjusted if the scope changed. Avoid hidden TODO lists in chat only.
+13. **Wait for the new game's intro before camera/vehicle checks.** After `wait_freeplay`, wait ~1.5 s, call
+    `skip_prologue` again and confirm free play; otherwise a late-starting intro cutscene can take the camera/player
+    into `MODE_FLYBY` and produce false camera failures under parallel load.
+14. **Dismiss each instance's Device Selection dialog** (`gt.accept_device_selection()`) while waiting for the frontend;
+    toolkit `new_game` alone does nothing while that modal dialog blocks the game.

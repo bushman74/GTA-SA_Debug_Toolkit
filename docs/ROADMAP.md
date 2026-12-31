@@ -28,8 +28,12 @@ work survives chat compaction.
   against `GetIndex(nullptr)` on foot (CESAR1 first crash); forced on-foot launch still requires a vehicle because the
   script then passes `-1` to `SET_CAR_COORDINATES`. CI/runtime validation of the rebuilt exe remains pending until a
   Windows build is available.
-- SA:COOP PR #254 tip `4dce46e`: full build targets + fsd/i18n/audit/offline pass; TestBot menu hooks and the two new
-  toolkit COOP probes (11/11, 8/8) are recorded in the PR comment `issuecomment-8237447952`.
+- SA:COOP PR #254 tip `821a388`: build targets + fsd/i18n/audit/offline pass; TestBot hooks for real money/weapon
+  gifts, voice percentages, skin wear and emote play; probes `campaign_coop_menus.py` 11/11 and
+  `campaign_coop_voice.py` 23/23 (shared host world, real gifts, chat, voice strip, skin replication, emote) recorded
+  in PR comment `issuecomment-8237447952`; toolkit tip `1c93cc8` plus pending camera batch commit.
+- Vehicle cameras: `campaign_vehicle_cameras.py` **212/212 PASS** across 12 simultaneous game lanes (all vehicle models,
+  real V-key view cycling; Rhino/Hunter/Hydra/Firetruck/RC/trains covered).
 
 ## Fresh exhaustive inventory — what players can still do without a recorded check
 
@@ -84,13 +88,28 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [gap] Cutscene playback/ANPK mapped done; [gap] in-engine mission cutscene camera/fade/skip via real controls.
 
 ### SA:COOP multiplayer UI/interactions
-- [covered] TestBot two-client interactions (19/19): both clients in the shared host world (`flow_phase=5`), Players
+- [covered] TestBot two-client interactions (23/23): both clients in the shared host world (`flow_phase=5`), Players
   menus and gift targets, real money gift confirmed on both sides (host 1000->875, partner 0->125), real pistol gift
   confirmed (host loses weapon, partner receives type 22 ammo >=150), real chat both directions with echo; voice strip
-  targets and applied volumes verified (host->partner 75%, partner->host 50%).
+  targets and applied volumes verified (host->partner 75%, partner->host 50%); skin wear model 7 replicated to partner;
+  emote 5 played and ended. PR #254 comment updated with evidence.
 - [partial] Voice strip percentage state is verified, but actual voice-packet audio mixing with a speaking peer is not
-  driven. [gap] Skin/emote selection effects, connect/join via UI, four-client menu interactions, reconnect/disconnect
-  cleanup, and PR #254 evidence update (network push pending).
+  driven. [gap] Connect/join via UI, four-client menu interactions, reconnect/disconnect cleanup, COOP side missions
+  and partner mission-marker teleport requests.
+
+### User-requested overlooks (2026-12-31, added to mechanics.json)
+- [covered] Vehicle camera/view modes across all 212 vehicle models (12 parallel lanes, 212/212 PASS); includes special
+  tank/Rhino 432, military helicopter Hunter 425, fire jet Hydra 520, firetruck 407, RC vehicles and fixed-camera trains.
+- [gap] Standalone and COOP side missions (taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry,
+  blood bowl); COOP partner mission-marker teleport request.
+- [gap] Headshots; Combine (532) run-over; drowning/oxygen; spawn+destroy breakable objects; fire extinguisher and
+  firetruck water cannon; cutscene Skip it? accept/deny; horns; emergency red/blue lights; RC driving; all particle
+  effects; all weathers and times; arrest in vehicle; all gym equipment; all martial-arts masters; aimed weapons
+  (sniper/rocket/homing); knife sneak attack; vehicles into water; rollover/all vehicle explosions; overeating vomit;
+  failed/completed and fat-rejection cutscenes; mission noise bars and dance/hydraulics arrows; opening all garages;
+  train riding and derailment; prostitutes; girlfriend rejection/enjoy/jealousy situations.
+- **Rule update**: independent checks must be distributed across up to 12 concurrent instances (no single-instance
+  probing while multiple independent checks are pending); adjust the goal and this catalog whenever the user adds items.
 
 ## Next goal — successor batch 1
 

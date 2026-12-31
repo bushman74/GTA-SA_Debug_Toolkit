@@ -224,3 +224,17 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_parachute.py` gives/selects weapon 46, drops from z 141.6 over ocean, deploys with LCtrl fire and measures descent at 7.3 m/s for 1 s with health 100.144 — 2/2 PASS.
 
 `tools/campaign_vehicle_lock.py` spawns a car and drives LOCK_CAR_DOORS through states 2, 3, 4, 1, verifying `m_eDoorLockState` follows each (1/1 PASS).
+
+
+## Vehicle camera/view-mode parallel campaign (12 lanes)
+
+`tools/campaign_vehicle_cameras.py --game-dir <dir> --port <unique> --shard i/12` spawns and warps into each vehicle
+model in its shard, cycles the real `V` camera key, records every active `CCam::Mode`, verifies the player stays in the
+vehicle alive, and deletes it. Run all 12 shards concurrently with distinct ports (for example 56610-56621) and one
+prepared `sa.ini`; dismiss each instance's Device Selection dialog via `gt.accept_device_selection`, wait for the
+frontend, clear the new-game intro and then confirm free play. Last evidence: **212/212 PASS** across 12 lanes (all
+`vehicles.ide` models; trains fixed mode 15; Rhino/Hunter/Hydra/Firetruck/RC included). Note: a fresh new game can start
+its `intro` script slightly after the first `wait_freeplay` poll; run `skip_prologue` again after ~1.5 s.
+
+`campaign_coop_voice.py` now **23/23 PASS** with test-only `coop64_test.dll`; it also verifies real skin wear (model 7
+replicated to partner) and emote 5 playback/end. TestBot commands added under `COOP_TESTBOT`: `skins_wear`, `anims_play`.
