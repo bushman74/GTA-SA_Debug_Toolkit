@@ -340,3 +340,11 @@ run through `tools/parallel_batch.py` (12 lanes, 28.0 s). Ropes update only with
 0.50->0.274 (-11.33 m), car spawned under hook with WINCH_CAN_PICK_VEHICLE_UP picked up (carried=true). Doherty construction
 crane near Doherty garage (rope type 5, top -2080.44,296.46, hook 3054 DYN_WREKING_BALL): raise 0.5->0.729 / lower
 0.5->0.288, no car pickup. Modes 1949->1, 1950->2, 1951->0. `crane_state` now reports hook position/model and winch height.
+
+
+## Cheat-effect campaign
+
+`tools/campaign_cheat_effects.py --task shard_0..shard_11` run through `tools/parallel_batch.py` (12 lanes, 44.7 s)
+invokes every one of the 92 `CCheat` slots, snapshots state/weather/clock/vision before and after, and records changes.
+Slot 29 GOODBYECRUELWORLD kills CJ and is recovered with set_health(100). Remaining gap: spawning all 109 FX systems in
+models/effects.fxp and asserting every cheat's visual/particle effect.

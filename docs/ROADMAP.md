@@ -98,6 +98,9 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
   and partner mission-marker teleport requests.
 
 ### User-requested overlooks (2026-12-31, added to mechanics.json)
+- [partial] 2026-12-31 cheat effects (`campaign_cheat_effects.py`, 12 lanes via dispatcher, 44.7 s): all 92 cheat slots
+  invoked and player recoverable; observable changes recorded for money/health/armour/weapon/weather/vision/time.
+  effects.fxp declares 109 FX systems; exhaustive particle/FX spawn matrix still gap.
 - [covered] 2026-12-31 crane batch (`campaign_crane_control.py`, 12 lanes via dispatcher): dock magnet crane (rope type4
   at -1569.60,98.22; hook 3053) raise/lower + real car pickup; Doherty tower crane (rope type5 at -2080.44,296.46; hook
   3054 wrecking ball) raise/lower; control modes 1949/1950/1951 toggle 1/2/0. Player must be within 200 m of the rope.

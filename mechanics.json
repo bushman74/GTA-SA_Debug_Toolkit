@@ -285,8 +285,8 @@
   "name": "Cheats and progression/stat effects",
   "category": "stats",
   "status": "partial",
-  "evidence": "campaign_cheats.py 92/92 triggered; effects beyond activation list not all verified",
-  "notes": "all 92 cheat slots invoked/alive; actual effect assertions (weather/time/effects) and hidden debug cheats remain gaps"
+  "evidence": "campaign_cheat_effects.py 12-lane shards: all 92 cheat slots invoked with player alive/recoverable; observable state changes captured for money/health/armour/weapon/weather/vision (e.g. THUGSARMOURY weapon+ammo, INEEDSOMEHELP health/armour/money, weather cheats, CRAZYTOWN vision); GOODBYECRUELWORLD self-kill expected",
+  "notes": "All 92 cheat slots invoke and produce identifiable state changes where applicable; full particle/debug-cheat FX spawning and every side effect still not exhaustively asserted"
  },
  {
   "id": "missions.story",
@@ -539,7 +539,7 @@
   "name": "Spawn literally all particle/FX effects and debug cheats",
   "category": "world",
   "status": "gap",
-  "notes": "pickup effects 31/31 covered; full effects catalog (smoke/fire/particles) not yet enumerated/spawned"
+  "notes": "models/effects.fxp declares 109 FX systems (parsed header); pickup effects 31/31 covered; full 109-system particle/FX spawn matrix not yet executed"
  },
  {
   "id": "activities.side_missions",
