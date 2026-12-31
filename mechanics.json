@@ -241,8 +241,8 @@
   "id": "activities.casino",
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
-  "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch13: roulette brain wheelo model1895 active wof spawned valid, no prompt hit yet; pool paid game lshift charged $1 four times (4950->4946) during controls help; slot spins charged $5/$50 with MONEY_SPENT_GAMBLING stat35 0->100; blackjack controls.",
+  "status": "campaign_mechanics_mix.py batches 13-14: roulette brain wheelo model1895 active wof; exact prompt at model1896 radius1.0 angle6: \"Нажмите ... чтобы играть в колесо фортуны. Макс. бафер $100\"; slot spins 3x$50 (stat35 0->150); pool lshift $1 x4 (4950->4946); blackjack controls.",
+  "evidence": "Casino prompts, slot spend/stat, pool bet charges, roulette prompt and blackjack controls verified. Roulette spin/bets, blackjack hand outcomes, slot payouts, OTB bet/results remain pending.",
   "notes": "Casino floor/prompts, slot spend/stat, pool bet charges and blackjack controls verified. Roulette prompt/spin, blackjack hand outcomes, slot payouts, OTB bet/results remain pending."
  },
  {
@@ -265,8 +265,8 @@
   "id": "activities.burglary",
   "name": "Burglary, loot, boxing/dance etc.",
   "category": "activities",
-  "status": "gap",
-  "evidence": "campaign_mechanics_mix.py batch13 burglary_timer_later: after BURGJB start, timer key BURG52 07:50 countdown and counter BURG51 \"0\" active; house/lock grid scan no area/door prompt; stats40/41 0.",
+  "status": "campaign_mechanics_mix.py batch14: with player-driven van609 at Ganton lock (2741.241,-2011.274,13.587) via SET_CAR_COORDINATES, health reached 0, big showed \"NTOF: 0 QEHA BEWEN $0\" + WASTED + mission end; SF/LV lock placements stayed health100 no event; stats40/41 0.",
+  "evidence": "Mission start, timer BURG52/counter BURG51, house coords and Ganton lock event (0 loot fail) verified; successful house loot/steal and completion/rewards remain pending.",
   "notes": "Mission start, house coords, live countdown/counter UI verified; house entry/loot/steal/noise bar and completion/rewards remain pending."
  },
  {
@@ -281,9 +281,9 @@
   "id": "properties.buy_enter",
   "name": "Buy houses/properties, enter safehouses, save there",
   "category": "properties",
-  "status": "partial",
+  "status": "campaign_mechanics_mix.py batch14 property_purchase_budget_stat: marker i=34 removed; stats PROPERTY_BUDGET(15)/16 remained 0->0.",
   "notes": "Purchase verified; property radar trace not removed immediately, no interior transition/pickup; save/asset income still pending.",
-  "evidence": "campaign_mechanics_mix.py batch11 property_radar_removal: marker i=34 bought/removed ($10k); radar sprite31 property trace count stayed 6 and coordinates unchanged; no new pickup near property."
+  "evidence": "Purchase verified; property budget stats unchanged, house interior/save and asset income still pending."
  },
  {
   "id": "properties.income_assets",
@@ -539,9 +539,9 @@
   "id": "cutscenes.failed_completed",
   "name": "Failed/completed mission cutscenes and fat/rejection/call branches",
   "category": "cutscenes",
-  "status": "gap",
+  "status": "campaign_mechanics_mix.py batch13-14: GYMLS health0 -> health0 + big ZOTPA4EHO (WASTED) at 1-3 s; at t4 player respawned at hospital (1180.85,-1325.57,13.5875) health100; GYMLS mission ended t5 leaving gym. Burglary fail summary big \"NTOF: 0 QEHA BEWEN $0\" + WASTED also seen.",
   "notes": "Wasted/death HUD during active mission triggered; mission fail cutscene branch, mission completion cutscene, Truth fat rejection and Big Smoke weight call still pending.",
-  "evidence": "campaign_mechanics_mix.py batch13 mission_fail_wasted: GYMLS 114 active, player health set 0 -> health 0 and big HUD \"ZOTPA4EHO\" (WASTED) while mission active; player still present in output."
+  "evidence": "Wasted/death + hospital respawn while mission active and mission termination verified; mission-fail cutscene script, completion cutscene, Truth fat rejection and Big Smoke weight call still pending."
  },
  {
   "id": "world.weather_time",
@@ -619,17 +619,17 @@
   "id": "vehicles.towing",
   "name": "Towtruck hoist pickup and towing another vehicle",
   "category": "vehicles",
-  "status": "partial",
+  "status": "campaign_mechanics_mix.py batch14: added native model_bounds + vehicle_extra; truck525 height_above_road 0.911875, model_bounds(525) called before load failed no collision model; car411/462 bounds available; alignment tries no attach yet.",
   "notes": "Hoist down-limit control verified; real hitch pickup still unverified.",
-  "evidence": "campaign_mechanics_mix.py batch11 towtruck_geom_z: hoist reached 20000; car grid along -3.0..-6.0 and dz -1.0..1.0 all attach false."
+  "evidence": "Hoist down-limit control verified; real hitch pickup still unverified; model bounds/height helpers added for exact alignment retry."
  },
  {
   "id": "vehicles.forklift",
   "name": "Forklift fork control and lifting objects",
   "category": "vehicles",
-  "status": "partial",
-  "notes": "Fork raise/lower and repeatable object lift (dz 0.3073 m) verified; sustained carry with driving remains pending.",
-  "evidence": "campaign_mechanics_mix.py batch13 forklift_raise_measure: forklift 530 with crate object1224 at along1.4/up0.2 raised to suspension725 lifted object dz 0.3073 m in 1.2 s."
+  "status": "covered",
+  "notes": "Fork raise/lower, repeatable object lift (dz 0.3073/0.3955 m) and driving carry (object followed 5.90 m, final dz 0.6513 m) verified.",
+  "evidence": "campaign_mechanics_mix.py batch13-14: forks move 0->635->0; object1224 at along1.4/up0.2 lifted dz 0.3073 m on raise; batch14 lifted dz0.3955 m then drove forklift 6.65 m while holding raise: object moved 5.90 m with truck and final dz 0.6513 m (suspension 681->1174)."
  },
  {
   "id": "vehicles.cranes",
@@ -683,9 +683,9 @@
   "id": "activities.shooting_range",
   "name": "Shooting range challenges and scores",
   "category": "activities",
-  "status": "partial",
+  "status": "campaign_mechanics_mix.py batch14 shooting_range_finish: SHRANGE 113; 15 shots clip sequence 17->15...->1->0->16->14...->6 (reload cycle), total 99999->99971; HUD reload text observed earlier.",
   "notes": "Range entry/start, round-1 header and firing verified; full round completion, score, pass/fail and rewards remain pending.",
-  "evidence": "campaign_mechanics_mix.py batches 11-12: SHRANGE 113 range0; after 27 s firing reduced clip 17->15->13 and big HUD showed RELOAD (BZEPED!) + message; 10 s locals all 0 with big header \"ЗАГОЛОВОК / РАУНД 1\"."
+  "evidence": "Range entry, firing, ammo consumption and reload cycle verified; full round completion, score, pass/fail and rewards remain pending."
  },
  {
   "id": "activities.vehicle_schools",

@@ -471,3 +471,13 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 - Swim wet/dry boundary: (0,-1900,z1.63) dry vs (0,-2100,z-0.94) wet; x60-120 mostly swimming.
 - Roulette brain model1895 active wof; no prompt hit. Pool lshift charged $1 x4 (4950->4946).
 - GYMLS health0 -> health0 + big ZOTPA4EHO (WASTED) while mission active; jetpack_land pad no ascent; basketball direct start inactive; club interiors 305/308/310/331/335 no dance prompt/active.
+
+## 2027-01-01 agile batch 14 (ports 68100-68111, 64.6 s)
+- Forklift now covered: lift dz 0.3073/0.3955 m, drive 6.65 m carrying object 5.90 m, final dz 0.6513 m (suspension 681->1174).
+- Roulette prompt found at model1896 radius1.0 angle6: "Играть в колесо фортуны. Макс. бафер $100".
+- Casino slot 3x$50 stat35 0->150; pool lshift $1 x4.
+- GYMLS health0 -> WASTED, hospital respawn at t4 (1180.85,-1325.57,13.5875) health100, mission ended t5.
+- Shooting range 15 shots: clip 17->...0->16...6 (reload cycle), total 99999->99971.
+- Ganton burglary van at lock -> WASTED + "NTOF: 0 QEHA BEWEN $0" fail summary; SF/LV no event. Property budget stats15/16 remain0.
+- Added natives model_bounds (CColModel) and vehicle_extra (heightAboveRoad); truck bounds call before load returned no collision model.
+- Catalog now 69 covered / 35 partial / 5 gap (vehicles.forklift covered).

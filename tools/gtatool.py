@@ -873,6 +873,12 @@ class Tool:
     def fire_count(self, x: float, y: float, z: float, radius: float = 5.0) -> dict:
         return self.c.request("fire_count", x=x, y=y, z=z, radius=radius)
 
+    def model_bounds(self, model: int) -> dict:
+        return self.c.request("model_bounds", model=model)
+
+    def vehicle_extra(self, handle: int) -> dict:
+        return self.c.request("vehicle_extra", handle=handle)
+
     def onscreen_counters(self) -> dict:
         return self.c.request("onscreen_counters")
 

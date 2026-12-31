@@ -2676,6 +2676,41 @@ std::string HandleCommand(const std::string& request) {
         o << "]}";
         return o.str();
     }
+    if (cmd == "model_bounds") {
+        int model = gi("model", -1);
+        uintptr_t miPtrs = SymRelocated("?ms_modelInfoPtrs@CModelInfo@@0PAPEAVCBaseModelInfo@@A");
+        uintptr_t mi = (miPtrs && model >= 0) ? ReadAt<uintptr_t>(miPtrs + (uintptr_t)model * sizeof(void*)) : 0;
+        if (!mi) return ErrJson("model info not found");
+        uintptr_t col = ReadAt<uintptr_t>(mi + (uintptr_t)FieldOffset("CBaseModelInfo", "m_pColModel", 24));
+        if (!col) return ErrJson("no collision model");
+        float mn[3] = { ReadAt<float>(col + 0), ReadAt<float>(col + 4), ReadAt<float>(col + 8) };
+        float mx[3] = { ReadAt<float>(col + 12), ReadAt<float>(col + 16), ReadAt<float>(col + 20) };
+        std::ostringstream o;
+        o << "{\"ok\":true,\"model\":" << model << ",\"min\":[" << JsonNum(mn[0]) << "," << JsonNum(mn[1]) << "," << JsonNum(mn[2])
+          << "],\"max\":[" << JsonNum(mx[0]) << "," << JsonNum(mx[1]) << "," << JsonNum(mx[2]) << "]}";
+        return o.str();
+    }
+    if (cmd == "vehicle_extra") {
+        int h = gi("handle", -1);
+        uintptr_t poolSym = SymRelocated("?ms_pVehiclePool@CPools@@2PEAV?$CPool@VCVehicle@@$$BY0MEA@D@@EA");
+        if (!poolSym) poolSym = SymRelocated("CPools::ms_pVehiclePool");
+        uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+        if (!pool || h < 0) return ErrJson("vehicle pool unavailable");
+        uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+        uintptr_t fmap = ReadAt<uintptr_t>(pool + 8);
+        int32_t size = ReadAt<int32_t>(pool + 16);
+        int slot = h >> 8, ref = h & 0xFF;
+        if (!objects || !fmap || slot < 0 || slot >= size || ReadAt<uint8_t>(fmap + (uintptr_t)slot) != (uint8_t)ref)
+            return ErrJson("vehicle handle not found");
+        uintptr_t v = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CPlane", 3136);
+        float height = 0.0f; bool haveHeight = false;
+        int offH = FieldOffset("CAutomobile", "m_fHeightAboveRoad", 2700);
+        if (offH >= 0) { height = ReadAt<float>(v + (uintptr_t)offH); haveHeight = true; }
+        int model = FieldInt((void*)v, "CEntity", "m_nModelIndex", 46) & 0xFFFF;
+        std::ostringstream o;
+        o << "{\"ok\":true,\"model\":" << model << ",\"height_above_road\":" << (haveHeight ? JsonNum(height) : "null") << "}";
+        return o.str();
+    }
     if (cmd == "onscreen_counters") {
         uintptr_t base = SymRelocated("?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A");
         if (!base) base = SymRelocated("CUserDisplay::OnscnTimer");
