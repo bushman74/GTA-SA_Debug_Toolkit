@@ -252,3 +252,25 @@ Completed and committed after the 17:00 scope:
   (planes 13, boats 10, trains 6, monster/type1 5, BMX 3, Rhino 1, other); 0 failures.
 - Updated catalog: `vehicles.packer_ramp` covered; `vehicles.special_truck_mechanisms` partial; `vehicles.rc_weapons_objects`
   partial; `weapons.player_spray_extinguisher` covered; `vehicles.flat_tires_all` covered; `vehicles.forklift` partial.
+
+
+## Fresh inventory after user-additions batch (2026-12-31)
+
+`mechanics.json` totals after this batch: 107 entries — 57 covered, 28 partial, 22 gap.
+Successor batch 2 candidates from the fresh audit:
+
+- Gaps: `player.melee_styles`, `player.martial_arts_masters`, `player.headshots`, `player.bicycles_stunts`,
+  `weapons.spray_extinguisher` (spraycan tag painting), `vehicles.car_wash`, `activities.casino`,
+  `activities.arcade`, `activities.burglary`, `activities.homie_camera`, `activities.ui_bars_arrows`,
+  `activities.unique_collectibles`, `activities.asset_missions`, `properties.buy_enter`, `properties.income_assets`,
+  `phone.missions_debt`, `phone.gf_dates`, `phone.gf_situations`, `phone.prostitutes`, `missions.natural`,
+  `cutscenes.failed_completed`, `coop.side_missions`, `coop.mission_teleport_request`.
+- Partials to finish: `activities.vehicle_schools` (full course completion/medals/licenses),
+  `activities.shooting_range` (all rounds/rewards), `vehicles.special_truck_mechanisms` (stable Packer
+  trampoline launch), `vehicles.cranes`, `vehicles.forklift`, `vehicles.towing`, `vehicles.train_ride_derail`,
+  `vehicles.garages_all`, `vehicles.services`, `weapons.spray_extinguisher`, `player.sprint_stamina`,
+  `player.knife_sneak`, `player.gym` (treadmill stat gain), `player.crouch_stealth`, `player.jetpack_parachute`,
+  `stats.cheat_flyingcars` (real flight effect), `coop.audio_voice`, `sa_modern.fixes` (PR #6182),
+  `player.food`, `player.swim`, `player.stats`, `objects.all_ide` (4 engine-dependent + 3 collisionless excluded),
+  `activities.races_jobs`, `activities.side_missions`, `cutscenes.skip_prompt`, `vehicles.rollover_explosion`,
+  `stats.cheats`, `vehicles.helli_plane`.
