@@ -225,15 +225,26 @@ def main():
                 if hs.get("online") and hs.get("player_ready"):
                     break
                 time.sleep(0.4)
-        # Clear the host intro/prologue before a follower joins, as the shared world opens when CJ is free.
-        for _ in range(20):
+        # The new game's intro script starts a moment after the player is ready. Let it start, then end it with
+        # skip_prologue so the host is in free play and can upload a world the partner can actually load.
+        time.sleep(3.0)
+        cleared = 0
+        deadline = time.time() + 25
+        while time.time() < deadline:
             hs = data(host.request("state", timeout=3.0))
-            if not hs.get("in_prologue") and hs.get("player_ready"):
+            if hs.get("in_prologue") or hs.get("on_mission"):
+                r = host.request("skip_prologue")
+                if data(r).get("cleared", 0):
+                    cleared += int(data(r).get("cleared", 0))
+                time.sleep(0.6)
+            elif hs.get("player_ready") and not hs.get("on_mission"):
                 break
-            host.request("skip_prologue")
-            time.sleep(0.5)
-        ev("host_prologue_clear", "host", not bool(hs.get("in_prologue")),
-           {k: hs.get(k) for k in ("online", "peers", "player_ready", "in_game", "in_prologue", "in_host_world", "in_shared_world")})
+            else:
+                time.sleep(0.4)
+        hs = data(host.request("state", timeout=3.0))
+        ev("host_prologue_clear", "host", not bool(hs.get("in_prologue")) and not bool(hs.get("on_mission")),
+           {k: hs.get(k) for k in ("online", "peers", "player_ready", "in_game", "in_prologue", "on_mission", "in_host_world", "in_shared_world")})
+        res["steps"]["host_skip_prologue"] = {"cleared": cleared}
         partner = Peer("partner", partner_dir, injector, partner_dir / coop_dll_name, ev)
         deadline = time.time() + 55
         while time.time() < deadline:
@@ -264,8 +275,9 @@ def main():
         if not (ps.get("online") and (ps.get("peers") or 0) >= 1 and (hs.get("peers") or 0) >= 1):
             raise RuntimeError("pair did not connect")
         # A joining follower enters once the host's world is shared; drive the F9 "load anyway" path if needed.
-        deadline = time.time() + 8
-        while time.time() < deadline and not (ps.get("player_ready") and ps.get("in_game")):
+        deadline = time.time() + 45
+        while time.time() < deadline and not (ps.get("player_ready") and ps.get("in_game") and ps.get("in_shared_world") and ps.get("in_host_world")):
+            accept_device_dialogs()
             if ps.get("can_load_anyway"):
                 res["steps"]["partner_load_anyway"] = partner.request("load_anyway")
             time.sleep(0.7)
@@ -274,8 +286,10 @@ def main():
                 hs = data(host.request("state", timeout=3.0))
             except Exception:
                 pass
-        ev("partner_ready", "partner", bool(ps.get("player_ready") and ps.get("in_game")),
-           {k: ps.get(k) for k in ("online", "peers", "player_ready", "in_game", "in_shared_world", "can_load_anyway")})
+        ev("partner_ready", "partner", bool(ps.get("player_ready") and ps.get("in_game") and ps.get("in_shared_world")),
+           {k: ps.get(k) for k in ("online", "peers", "player_ready", "in_game", "in_shared_world", "in_host_world", "can_load_anyway", "flow_phase", "in_prologue", "host_world_loading")})
+        host_in_shared = bool(hs.get("player_ready") and hs.get("in_game") and hs.get("in_shared_world") and hs.get("in_host_world"))
+        partner_in_shared = bool(ps.get("player_ready") and ps.get("in_game") and ps.get("in_shared_world") and ps.get("in_host_world"))
         pid_host = int(hs.get("my_id", 0))
         pid_partner = int(ps.get("my_id", 1)) if ps.get("my_id") is not None else 1
         # Host: players menu, gift, voice strip targeting partner
@@ -292,6 +306,41 @@ def main():
         res["steps"]["partner_voice"] = partner.request(f"players_voice to={pid_host} pct=50"); time.sleep(0.2)
         res["steps"]["partner_state_after"] = data(partner.request("state"))
         partner.request("players_menu 0")
+        # ---- Real money gift over the network: host gives 125 of 1000 to partner ----
+        host.request("add_money 1000"); time.sleep(0.5)
+        h0 = data(host.request("state")); p0 = data(partner.request("state"))
+        host.request("players_menu 1")
+        money_give = host.request(f"players_give_money to={pid_partner} amount=125")
+        h1 = p1 = {}
+        deadline = time.time() + 8
+        while time.time() < deadline:
+            h1 = data(host.request("state")); p1 = data(partner.request("state"))
+            if int(h1.get("money", 0)) == int(h0.get("money", 0)) - 125 and int(p1.get("money", 0)) == int(p0.get("money", 0)) + 125:
+                break
+            time.sleep(0.35)
+        host.request("players_menu 0")
+        res["steps"]["money_gift"] = {"give": money_give, "host_before": h0.get("money"), "host_after": h1.get("money"),
+                                      "partner_before": p0.get("money"), "partner_after": p1.get("money")}
+        # ---- Real weapon gift: host gives its pistol (150) to partner ----
+        host.request("give_weapon 22 150"); host.request("select_weapon 22"); time.sleep(0.4)
+        hw0 = data(host.request("state"))
+        host.request("players_menu 1")
+        gun_give = host.request(f"players_give_weapon to={pid_partner} gun=22 amount=150")
+        deadline = time.time() + 8
+        p_has_gun = False
+        while time.time() < deadline:
+            partner.request("select_weapon 22"); time.sleep(0.25)
+            p_gun = data(partner.request("state"))
+            if int(p_gun.get("weapon_type", 0) or 0) == 22 and int(p_gun.get("weapon_ammo", 0) or 0) >= 150:
+                p_has_gun = True
+                break
+            time.sleep(0.35)
+        host.request("players_menu 0")
+        hw1 = data(host.request("state"))
+        res["steps"]["weapon_gift"] = {"give": gun_give, "host_before": {"type": hw0.get("weapon_type"), "ammo": hw0.get("weapon_ammo")},
+                                       "host_after": {"type": hw1.get("weapon_type"), "ammo": hw1.get("weapon_ammo")},
+                                       "partner_after": {"type": p_gun.get("weapon_type"), "ammo": p_gun.get("weapon_ammo")},
+                                       "partner_has_gun": p_has_gun}
         # ---- Real network chat send/receive between the connected clients ----
         host.request("chat_open"); partner.request("chat_open"); time.sleep(0.15)
         h_before = data(host.request("state")).get("chat_lines", 0)
@@ -306,6 +355,7 @@ def main():
         p_after_partner_send = data(partner.request("state")).get("chat_lines", 0)
         host.request("chat_close"); partner.request("chat_close")
         res["notes"] = {"partner_player_ready": bool(ps.get("player_ready") and ps.get("in_game")),
+                        "partner_in_shared_world": partner_in_shared, "host_in_shared_world": host_in_shared,
                         "chat_lines": {"host_before": h_before, "partner_after_host_send": p_after_host_send,
                                        "host_after_host_send": h_after_host_send,
                                        "host_after_partner_send": h_after_partner_send,
@@ -315,9 +365,17 @@ def main():
             "host_gift_peer": res["steps"]["host_state_after_gift"].get("players_gift_to") == pid_partner,
             "host_voice_peer": res["steps"]["host_state_after"].get("players_voice_for") == pid_partner,
             "host_voice_response": res["steps"]["host_voice"].get("voice_for") == pid_partner,
+            "host_voice_pct": res["steps"]["host_state_after"].get("players_voice_pct") == 75,
             "partner_players_menu": bool(res["steps"]["partner_state_players"].get("players_menu")),
             "partner_voice_host": res["steps"]["partner_state_after"].get("players_voice_for") == pid_host,
             "partner_voice_response": res["steps"]["partner_voice"].get("voice_for") == pid_host,
+            "partner_voice_pct": res["steps"]["partner_state_after"].get("players_voice_pct") == 50,
+            "host_in_shared_world": host_in_shared,
+            "partner_joined_shared_world": partner_in_shared,
+            "host_money_gift_sent": int(h1.get("money", 0)) == int(h0.get("money", 0)) - 125,
+            "partner_money_gift_received": int(p1.get("money", 0)) == int(p0.get("money", 0)) + 125,
+            "host_weapon_gift_sent": bool(gun_give.get("ok")) and int(hw0.get("weapon_ammo", 0) or 0) >= 150 and int(hw1.get("weapon_ammo", 0) or 0) < 150,
+            "partner_weapon_gift_received": p_has_gun,
             "peer_ids_distinct": pid_host != pid_partner,
             "host_chat_reaches_partner": p_after_host_send > p_before,
             "partner_chat_reaches_host": h_after_partner_send > h_after_host_send,

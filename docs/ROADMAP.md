@@ -84,11 +84,13 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [gap] Cutscene playback/ANPK mapped done; [gap] in-engine mission cutscene camera/fade/skip via real controls.
 
 ### SA:COOP multiplayer UI/interactions
-- [partial] TestBot menu hooks: connect menu/tabs/open games, Players gift target, anims/skins menus, chat open/close,
-  two-client voice-strip target/response and real chat send/receive both directions (11/11). [gap] Actual money/weapon
-  gift transfer confirmation and peer receipt; skin/emote selection effects; connect join through UI; two-client
-  partner fully in shared world (probe partner stayed in menu with `online/peers=1`); voice feature actual volume
-  affects audio with peer speaking; four-client menu interactions; reconnect/disconnect cleanup.
+- [covered] TestBot two-client interactions (19/19): both clients in the shared host world (`flow_phase=5`), Players
+  menus and gift targets, real money gift confirmed on both sides (host 1000->875, partner 0->125), real pistol gift
+  confirmed (host loses weapon, partner receives type 22 ammo >=150), real chat both directions with echo; voice strip
+  targets and applied volumes verified (host->partner 75%, partner->host 50%).
+- [partial] Voice strip percentage state is verified, but actual voice-packet audio mixing with a speaking peer is not
+  driven. [gap] Skin/emote selection effects, connect/join via UI, four-client menu interactions, reconnect/disconnect
+  cleanup, and PR #254 evidence update (network push pending).
 
 ## Next goal — successor batch 1
 

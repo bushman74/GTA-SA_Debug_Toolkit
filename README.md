@@ -158,8 +158,9 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - **Drive-by**: `campaign_driveby.py` verifies driver left/right (`DrivebyL_L/R`, ammo, target damage, Tec-9 no crash) and
   passenger lean-out (`Gang_DrivebyRHS_Fwd`, `TASK_DRIVE_BY`, FireGun ammo and **target health 100 -> 78**).
 - **SA:COOP optional external probes** (test-only `coop64_test.dll`): `campaign_coop_menus.py` **11/11 PASS** (connect
-  menu/tabs/open games, Players gift, anims, skins, chat) and `campaign_coop_voice.py` **8/8 PASS** with host+partner
-  connected (host peer 0, partner peer 1): players menus, gift target, voice-strip target/response on both sides.
+  menu/tabs/open games, Players gift, anims, skins, chat) and `campaign_coop_voice.py` **19/19 PASS** with host+partner
+  in the shared host world (host peer 0, partner peer 1): Players menus, voice-strip targets/applied volumes, real
+  money and pistol gifts confirmed on both sides, real chat both ways.
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.

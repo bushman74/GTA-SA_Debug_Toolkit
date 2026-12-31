@@ -304,30 +304,33 @@
   "id": "coop.testbot",
   "name": "SA:COOP TestBot menus and two-client voice/chat probes",
   "category": "coop",
-  "status": "partial",
-  "evidence": "campaign_coop_menus 11/11; campaign_coop_voice 11/11 incl chat both ways; PR #254",
-  "notes": "partner not fully in shared world (online/peers=1); real gift transfer/skin effects/voice audio still gaps"
+  "status": "covered",
+  "evidence": "campaign_coop_menus 11/11; campaign_coop_voice 19/19 (host+partner shared world, real money+weapon gifts, chat both ways, voice strip targets/percentages); PR #254",
+  "notes": "skin/emote effects and actual voice-packet audio path remain gaps"
  },
  {
   "id": "coop.gift_transfer",
   "name": "Actual money/weapon gift transfer confirmed by peer receipt",
   "category": "coop",
-  "status": "gap",
-  "notes": "UI target selection covered; Submit transfer not yet"
+  "status": "covered",
+  "notes": "Weapon gift used full-stack transfer via real Submit path",
+  "evidence": "campaign_coop_voice 19/19: host sent $125 (1000->875), partner received $125 (0->125); host pistol 167 rounds removed, partner received type 22 ammo>=150"
  },
  {
   "id": "coop.partner_world",
   "name": "Two-client partner fully joining host shared world",
   "category": "coop",
-  "status": "gap",
-  "notes": "probe partner remained in menu; player_ready false"
+  "status": "covered",
+  "notes": "Host world upload required waiting for intro mission then skip_prologue before partner join",
+  "evidence": "campaign_coop_voice 19/19: after host prologue clear, partner flow_phase 5 with player_ready/in_game/in_shared_world/in_host_world true"
  },
  {
   "id": "coop.audio_voice",
   "name": "Voice-strip volume actually affects peer audio",
   "category": "coop",
-  "status": "gap",
-  "notes": "strip target/response covered"
+  "status": "partial",
+  "notes": "Actual voice packet/audio mixing path not driven; state only",
+  "evidence": "campaign_coop_voice verifies players_voice_pct 75 host / 50 partner while strip open"
  },
  {
   "id": "sa_modern.fixes",
