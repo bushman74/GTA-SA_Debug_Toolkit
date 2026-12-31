@@ -3105,10 +3105,12 @@ std::string HandleCommand(const std::string& request) {
         int noHorn = (int)ReadAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_NoHornCount", 1681));
         uint64_t vehicleFlags = ReadAt<uint64_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_nVehicleFlags", 1376));
         uint32_t autoFlags = ReadAt<uint32_t>(v + (uintptr_t)FieldOffset("CAutomobile", "m_nAutomobileFlags", 2652));
+        int suspension = (int)ReadAt<int16_t>(v + (uintptr_t)FieldOffset("CAutomobile", "m_nSuspensionHydraulics", 2656));
         o << "{\"ok\":true,\"valid\":true,\"handle\":" << handle << ",\"model\":" << model
           << ",\"door_lock\":" << doorLock << ",\"alarm\":" << alarm
           << ",\"horn\":" << horn << ",\"horn_pattern\":" << hornPattern << ",\"no_horn\":" << noHorn
           << ",\"vehicle_flags\":" << vehicleFlags << ",\"auto_flags\":" << autoFlags
+          << ",\"suspension\":" << suspension
           << ",\"x\":" << JsonNum(x) << ",\"y\":" << JsonNum(y) << ",\"z\":" << JsonNum(z)
           << ",\"health\":" << health << ",\"colour1\":" << c1 << ",\"colour2\":" << c2
           << ",\"colour3\":" << c3 << ",\"colour4\":" << c4 << ",\"comp1\":" << comp1

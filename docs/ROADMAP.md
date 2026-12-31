@@ -98,6 +98,14 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
   and partner mission-marker teleport requests.
 
 ### User-requested overlooks (2026-12-31, added to mechanics.json)
+- [partial] 2026-12-31 trailer/tow/forklift batch (`campaign_vehicle_attach.py`, 12 lanes via `parallel_batch.py`):
+  tractor+farmtr1, tug+bagboxa/b/tugstair, utility+utiltr1, petro+petrotr, rdtrain+artict1, linerun+artict2/3,
+  baggage+bagboxa attached and pulled (7/10 full, 3 detach/link quirks); towtruck pulled Banshee 11 m via script
+  attach (real hoist pickup not yet); forklift forks moved 0->592->0, object lift not observed.
+- [gap] Newly inventoried overlooked mechanics: cranes/crusher/winch, packer ramp, car wash, hydraulics bounce/lowrider
+  competition, bicycle/BMX stunts, shooting range, vehicle schools, oysters/horseshoes/unique jumps/rampages, asset
+  missions and property income. Mandatory parallel dispatcher is now `tools/parallel_batch.py` (refuses single-lane
+  batches, caps at 12, uses distinct tasks/ports, cleans up and restores sa.ini).
 - [covered] 2026-12-31 batch 2 (12 concurrent instances, `campaign_overlooks.py`): all 23 weather IDs + release
   24/24; all 24 clock hours 24/24; Combine 532 killed 2 peds; drowning damage with exhausted breath (100->93/90.9),
   underwater min_z -2.75; Banshee ocean drop z -0.275; horn H key, siren and taxi light flags; RC Bandit drive +

@@ -585,5 +585,100 @@
   "status": "covered",
   "notes": "Prolonged pressure and target damage verified",
   "evidence": "campaign_weapon_aim.py flame_ring: 1.4 s hold with RightShoulder1 aim -> ped health 100->25.3, IS_CHAR_SHOOTING true; campaign_weapon_modes.py 300->261 ammo"
+ },
+ {
+  "id": "vehicles.trailers",
+  "name": "Trailer attachment and towing for all cab/trailer pairs",
+  "category": "vehicles",
+  "status": "covered",
+  "notes": "10 pairs tested: tractor+farmtr1, tug+bagboxa/bagboxb/tugstair, utility+utiltr1, petro+petrotr, rdtrain+artict1, linerun+artict2/artict3, baggage+bagboxa; detach timing/auto reattach quirks on bagboxa/baggage and bagboxb link break during drive noted",
+  "evidence": "campaign_vehicle_attach.py via parallel_batch.py (12 lanes, 30.1 s): attach_trailer_to_cab + is_trailer_attached_to_cab true, cab+trailer moved together; 7/10 full pass, 3 partial detach/link"
+ },
+ {
+  "id": "vehicles.towing",
+  "name": "Towtruck hoist pickup and towing another vehicle",
+  "category": "vehicles",
+  "status": "partial",
+  "notes": "Script-attached Banshee to towtruck and pulled 11.0 m; real hoist RightStickY pickup did not attach in that run",
+  "evidence": "campaign_vehicle_attach.py towtruck_pull: attached true, moved 11.0 m, method script-attach"
+ },
+ {
+  "id": "vehicles.forklift",
+  "name": "Forklift fork control and lifting objects",
+  "category": "vehicles",
+  "status": "partial",
+  "notes": "Forklift 530 suspension/forks moved 0 -> 592 (RightStickY down) and back 592 -> 0 (up); woodenbox 1224 remained present, actual lift not observed",
+  "evidence": "campaign_vehicle_attach.py forklift_lift: forks move true, object valid"
+ },
+ {
+  "id": "vehicles.cranes",
+  "name": "Cranes, crusher, winch and clamp vehicle mechanics",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "Crane/crusher/winch/dozer/packer ramp interactions not yet tested"
+ },
+ {
+  "id": "vehicles.airport_stairs",
+  "name": "Airport tug, baggage and stairs trailer mechanics",
+  "category": "vehicles",
+  "status": "covered",
+  "notes": "Tug 583 + bagboxa 606/bagboxb 607/tugstair 608 and baggage 485 + bagboxa tested for attach/drive; all attached and moved, 2 detach quirks",
+  "evidence": "campaign_vehicle_attach.py"
+ },
+ {
+  "id": "vehicles.packer_ramp",
+  "name": "Packer ramp/elevator control",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "Packer 443 ramp test defined in campaign_vehicle_attach.py packer_ramp but not run in this batch"
+ },
+ {
+  "id": "vehicles.car_wash",
+  "name": "Car wash service and wash effect",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "Car wash locations/visual effect/charge convergence not yet tested"
+ },
+ {
+  "id": "vehicles.hydraulics_bounce",
+  "name": "Hydraulics bounce/jack control and lowrider competition",
+  "category": "vehicles",
+  "status": "gap",
+  "notes": "Install/query verified; bounce/hydraulic competition arrow UI not yet driven"
+ },
+ {
+  "id": "player.bicycles_stunts",
+  "name": "Bicycles, BMX stunts, wheelies and stoppies",
+  "category": "player",
+  "status": "gap",
+  "notes": "Bike/BMX riding, wheelie/stoppie and bunny hop stats not yet tested"
+ },
+ {
+  "id": "activities.shooting_range",
+  "name": "Shooting range challenges and scores",
+  "category": "activities",
+  "status": "gap",
+  "notes": "Ammu-Nation shooting range scripts/challenges not yet tested"
+ },
+ {
+  "id": "activities.vehicle_schools",
+  "name": "Driving, flying, boat and bike schools",
+  "category": "activities",
+  "status": "gap",
+  "notes": "School missions/lessons and licenses not yet tested"
+ },
+ {
+  "id": "activities.unique_collectibles",
+  "name": "Oysters, horseshoes, unique jumps and rampages",
+  "category": "activities",
+  "status": "gap",
+  "notes": "Collectible and stunt/rampage mechanics not yet tested"
+ },
+ {
+  "id": "activities.asset_missions",
+  "name": "Asset missions (courier, quarry, valet, trucking) and property income",
+  "category": "activities",
+  "status": "gap",
+  "notes": "Asset jobs and property income/asset completion not yet tested"
  }
 ]

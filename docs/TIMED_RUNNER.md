@@ -300,3 +300,14 @@ side jobs and are not in the campaign). Burglary requires 20:00-06:00 (test sets
 `RightShoulder1` (aim) then `ButtonCircle` for 1.4 s, and checks target damage. Last 12-lane probe: heat-seeking rocket
 36 damaged 3/4 cars (health 1000 -> 0/96/245); flamethrower 37 aimed fire damaged ped 100 -> 25.3. Plain hold without
 aim produced no ammo use for sniper 34, rocket 35, homing 36. Sniper and unguided rocket aimed hits remain unverified.
+
+
+## Mandatory parallel dispatcher and trailer/tow/forklift batch
+
+`tools/parallel_batch.py --script tools/<campaign>.py --tasks a,b,c,... [--base-port 56820] [--timeout 120]` is the
+mandatory dispatcher for independent single-game tasks: it refuses single-task batches without `--allow-single
+--reason`, caps at 12 lanes, runs each task on its own port, prepares one test sa.ini, restores it in `finally`, kills
+timed-out lanes plus any new gta_sa processes, and writes `runtime/worktable_*.jsonl`. `campaign_vehicle_attach.py` was
+run through it (12 lanes in 30.1 s): 10 trailer pairs, towtruck (script-attach tow, 11 m pull) and forklift
+(RightStickY forks 0->592->0). 7/10 trailer lanes fully passed; bagboxa/baggage detach checks and bagboxb link break
+were noted as quirks. `vehicle_info` now exposes `suspension`.

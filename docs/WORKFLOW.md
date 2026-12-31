@@ -14,3 +14,5 @@
 
 
 - **Adjust the goal and catalog immediately when the user adds scope.** Update the active goal objective, mechanics.json, ROADMAP.md and workflow rules rather than silently keeping an outdated plan.
+
+- **Mandatory parallel dispatcher (2026-12-31):** every batch of independent single-game mechanics checks MUST be launched through `python tools/parallel_batch.py --script tools/<campaign>.py --tasks <distinct tasks>` (or `tools/campaign_parallel.py` for supported tasks). The dispatcher refuses a single lane unless `--allow-single --reason` is given, caps at 12 concurrent instances, uses distinct ports, prepares/restores one test `sa.ini`, kills timed-out lanes/new gta processes and writes `runtime/worktable_*.jsonl`. While thinking through one mechanic, keep other lanes running; never block one workflow on another.

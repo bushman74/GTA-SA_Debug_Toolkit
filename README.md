@@ -179,6 +179,12 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - **Side-mission starts**: `campaign_side_missions.py` — after clearing stale `$0664=0` (skip_prologue artifact), real
   `ShockButtonR` starts Taxi, Paramedic, Firefighter, Vigilante (4 police cars + Hunter), Pimping and Burglary, verified
   by HUD big/message and start globals; train-button probes only toggled cinematic camera.
+- **Trailers/tow/forklift (12 lanes)**: `parallel_batch.py` ran `campaign_vehicle_attach.py`; 10 trailer pairs attached and
+  pulled (7 full pass), towtruck pulled a Banshee 11 m via script attach (real hoist pickup pending), forklift forks
+  moved 0->592->0 (object lift not observed).
+- **Mandatory parallel dispatcher**: `tools/parallel_batch.py` launches up to 12 distinct campaign tasks concurrently over
+  distinct ports, prepares/restores `sa.ini`, enforces cleanup and writes a work table; single-lane batches are refused
+  unless explicitly justified.
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.

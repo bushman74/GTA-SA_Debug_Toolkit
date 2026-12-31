@@ -25,3 +25,11 @@ These rules are mandatory for every automated multi-instance run:
     into `MODE_FLYBY` and produce false camera failures under parallel load.
 14. **Dismiss each instance's Device Selection dialog** (`gt.accept_device_selection()`) while waiting for the frontend;
     toolkit `new_game` alone does nothing while that modal dialog blocks the game.
+
+15. **Use the mandatory dispatcher (`tools/parallel_batch.py`) for every independent single-game batch.** It
+    refuses a one-lane batch until `--allow-single --reason` is supplied, caps at 12 lanes, assigns distinct ports,
+    prepares and restores `sa.ini`, kills timed-out lanes and any gta_sa processes they started, and writes a
+    worktable. Campaign scripts must accept `--task --port --game-dir --dll --runtime`. Do not hand-roll a one-off
+    single-game probe when multiple checks are pending; use the dispatcher with distinct tasks or explicit shards.
+16. **Keep workflows concurrent while analysing a failure.** If a lane fails, the other 11 lanes keep running; fix and
+    retry the failed lane separately after the batch, never killing sibling lanes.
