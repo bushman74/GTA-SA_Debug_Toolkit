@@ -220,3 +220,10 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.
 
 - **User additions (12 lanes)**: `campaign_user_additions.py` — TRUTH2 weed burn 44/44 grassplants, ZERO4 RC Goblin magnet plank/bomb pick/carry/drop, RC Baron/Tiger gunfire, first lessons of driving/flying/boat/bike schools, all four Ammu-Nation shooting ranges live firing, Packer platform lift + Dumper bed car movement (12/12 PASS in 58.1 s).
+
+- **Overlooks batch 4 (12 lanes, 49.3 s, 12/12 PASS)**: `campaign_overlooks4.py` — firetruck 407 and SWAT van 601
+  player water cannons observed via native `water_cannon_state` and extinguishing script fires (`IS_SCRIPT_FIRE_EXTINGUISHED`
+  false->true); spraycan tag painting to completion (alpha 0->248/255, `find_number_tags_tagged` 0->1); headshot at
+  `BONE_HEAD` kills 1000-health ped while `BONE_SPINE1` body shots only deal 27.5; BMX wheelie/stoppie opcodes; native
+  `sprint_energy` drain/recovery; flying-cars cheat (slot 48) actual lift/tilt. New natives: `water_cannon_state`,
+  `tag_state`, `ped_bone_pos`, `player_breath.sprint_energy`.

@@ -423,3 +423,18 @@ positive play_time. Test WAV and sa-ufiles.dat/sa-utrax.dat removed.
   `school_fly`, `school_boat`, `school_bike` (first lesson entered and input response), `range0`..`range3`
   (all four Ammu-Nation shooting ranges with pistol firing), `trucks` (Packer platform lifts car; Dumper
   bed moves/lowers car). Result files `user_additions_*_20261231_230813.json`.
+
+
+## Overlooks batch 4 (12 lanes, 49.3 s, all PASS)
+
+Command: `python gta_toolkit/tools/parallel_batch.py --script gta_toolkit/tools/campaign_overlooks4.py
+--base-port 62000 --timeout 110 --tasks water_firetruck,water_swatvan,spraycan_tag,spraycan_tag2,headshot,headshot2,
+headshot_body,headshot_body2,bmx_wheelie,bmx_stoppie,sprint_energy,flying_cars`
+
+Result (ports 62000-62011, worktable `gta_toolkit/runtime/worktable_20261231_234824.jsonl`): 12/12 PASS in 49.3 s.
+- water_firetruck / water_swatvan: 19/18 live stream drops, extinguish false->true, 19 drops after refiring.
+- spraycan_tag / spraycan_tag2: tag alpha 0->248 and 255, num_tagged 0->1.
+- headshot / headshot2: head bone kills target; headshot_body / headshot_body2: body bone damage 27.5 only.
+- bmx_wheelie / bmx_stoppie: 8 / 2 true opcode samples.
+- sprint_energy: 450.0->361.63->405.49.
+- flying_cars: max_air 0.699 m, max_tilt 0.063, active true.

@@ -123,3 +123,10 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Every vehicle model flat tyres | [x] | 163 tyre-capable models, all wheels burst (632 wheels); 49 overridden non-burstable skipped. |
 | SA:COOP four-client 4-seat cars | [x] | `campaign_four_seat_cars.py`: 12 concurrent game instances (3 servers x 4 clients), 46/46 four-seat cars filled driver + 3 passengers simultaneously; wave1 23/23 110.15 s, wave2 23/23 111.98 s; host + all partners `vehicle_info` show `num_passengers=3`, `max_passengers=3` |
 | User additions batch (12 lanes) | [x] | `campaign_user_additions.py` 12/12 PASS in 58.1 s: TRUTH2 weed burn 44/44 grassplant objects (flamethrower given); ZERO4 RC Goblin magnet plank+bomb pick/carry/drop; RC Baron/Tiger firing (targets 1000→550 / 1000→0); driving/flying/boat/bike schools first lesson + inputs; all 4 Ammu-Nation ranges pistol + ammo use; Packer platform lift 0.44 m + Dumper bed car movement / suspension 0→2500→0 |
+
+| Overlooks4 water cannons | [x] | `campaign_overlooks4.py` 12/12 PASS (49.3 s): firetruck 407 and SWAT van 601 player jet observed via `water_cannon_state` (19/18 drops), script fire at stream drop `IS_SCRIPT_FIRE_EXTINGUISHED` false->true (19 drops after). |
+| Overlooks4 spraycan tag completion | [x] | `campaign_overlooks4.py`: nearest tag alpha 0->248/255, `find_number_tags_tagged` 0->1 via weapon 41 task shots; `tag_state` native. |
+| Overlooks4 headshots | [x] | `campaign_overlooks4.py`: head bone 5 task-aimed shot killed 1000-health ped; spine1 bone 3 shots only 27.5 damage; `ped_bone_pos` native. |
+| Overlooks4 sprint energy | [x] | native `player_breath.sprint_energy` 450.0->361.63 during 3.5 s pad sprint ->405.49 after 2 s recovery. |
+| Overlooks4 flying cars cheat | [x] | slot 48 active, speed 25, RightStickY lift z +0.699 m (probe +1.079 m) and up tilt 0.063/0.154. |
+| Overlooks4 BMX wheelie/stoppie | [~] | `IS_PLAYER_PERFORMING_WHEELIE`/`STOPPIE` true (8/2 samples); jump verified earlier; wheelie record stat/bunny-hop pending. |

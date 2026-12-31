@@ -2587,6 +2587,61 @@ std::string HandleCommand(const std::string& request) {
         int n = fn((void*)gm, pos, radius);
         return std::string("{\"ok\":true,\"count\":") + std::to_string(n) + "}";
     }
+    if (cmd == "tag_state") {
+        uintptr_t desc = SymRelocated("?ms_tagDesc@CTagManager@@0PAUTagDesc@1@A");
+        uintptr_t ntagsSym = SymRelocated("?ms_numTags@CTagManager@@0IA");
+        uintptr_t ntaggedSym = SymRelocated("?ms_numTagged@CTagManager@@0IA");
+        if (!desc || !ntagsSym || !ntaggedSym) return ErrJson("tag manager symbols not found");
+        uint32_t ntags = ReadAt<uint32_t>(ntagsSym);
+        uint32_t ntagged = ReadAt<uint32_t>(ntaggedSym);
+        if (ntags > 150) ntags = 150;
+        std::ostringstream o;
+        o << "{\"ok\":true,\"num_tags\":" << ntags << ",\"num_tagged\":" << ntagged << ",\"tags\":[";
+        for (uint32_t i = 0; i < ntags; ++i) {
+            uintptr_t base = desc + (uintptr_t)i * 16;
+            uintptr_t ent = ReadAt<uintptr_t>(base);
+            uint8_t alpha = ReadAt<uint8_t>(base + 8);
+            float x = 0, y = 0, z = 0;
+            if (ent) GetEntityPos((void*)ent, x, y, z, nullptr);
+            if (i) o << ",";
+            o << "{\"i\":" << i << ",\"alpha\":" << (int)alpha << ",\"x\":" << JsonNum(x) << ",\"y\":" << JsonNum(y) << ",\"z\":" << JsonNum(z) << "}";
+        }
+        o << "]}";
+        return o.str();
+    }
+    if (cmd == "water_cannon_state") {
+        uintptr_t sym = SymRelocated("?aCannons@CWaterCannons@@2PAVCWaterCannon@@A");
+        if (!sym) return ErrJson("water cannon symbol not found");
+        std::ostringstream o;
+        o << "{\"ok\":true,\"cannons\":[";
+        for (int c = 0; c < 3; ++c) {
+            uintptr_t base = sym + (uintptr_t)c * 0x3f8;
+            uint32_t id = ReadAt<uint32_t>(base);
+            int16_t closest = ReadAt<int16_t>(base + 4);
+            uint32_t last = ReadAt<uint32_t>(base + 8);
+            int used = 0;
+            if (c) o << ",";
+            o << "{\"id\":" << id << ",\"closest\":" << closest << ",\"last_ms\":" << last << ",\"points\":[";
+            bool first = true;
+            for (int i = 0; i < 32; ++i) {
+                if (!ReadAt<uint8_t>(base + 780 + (uintptr_t)i)) continue;
+                ++used;
+                float x = ReadAt<float>(base + 12 + (uintptr_t)i * 12);
+                float y = ReadAt<float>(base + 16 + (uintptr_t)i * 12);
+                float z = ReadAt<float>(base + 20 + (uintptr_t)i * 12);
+                float vx = ReadAt<float>(base + 396 + (uintptr_t)i * 12);
+                float vy = ReadAt<float>(base + 400 + (uintptr_t)i * 12);
+                float vz = ReadAt<float>(base + 404 + (uintptr_t)i * 12);
+                if (!first) o << ",";
+                first = false;
+                o << "{\"i\":" << i << ",\"x\":" << JsonNum(x) << ",\"y\":" << JsonNum(y) << ",\"z\":" << JsonNum(z)
+                  << ",\"vx\":" << JsonNum(vx) << ",\"vy\":" << JsonNum(vy) << ",\"vz\":" << JsonNum(vz) << "}";
+            }
+            o << "],\"used\":" << used << "}";
+        }
+        o << "]}";
+        return o.str();
+    }
     if (cmd == "hud_text") {
         auto readStr = [](uintptr_t addr, int maxLen) {
             std::string out;
@@ -2639,11 +2694,15 @@ std::string HandleCommand(const std::string& request) {
         int stride = ClassSize("CPlayerInfo", 464);
         int offP = FieldOffset("CPlayerInfo", "PlayerPedData", 8);
         int offB = FieldOffset("CPlayerPedData", "m_fBreath", 88);
-        uintptr_t a = players + (uintptr_t)offP + (uintptr_t)offB;
+        int offE = FieldOffset("CPlayerPedData", "m_fSprintEnergy", 24);
+        uintptr_t base = players + (uintptr_t)offP;
+        uintptr_t a = base + (uintptr_t)offB;
         if (args.count("set")) WriteAt<float>(a, gf("set"));
         float v = ReadAt<float>(a);
+        float energy = ReadAt<float>(base + (uintptr_t)offE);
         std::ostringstream o;
-        o << "{\"ok\":true,\"breath\":" << JsonNum(v) << ",\"set\":" << (args.count("set") ? "true" : "false")
+        o << "{\"ok\":true,\"breath\":" << JsonNum(v) << ",\"sprint_energy\":" << JsonNum(energy)
+          << ",\"set\":" << (args.count("set") ? "true" : "false")
           << ",\"max\":" << JsonNum(1000.0f) << "}";
         return o.str();
     }
@@ -2794,6 +2853,28 @@ std::string HandleCommand(const std::string& request) {
         startFn((void*)sfb, (uint8_t)index, ped, (uint8_t)(gi("attractor", 0) ? 1 : 0));
         return std::string("{\"ok\":true,\"brain_index\":") + std::to_string(index) + ",\"streamed_index\":" +
                std::to_string(idx) + ",\"type\":" + std::to_string(type) + "}";
+    }
+    if (cmd == "ped_bone_pos") {
+        int pedHandle = gi("handle", -1), bone = gi("bone", 5);
+        uintptr_t poolSym = SymRelocated("?ms_pPedPool@CPools@@2PEAV?$CPool@VCPed@@VCCopPed@@@@EA");
+        if (!poolSym) poolSym = SymRelocated("CPools::ms_pPedPool");
+        uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+        if (!pool || pedHandle < 0) return ErrJson("ped pool unavailable");
+        uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+        uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+        int32_t size = ReadAt<int32_t>(pool + 16);
+        int slot = pedHandle >> 8, ref = pedHandle & 0xFF;
+        if (!objects || !flags || slot < 0 || slot >= size || ReadAt<uint8_t>(flags + (uintptr_t)slot) != (uint8_t)ref)
+            return ErrJson("ped handle not found");
+        uintptr_t ped = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CCopPed", 2504);
+        auto getBone = reinterpret_cast<void(__fastcall*)(void*, void*, uint32_t, uint8_t)>(
+            SymRelocated("?GetBonePosition@CPed@@QEAAXAEAURwV3d@@I_N@Z"));
+        if (!getBone) return ErrJson("GetBonePosition symbol not found");
+        float v[3] = {0.0f, 0.0f, 0.0f};
+        getBone((void*)ped, v, (uint32_t)bone, 1);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"bone\":" << bone << ",\"x\":" << JsonNum(v[0]) << ",\"y\":" << JsonNum(v[1]) << ",\"z\":" << JsonNum(v[2]) << "}";
+        return o.str();
     }
     if (cmd == "nearby_peds") {
         void* local = FindPlayerPedFn();

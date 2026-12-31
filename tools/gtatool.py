@@ -665,6 +665,9 @@ class Tool:
     def spawn_ped(self, pedtype: int, model: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_ped", pedtype=pedtype, model=model, x=x, y=y, z=z)
 
+    def ped_bone_pos(self, handle: int, bone: int = 5) -> dict:
+        return self.c.request("ped_bone_pos", handle=handle, bone=bone)
+
     def ped_info(self, handle: int) -> dict:
         return self.c.request("ped_info", handle=handle)
 
@@ -842,6 +845,12 @@ class Tool:
 
     def fx_spawn(self, name: str, x: float, y: float, z: float) -> dict:
         return self.c.request("fx_spawn", name=name, x=x, y=y, z=z)
+
+    def tag_state(self) -> dict:
+        return self.c.request("tag_state")
+
+    def water_cannon_state(self) -> dict:
+        return self.c.request("water_cannon_state")
 
     def fire_spawn(self, x: float, y: float, z: float, size: float = 0.8) -> dict:
         return self.c.request("fire_spawn", x=x, y=y, z=z, size=size)

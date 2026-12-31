@@ -40,9 +40,9 @@
   "id": "weapons.spray_extinguisher",
   "name": "Spraycan/extinguisher functional world effects",
   "category": "weapons",
-  "status": "partial",
-  "evidence": "campaign_overlooks3.py fire_extinguisher 2/2: fire_spawn + IS_SCRIPT_FIRE_EXTINGUISHED false->true with weapon 42; camera photo campaign_photo.py 3/3",
-  "notes": "Fire extinguisher on fire and camera photo verified; spraycan tag painting/firetruck water remain gaps. Actual player suffocation tracked as weapons.player_spray_extinguisher."
+  "status": "covered",
+  "evidence": "campaign_overlooks4.py 12-lane batch (ports 62000-62011, 49.3 s, all 12 PASS): water_firetruck/water_swatvan each observed 19/18 stream drops and script fire IS_SCRIPT_FIRE_EXTINGUISHED false->true after ButtonCircle (19/19 drops after); spraycan_tag/spraycan_tag2: nearest tag (2422.91,-1682.30,13.99) alpha 0->248/255, find_number_tags_tagged 0->1 with spraycan 41 + repeated TASK_SHOOT_AT_COORD; earlier fire_extinguisher 2/2 (weapon 42) and camera photo 3/3.",
+  "notes": "Firetruck and SWAT van water cannons, spraycan tag painting (partial alpha 8 per shot, completes past TAG_SPRAYED_ALPHA 228), extinguisher on fire, and camera photo are verified. Player suffocation damage is tracked separately under weapons.player_spray_extinguisher."
  },
  {
   "id": "weapons.camera",
@@ -71,9 +71,9 @@
   "id": "player.sprint_stamina",
   "name": "Sprint movement/current stamina drain and recovery",
   "category": "player",
-  "status": "partial",
-  "evidence": "scratch sprint probe moved player but animation/stat checks failed; not committed as passing",
-  "notes": "investigate current sprint energy vs STAMINA stat"
+  "status": "covered",
+  "evidence": "campaign_overlooks4.py sprint_energy (12-lane batch, 49.3 s): hold ButtonCross 3.5 s drained native CPlayerPedData.m_fSprintEnergy 450.0->361.63, release 2 s recovered to 405.49; player_breath now reports sprint_energy. Earlier keyboard W+lshift route did not drain sprint energy; pad route verified.",
+  "notes": "Pad-driven sprint drain and recovery verified via native sprint_energy; OS keyboard event path for shift is not the verified route."
  },
  {
   "id": "player.crouch_stealth",
@@ -455,8 +455,9 @@
   "id": "player.headshots",
   "name": "Headshot damage/one-shot mechanics on NPCs",
   "category": "player",
-  "status": "gap",
-  "notes": "Sniper aimed shot killed ped 100->0 in aim-solve test, but headshot-specific bonus not isolated"
+  "status": "covered",
+  "notes": "Headshot instant-kill isolated using native ped_bone_pos and TASK_SHOOT_AT_COORD at 3 m; aim jitter can miss, bursts retried. Body hit consistently 27.5 damage.",
+  "evidence": "campaign_overlooks4.py 12-lane batch (49.3 s): task-aimed pistol 22 at frozen ped; BONE_HEAD (5) shots killed the 1000-health ped (health -> 0), while BONE_SPINE1 (3) shots only damaged 27.5 (1000->972.5) in headshot_body/headshot_body2; headshot/headshot2 both PASS, body lanes both PASS."
  },
  {
   "id": "player.combine_runover",
@@ -656,8 +657,9 @@
   "id": "player.bicycles_stunts",
   "name": "Bicycles, BMX stunts, wheelies and stoppies",
   "category": "player",
-  "status": "gap",
-  "notes": "Bike/BMX riding, wheelie/stoppie and bunny hop stats not yet tested"
+  "status": "partial",
+  "notes": "Wheelie/stoppie state opcodes and BMX jump verified; wheelie record stat and bunny-hop/other stunt stats remain pending.",
+  "evidence": "campaign_overlooks4.py 12-lane batch (49.3 s): BMX 481 pad acceleration then LeftStickY +255 / ButtonSquare+LeftStickY -255; IS_PLAYER_PERFORMING_WHEELIE 0x7F1 true 8 samples, IS_PLAYER_PERFORMING_STOPPIE 0x7F2 true 2 samples (both PASS); earlier bmx_jump airborne pass and overlook8 stoppie LONGEST_STOPPIE_TIME stat 0->4."
  },
  {
   "id": "activities.shooting_range",
@@ -709,9 +711,9 @@
   "id": "stats.cheat_flyingcars",
   "name": "Flying cars cheat (CHITTYCHITTYBANGBANG / FLYINGCARS_CHEAT)",
   "category": "stats",
-  "status": "partial",
-  "evidence": "campaign_cheat_specifics.py flyingcars lane: CCheat::m_aCheatFunctions slot 48 has_function=false (nullptr in cheat.cpp table), so invoking slot 48 cannot activate FLYINGCARS_CHEAT; native cheat_active slot=48 set=1 toggles m_aCheatsActive[48] false->true->false (flag controllable).",
-  "notes": "Underlying CAutomobile::ProcessFlyingCarStuff checks IsCheatActive(FLYINGCARS_CHEAT); actual car flight effect via flag not yet exercised. PC typed cheat has no function entry in this build."
+  "status": "covered",
+  "evidence": "campaign_overlooks4.py flying_cars (12-lane batch, 49.3 s): cheat_active slot 48 active=true, SET_CAR_FORWARD_SPEED 25, RightStickY +255 pushed Infernus 411 from z13.1187 to 13.1932 with max air 0.699 m and up-axis tilt 0.063; overlook11 probe same test max air 1.079 / tilt 0.154; cheat_active 48 toggle false/true also verified.",
+  "notes": "Flying cars cheat flag and actual CAutomobile::ProcessFlyingCarStuff flight response verified; slot 48 has no dummy function entry, so the flag is toggled through cheat_active."
  },
  {
   "id": "world.map_icons_all",
@@ -816,5 +818,13 @@
   "status": "covered",
   "evidence": "campaign_special_mechanics.py player_spraycan/player_extinguisher (12-lane batch, 44.4 s): spawned an AI civilian shooter with weapon 41/42 (GIVE_WEAPON_TO_CHAR 0x1B2 + SET_CURRENT_CHAR_WEAPON 0x1B9 + TASK_KILL_CHAR_ON_FOOT 0x5E2 targeting the player); actual CJ health dropped 100.0->97.03 with spray can and 100.0->95.05 with extinguisher (samples record progressive loss); extinguisher required loading animation block flame to avoid BlendAnimation null crash; CHOKING_GAS animation not reported for the player.",
   "notes": "Verified on actual local player health; NPCs choking was previously covered separately. Player choking animation task was not observed (game applies damage through the area shot); SA:COOP remote-player spray damage remains a separate optional follow-up."
+ },
+ {
+  "id": "vehicles.water_cannons",
+  "name": "Firetruck and SWAT van player water cannons extinguish fires",
+  "category": "vehicles",
+  "status": "covered",
+  "evidence": "campaign_overlooks4.py 12-lane batch (ports 62000-62011, 49.3 s, all 12 PASS): player drove firetruck 407 and SWAT van 601 in camera mode 18 (MODE_CAM_ON_A_STRING); native water_cannon_state read CWaterCannons::aCannons and showed 19 (firetruck) / 18 (SWAT) live jet drops while ButtonCircle held. At a measured jet drop after residual drops cleared (0), script fire had IS_SCRIPT_FIRE_EXTINGUISHED (opcode 720) false; refiring ButtonCircle produced 19 drops and the same fire became extinguished true. Two independent lanes per model passed.",
+  "notes": "SWAT van (601) uses 2.0 m nozzle and 0.4 jet speed vs firetruck's 1.2 m / 0.5; its stream drops further/higher, verified via water_cannon_state. Native command added for stream introspection."
  }
 ]

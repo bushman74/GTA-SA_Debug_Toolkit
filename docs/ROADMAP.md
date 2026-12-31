@@ -274,3 +274,36 @@ Successor batch 2 candidates from the fresh audit:
   `player.food`, `player.swim`, `player.stats`, `objects.all_ide` (4 engine-dependent + 3 collisionless excluded),
   `activities.races_jobs`, `activities.side_missions`, `cutscenes.skip_prompt`, `vehicles.rollover_explosion`,
   `stats.cheats`, `vehicles.helli_plane`.
+
+
+## 2026-12-31 overlooks batch 4 — water cannons (firetruck + SWAT), spraycan tags, headshots, sprint, flying, BMX
+
+`campaign_overlooks4.py` 12 lanes, ports 62000-62011, worktable `worktable_20261231_234824.jsonl`, **12/12 PASS in 49.3 s**:
+- **Firetruck 407 + SWAT van 601 water cannons** (`vehicles.water_cannons` covered): player drove each model, camera mode 18
+  (`MODE_CAM_ON_A_STRING`). New native `water_cannon_state` (`CWaterCannons::aCannons`) showed 19/18 live jet drops while
+  holding ButtonCircle. After residual drops cleared, script fire at a measured jet drop had `IS_SCRIPT_FIRE_EXTINGUISHED`
+  false; resuming ButtonCircle produced 19 drops and the fire became extinguished true. SWAT stream differs (2.0 m nozzle,
+  0.4 jet speed, higher/further drops) and was verified independently in two lanes.
+- **Spraycan tag painting** (`weapons.spray_extinguisher` covered, `vehicles.water_cannons` added): nearest tag
+  (2422.91,-1682.30,13.992) alpha 0->248/255 and `find_number_tags_tagged` 0->1 by repeated TASK_SHOOT_AT_COORD with weapon 41;
+  new native `tag_state` (`CTagManager::ms_tagDesc` alphas).
+- **Headshots** (`player.headshots` covered): new `ped_bone_pos`; frozen 1000-health ped shot by pistol 22 task-aimed at
+  BONE_HEAD 5 died (health -> 0), while BONE_SPINE1 3 shots only dealt 27.5 damage (1000->972.5).
+- **Sprint** (`player.sprint_stamina` covered): `player_breath` now reports CPlayerPedData `m_fSprintEnergy`; 3.5 s sprint
+  450.0->361.63, 2 s recovery ->405.49.
+- **Flying cars** (`stats.cheat_flyingcars` covered): slot 48 active, forward speed 25, RightStickY +255 -> z 13.1187->13.1932,
+  max air 0.699 m, up-axis tilt 0.063 (earlier probe max air 1.079 / tilt 0.154).
+- **BMX** (`player.bicycles_stunts` partial): `IS_PLAYER_PERFORMING_WHEELIE` 0x7F1 true 8 samples and
+  `IS_PLAYER_PERFORMING_STOPPIE` 0x7F2 true 2 samples; earlier bmx_jump airborne and stoppie stat 0->4. Wheelie record stat
+  and bunny-hop/other stunt stats remain pending.
+
+### Fresh mechanics counts after overlooks4
+
+`mechanics.json`: **108 entries — 62 covered, 26 partial, 20 gap** (was 107 / 57 / 28 / 22).
+Remaining gaps (20): player.melee_styles, player.martial_arts_masters, vehicles.car_wash, activities.casino,
+activities.arcade, activities.burglary, activities.homie_camera, activities.ui_bars_arrows, activities.unique_collectibles,
+activities.asset_missions, properties.buy_enter, properties.income_assets, phone.missions_debt, phone.gf_dates,
+phone.gf_situations, phone.prostitutes, missions.natural, cutscenes.failed_completed, coop.side_missions,
+coop.mission_teleport_request.
+Remaining partials (26) include knife sneak, BMX record stats, gym treadmill, vehicle schools/shooting range full courses,
+special truck trampoline, cranes/forklift/towing/trains/garages/services, coop audio, sa_modern PR #6182.

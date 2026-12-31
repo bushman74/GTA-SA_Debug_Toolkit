@@ -205,7 +205,7 @@ injected process through the `CPad::UpdatePads` hook.
 
 
 New in overlooks batch 2: `weather_get` (CWeather new/old/forced/region/rain/fog/cloud), `clock_get` (CClock
-months/days/hours/minutes/seconds), `player_breath [set=]` (CPlayerInfo breath gauge), `object_info handle=`
+months/days/hours/minutes/seconds), `player_breath [set=]` (CPlayerInfo breath gauge + CPlayerPedData.m_fSprintEnergy), `object_info handle=`
 (valid/model/health/flags), and `vehicle_info` adds `horn`, `horn_pattern`, `no_horn`, `vehicle_flags`, `auto_flags`.
 
 `hud_text` returns CHud::m_Message, m_BigMessage[7], m_HelpMessage and m_HelpMessageState (used to verify HUD help/side-mission prompts).
@@ -243,3 +243,15 @@ partners, cleaned up, then deleted. Use `--offset/--limit` to stay inside the 18
 Covers TRUTH2 weed burn (44 grassplant objects), ZERO4 RC Goblin magnet pick-up/drop (plank 2937 and bomb 1636),
 RC Baron/Tiger gunfire, first lessons of driving/flying/boat/bike schools, all four Ammu-Nation shooting
 ranges (pistol + live ammo consumption), and Packer/Dumper bed/platform car interaction.
+
+
+## Overlooks batch 4 native additions
+
+- `water_cannon_state` — reads `CWaterCannons::aCannons` (stride 0x3f8): each cannon's ID, point_closest,
+  last_ms, used count and all active drop points/speeds (`aPoints` offset 12, `aSpeed` 396, `aPointsUsed` 780).
+  Used to observe firetruck 407 and SWAT van 601 player water jets and place fires at real drops.
+- `tag_state` — reads `CTagManager::ms_tagDesc`/`ms_numTags`/`ms_numTagged`: tag positions and current alpha
+  for all tags (150 max). Spraycan advances alpha by 8 per shot; `find_number_tags_tagged` counts alpha > 228.
+- `ped_bone_pos handle= [bone=5]` — `CPed::GetBonePosition` world position for a ped bone (5 head, 3 spine1),
+  used to aim body/head shots precisely.
+- `player_breath` response now includes `sprint_energy` from `CPlayerPedData::m_fSprintEnergy`.
