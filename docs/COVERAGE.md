@@ -136,3 +136,6 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | SA:COOP side missions together | [x] | `campaign_coop_missions.py --mode side`: host Taxi TAXIODD (direct 0x0417 after synthetic FLOW-less skip), host invite -> partner sees invitation -> accepts; host `side_leading=true`, partner `side_leader=0`, partner seated in host taxi 420, both alive. |
 | SA:COOP mission-marker teleport request | [x] | `campaign_coop_missions.py --mode marker`: partner at contact (-2120,-444); host sees wait text/hint, answers Y, host moves to 0.9 m from partner; both alive. |
 | SA:COOP wanted HUD + helicopter sync crash fixes | [x] | `adcbafe`: DrawWantedStars passes CRGBA by address; VehicleState resolves ScriptSearchLightArray once with x64 0x98 stride / 0x48 source pointer. |
+
+| Oysters / horseshoes / snapshots | [~] | `campaign_collectibles_properties.py` 12/12 PASS: 3 oyster & 3 horseshoe pickups collected with stat 243/241 0->1 and pickup removal; 2 snapshots photographed with camera 43 sniper mode, stat 231 0->1, count 50->49. Unique jumps/rampages pending. |
+| Property purchase ($10k/$30k/$120k) | [~] | Same batch: 4 lanes bought property-for-sale markers; money deducted exactly by price and pickup removed; entering bought house/saving and asset income pending. |

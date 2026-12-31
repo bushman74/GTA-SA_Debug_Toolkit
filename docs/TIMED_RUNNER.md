@@ -453,3 +453,10 @@ Quarry winch 0.5->0.726/0.270, hook dz +15.38/-15.63; Las Vegas 0.5->0.724/0.270
 - `python gta_toolkit/tools/campaign_coop_missions.py --mode side` -> PASS 32.3 s.
 - `python gta_toolkit/tools/campaign_coop_missions.py --mode marker` -> PASS 23.9 s.
   Results `gta_toolkit/runtime/coop_side_20270101_001027.json` / `coop_marker_20270101_001105.json`.
+
+
+## Collectibles and property purchases (12 lanes, 80.6 s, all PASS)
+
+Command: `parallel_batch.py --script gta_toolkit/tools/campaign_collectibles_properties.py --base-port 63300 --timeout 110
+--tasks oyster0,oyster1,oyster2,horseshoe0,horseshoe1,horseshoe2,snapshot2,snapshot3,prop10k0,prop10k1,prop30k0,prop120k0`
+Result 12/12 PASS (worktable 20270101_003103.jsonl). Native `pickups_list` added.

@@ -272,8 +272,9 @@
   "id": "properties.buy_enter",
   "name": "Buy houses/properties, enter safehouses, save there",
   "category": "properties",
-  "status": "gap",
-  "notes": "user requested buying houses and entering them"
+  "status": "partial",
+  "notes": "Buying for-sale properties (safehouses/assets) through the in-world pickup verified for three price tiers. Entering the newly bought house interior, its save disk/save flow, and asset income/asset-mission unlock remain pending.",
+  "evidence": "campaign_collectibles_properties.py 12-lane batch (80.6 s): property-for-sale markers (type18, model 1273) at $10,000 (indices 19/14/30/34), $30,000 (index7) and $120,000 (index16) bought by teleporting/freezing player at the marker, seeding money with ADD_SCORE, and pressing LeftShoulder1 (CollectPickupJustDown): money deducted exactly by price (e.g. 60000->50000, 80000->50000, 170000->50000) and the for-sale pickup disappeared; all 4 tested lanes PASS. Insufficient funds leaves the pickup and money unchanged (source branch checked)."
  },
  {
   "id": "properties.income_assets",
@@ -683,8 +684,9 @@
   "id": "activities.unique_collectibles",
   "name": "Oysters, horseshoes, unique jumps and rampages",
   "category": "activities",
-  "status": "gap",
-  "notes": "Collectible and stunt/rampage mechanics not yet tested"
+  "status": "partial",
+  "notes": "Oysters, horseshoes and snapshots verified with real pickup removal and stat increments. Unique jumps, rampages/kill frenzies, and full 50/50 completion/rewards remain pending.",
+  "evidence": "campaign_collectibles_properties.py 12-lane batch (ports 63300-63311, 80.6 s, 12/12 PASS): native pickups_list read the active CPickups::aPickUps entries (50 oysters MI953 type3, 50 horseshoes MI954 type3, 50 snapshots MI1253 type20, 6 property-for-sale MI1273 type18, 26 locked properties, 351 street pickups, 105 once pickups). Walking/teleporting onto frozen player picked 3 oysters (OYSTERS_COLLECTED stat 243 0->1 each, pickup removed) and 3 horseshoes (stat 241 0->1, pickup removed); camera weapon 43 + RightShoulder1 sniper mode + photo button at 8 m from snapshots removed type20 pickups and incremented SNAPSHOTS_TAKEN stat 231 0->1 in 2 lanes (snapshot ranks 2 and 3, hit steps 5/6)."
  },
  {
   "id": "activities.asset_missions",

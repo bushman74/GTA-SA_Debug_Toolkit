@@ -338,3 +338,21 @@ worktable `worktable_20261231_235459.jsonl`, **12/12 PASS in 80.4 s**:
     pSearchLightSourceEntity 0x48 (old per-entry legacy address mapping returned null and crashed on a police helicopter).
 - Testbot (COOP_TESTBOT only) added `launch_mission`, `mission_wait`, `contacts`.
 - Catalog: `coop.side_missions` covered, `coop.mission_teleport_request` covered, added `coop.wanted_and_heli_sync` covered.
+
+
+## 2027-01-01 collectibles and property purchases (12 lanes, 80.6 s, all PASS)
+
+`campaign_collectibles_properties.py` 12 lanes, ports 63300-63311, worktable `worktable_20270101_003103.jsonl`:
+- native `pickups_list` for active `CPickups::aPickUps`: 50 oysters (MI953 type3), 50 horseshoes (MI954 type3), 50 snapshots
+  (MI1253 type20), 6 property-for-sale markers (MI1273 type18; $10k x4, $30k x1, $120k x1), 26 locked properties,
+  351 street pickups, 105 once pickups.
+- **Oysters**: 3 lanes picked MI953 pickups with `OYSTERS_COLLECTED` stat 243 0->1 and pickup removed.
+- **Horseshoes**: 3 lanes picked MI954 pickups with `HORSESHOES_COLLECTED` stat 241 0->1 and pickup removed.
+- **Snapshots**: 2 lanes stood 8 m south of snapshot markers, armed camera 43, held RightShoulder1 to enter sniper mode
+  (ped_state 12), pitched with LeftStickY/RightStickY +255 and pressed ButtonCircle to take the photo; `SNAPSHOTS_TAKEN`
+  stat 231 0->1 and type20 count 50->49 (hit steps 5 and 6).
+- **Property purchase**: 4 lanes bought $10k/$30k/$120k for-sale markers with ADD_SCORE seed + LeftShoulder1
+  (CollectPickupJustDown): money deducted exactly by price and marker removed (e.g. 60000->50000, 80000->50000,
+  170000->50000). Failed pickups were retried after streaming; repeated `LeftShoulder1` used if first press missed.
+- Catalog: `activities.unique_collectibles` partial (oysters/horseshoes/snapshots; unique jumps/rampages remain),
+  `properties.buy_enter` partial (buy verified; enter bought house/save remains), `properties.income_assets` still gap.

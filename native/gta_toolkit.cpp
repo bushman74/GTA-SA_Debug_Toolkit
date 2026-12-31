@@ -2609,6 +2609,40 @@ std::string HandleCommand(const std::string& request) {
         o << "]}";
         return o.str();
     }
+    if (cmd == "pickups_list") {
+        uintptr_t sym = SymRelocated("?aPickUps@CPickups@@2PAVCPickup@@A");
+        if (!sym) return ErrJson("aPickUps symbol not found");
+        int wantType = args.count("type") ? gi("type", -1) : -1;
+        int limit = gi("limit", 200);
+        if (limit <= 0 || limit > 620) limit = 620;
+        int stride = 40;
+        std::ostringstream o;
+        o << "{\"ok\":true,\"pickups\":[";
+        bool first = true; int total = 0;
+        for (int i = 0; i < 620; ++i) {
+            uintptr_t base = sym + (uintptr_t)i * (uintptr_t)stride;
+            int type = ReadAt<uint8_t>(base + 36);
+            if (type == 0) continue;
+            ++total;
+            if (wantType >= 0 && type != wantType) continue;
+            if (!first) o << ",";
+            first = false;
+            int16_t cx = ReadAt<int16_t>(base + 24), cy = ReadAt<int16_t>(base + 26), cz = ReadAt<int16_t>(base + 28);
+            float value = ReadAt<float>(base + 0);
+            int32_t monetary = ReadAt<int32_t>(base + 16);
+            uint16_t moneyPerDay = ReadAt<uint16_t>(base + 30);
+            uint16_t mi = ReadAt<uint16_t>(base + 32);
+            uint16_t ref = ReadAt<uint16_t>(base + 34);
+            uint8_t flags = ReadAt<uint8_t>(base + 37);
+            uintptr_t obj = ReadAt<uintptr_t>(base + 8);
+            o << "{\"i\":" << i << ",\"type\":" << type << ",\"x\":" << JsonNum(cx / 8.0f) << ",\"y\":" << JsonNum(cy / 8.0f)
+              << ",\"z\":" << JsonNum(cz / 8.0f) << ",\"mi\":" << mi << ",\"ref\":" << ref << ",\"value\":" << JsonNum(value)
+              << ",\"money\":" << monetary << ",\"money_per_day\":" << moneyPerDay << ",\"state\":" << (int)(flags & 1)
+              << ",\"object\":" << (obj ? 1 : 0) << "}";
+        }
+        o << "],\"total\":" << total << "}";
+        return o.str();
+    }
     if (cmd == "water_cannon_state") {
         uintptr_t sym = SymRelocated("?aCannons@CWaterCannons@@2PAVCWaterCannon@@A");
         if (!sym) return ErrJson("water cannon symbol not found");

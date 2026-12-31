@@ -846,6 +846,12 @@ class Tool:
     def fx_spawn(self, name: str, x: float, y: float, z: float) -> dict:
         return self.c.request("fx_spawn", name=name, x=x, y=y, z=z)
 
+    def pickups_list(self, type: int | None = None, limit: int = 200) -> dict:
+        kw = {"limit": limit}
+        if type is not None:
+            kw["type"] = type
+        return self.c.request("pickups_list", **kw)
+
     def tag_state(self) -> dict:
         return self.c.request("tag_state")
 

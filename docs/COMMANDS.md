@@ -255,3 +255,8 @@ ranges (pistol + live ammo consumption), and Packer/Dumper bed/platform car inte
 - `ped_bone_pos handle= [bone=5]` — `CPed::GetBonePosition` world position for a ped bone (5 head, 3 spine1),
   used to aim body/head shots precisely.
 - `player_breath` response now includes `sprint_energy` from `CPlayerPedData::m_fSprintEnergy`.
+
+
+- `pickups_list [type=] [limit=]` — reads `CPickups::aPickUps` (x64 CPickup stride 40): type, coords (1/8 fixed point),
+  MI model, reference, state, money/price and per-day value for all active pickups. Used to enumerate collectibles
+  (MI953 oysters, MI954 horseshoes type3, MI1253 snapshots type20, MI1273 property-for-sale type18).

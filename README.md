@@ -232,3 +232,7 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   invitation, partner accepts/joins (`side_leading`, `side_leader`, seated in host taxi 420); `--mode marker` verifies
   `MissionWaitText` + teleport hint, host Y answer and host moved 0.9 m from partner; both alive. Exposed and fixed
   SA:COOP `adcbafe`: wanted-star CRGBA passed by address and x64 ScriptSearchLightArray stride/pointer (helicopter sync crash).
+
+- **Collectibles and property purchase (12 lanes, 12/12 PASS)**: `campaign_collectibles_properties.py` + native
+  `pickups_list` — 3 oysters (stat 243), 3 horseshoes (stat 241), 2 camera snapshots (stat 231, type20 50->49) and
+  4 property-for-sale purchases ($10k/$30k/$120k money deducted, marker removed).
