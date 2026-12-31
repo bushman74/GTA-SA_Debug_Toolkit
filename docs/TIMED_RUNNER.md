@@ -216,3 +216,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_jetpack.py` runs TASK_JETPACK (1959), verifies IS_PLAYER_USING_JETPACK (2572) and flies upward with W+Space from z 13.34 to 21.67 — 2/2 PASS.
 
 `tools/campaign_paynspray.py` finds an open `GARAGE_RESPRAY` garage (type 5), places a damaged car inside with the player, and verifies respray/repair: health 400 -> 1000, money 5000 -> 4900 ($100), colour 1 -> 123 — 2/2 PASS.
+
+`tools/campaign_hydraulics.py` spawns a Savanna, clears/installs/clears hydraulics through SET_CAR_HYDRAULICS and verifies DOES_CAR_HAVE_HYDRAULICS flips false -> true -> false (2/2 PASS); bounce still not driven.
