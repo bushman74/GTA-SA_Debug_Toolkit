@@ -241,9 +241,9 @@
   "id": "activities.casino",
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
-  "status": "campaign_mechanics_mix.py batches 13-14: roulette brain wheelo model1895 active wof; exact prompt at model1896 radius1.0 angle6: \"Нажмите ... чтобы играть в колесо фортуны. Макс. бафер $100\"; slot spins 3x$50 (stat35 0->150); pool lshift $1 x4 (4950->4946); blackjack controls.",
-  "evidence": "Casino prompts, slot spend/stat, pool bet charges, roulette prompt and blackjack controls verified. Roulette spin/bets, blackjack hand outcomes, slot payouts, OTB bet/results remain pending.",
-  "notes": "Casino floor/prompts, slot spend/stat, pool bet charges and blackjack controls verified. Roulette prompt/spin, blackjack hand outcomes, slot payouts, OTB bet/results remain pending."
+  "status": "partial",
+  "evidence": "campaign_mechanics_mix.py batches 13-14: roulette brain wheelo model1895 active wof; exact prompt at model1896 radius1.0 angle6: \"Нажмите ... чтобы играть в колесо фортуны. Макс. бафер $100\"; slot spins 3x$50 (stat35 0->150); pool lshift $1 x4 (4950->4946); blackjack controls.",
+  "notes": "Casino prompts, slot spend/stat, pool bet charges, roulette prompt and blackjack controls verified. Roulette spin/bets, blackjack hand outcomes, slot payouts, OTB bet/results remain pending."
  },
  {
   "id": "activities.arcade",
@@ -265,9 +265,9 @@
   "id": "activities.burglary",
   "name": "Burglary, loot, boxing/dance etc.",
   "category": "activities",
-  "status": "campaign_mechanics_mix.py batch14: with player-driven van609 at Ganton lock (2741.241,-2011.274,13.587) via SET_CAR_COORDINATES, health reached 0, big showed \"NTOF: 0 QEHA BEWEN $0\" + WASTED + mission end; SF/LV lock placements stayed health100 no event; stats40/41 0.",
-  "evidence": "Mission start, timer BURG52/counter BURG51, house coords and Ganton lock event (0 loot fail) verified; successful house loot/steal and completion/rewards remain pending.",
-  "notes": "Mission start, house coords, live countdown/counter UI verified; house entry/loot/steal/noise bar and completion/rewards remain pending."
+  "status": "gap",
+  "evidence": "campaign_mechanics_mix.py batch14: with player-driven van609 at Ganton lock (2741.241,-2011.274,13.587) via SET_CAR_COORDINATES, health reached 0, big showed \"NTOF: 0 QEHA BEWEN $0\" + WASTED + mission end; SF/LV lock placements stayed health100 no event; stats40/41 0.",
+  "notes": "Mission start, timer BURG52/counter BURG51, house coords and Ganton lock event (0 loot fail) verified; successful house loot/steal and completion/rewards remain pending."
  },
  {
   "id": "activities.homie_camera",
@@ -281,9 +281,9 @@
   "id": "properties.buy_enter",
   "name": "Buy houses/properties, enter safehouses, save there",
   "category": "properties",
-  "status": "campaign_mechanics_mix.py batch14 property_purchase_budget_stat: marker i=34 removed; stats PROPERTY_BUDGET(15)/16 remained 0->0.",
-  "notes": "Purchase verified; property radar trace not removed immediately, no interior transition/pickup; save/asset income still pending.",
-  "evidence": "Purchase verified; property budget stats unchanged, house interior/save and asset income still pending."
+  "status": "partial",
+  "notes": "Purchase verified; property budget stats unchanged, house interior/save and asset income still pending.",
+  "evidence": "campaign_mechanics_mix.py batch14 property_purchase_budget_stat: marker i=34 removed; stats PROPERTY_BUDGET(15)/16 remained 0->0."
  },
  {
   "id": "properties.income_assets",
@@ -539,9 +539,9 @@
   "id": "cutscenes.failed_completed",
   "name": "Failed/completed mission cutscenes and fat/rejection/call branches",
   "category": "cutscenes",
-  "status": "campaign_mechanics_mix.py batch13-14: GYMLS health0 -> health0 + big ZOTPA4EHO (WASTED) at 1-3 s; at t4 player respawned at hospital (1180.85,-1325.57,13.5875) health100; GYMLS mission ended t5 leaving gym. Burglary fail summary big \"NTOF: 0 QEHA BEWEN $0\" + WASTED also seen.",
-  "notes": "Wasted/death HUD during active mission triggered; mission fail cutscene branch, mission completion cutscene, Truth fat rejection and Big Smoke weight call still pending.",
-  "evidence": "Wasted/death + hospital respawn while mission active and mission termination verified; mission-fail cutscene script, completion cutscene, Truth fat rejection and Big Smoke weight call still pending."
+  "status": "gap",
+  "notes": "Wasted/death + hospital respawn while mission active and mission termination verified; mission-fail cutscene script, completion cutscene, Truth fat rejection and Big Smoke weight call still pending.",
+  "evidence": "campaign_mechanics_mix.py batch13-14: GYMLS health0 -> health0 + big ZOTPA4EHO (WASTED) at 1-3 s; at t4 player respawned at hospital (1180.85,-1325.57,13.5875) health100; GYMLS mission ended t5 leaving gym. Burglary fail summary big \"NTOF: 0 QEHA BEWEN $0\" + WASTED also seen."
  },
  {
   "id": "world.weather_time",
@@ -619,9 +619,9 @@
   "id": "vehicles.towing",
   "name": "Towtruck hoist pickup and towing another vehicle",
   "category": "vehicles",
-  "status": "campaign_mechanics_mix.py batch14: added native model_bounds + vehicle_extra; truck525 height_above_road 0.911875, model_bounds(525) called before load failed no collision model; car411/462 bounds available; alignment tries no attach yet.",
-  "notes": "Hoist down-limit control verified; real hitch pickup still unverified.",
-  "evidence": "Hoist down-limit control verified; real hitch pickup still unverified; model bounds/height helpers added for exact alignment retry."
+  "status": "partial",
+  "notes": "Hoist down-limit control verified; real hitch pickup still unverified; model bounds/height helpers added for exact alignment retry.",
+  "evidence": "campaign_mechanics_mix.py batch14: added native model_bounds + vehicle_extra; truck525 height_above_road 0.911875, model_bounds(525) called before load failed no collision model; car411/462 bounds available; alignment tries no attach yet."
  },
  {
   "id": "vehicles.forklift",
@@ -683,9 +683,9 @@
   "id": "activities.shooting_range",
   "name": "Shooting range challenges and scores",
   "category": "activities",
-  "status": "campaign_mechanics_mix.py batch14 shooting_range_finish: SHRANGE 113; 15 shots clip sequence 17->15...->1->0->16->14...->6 (reload cycle), total 99999->99971; HUD reload text observed earlier.",
-  "notes": "Range entry/start, round-1 header and firing verified; full round completion, score, pass/fail and rewards remain pending.",
-  "evidence": "Range entry, firing, ammo consumption and reload cycle verified; full round completion, score, pass/fail and rewards remain pending."
+  "status": "partial",
+  "notes": "Range entry, firing, ammo consumption and reload cycle verified; full round completion, score, pass/fail and rewards remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch14 shooting_range_finish: SHRANGE 113; 15 shots clip sequence 17->15...->1->0->16->14...->6 (reload cycle), total 99999->99971; HUD reload text observed earlier."
  },
  {
   "id": "activities.vehicle_schools",
