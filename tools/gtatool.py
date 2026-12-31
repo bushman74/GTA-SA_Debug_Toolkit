@@ -796,6 +796,9 @@ class Tool:
     def hud_help(self) -> dict:
         return self.c.request("hud_help")
 
+    def hud_text(self) -> dict:
+        return self.c.request("hud_text")
+
     def player_breath(self, set: float | None = None) -> dict:
         kw = {}
         if set is not None: kw["set"] = set

@@ -2014,6 +2014,34 @@ std::string HandleCommand(const std::string& request) {
         int n = fn((void*)gm, pos, radius);
         return std::string("{\"ok\":true,\"count\":") + std::to_string(n) + "}";
     }
+    if (cmd == "hud_text") {
+        auto readStr = [](uintptr_t addr, int maxLen) {
+            std::string out;
+            if (!addr) return out;
+            for (int i = 0; i < maxLen; ++i) {
+                char c = ReadAt<char>(addr + (uintptr_t)i);
+                if (!c) break;
+                out.push_back(c);
+            }
+            return out;
+        };
+        uintptr_t msg = SymRelocated("?m_Message@CHud@@2PADA");
+        uintptr_t big = SymRelocated("?m_BigMessage@CHud@@2PAY0IA@DA");
+        uintptr_t help = SymRelocated("?m_HelpMessage@CHud@@2PADA");
+        uintptr_t hstate = SymRelocated("?m_HelpMessageState@CHud@@2HA");
+        std::ostringstream o;
+        o << "{\"ok\":true,\"message\":" << JsonStr(readStr(msg, 200))
+          << ",\"help\":" << JsonStr(readStr(help, 200))
+          << ",\"help_state\":" << (hstate ? ReadAt<int32_t>(hstate) : -999) << ",\"big\":[";
+        if (big) {
+            for (int r = 0; r < 7; ++r) {
+                if (r) o << ",";
+                o << JsonStr(readStr(big + (uintptr_t)r * 128, 128));
+            }
+        }
+        o << "]}";
+        return o.str();
+    }
     if (cmd == "hud_help") {
         uintptr_t msg = SymRelocated("?m_HelpMessage@CHud@@2PADA");
         uintptr_t state = SymRelocated("?m_HelpMessageState@CHud@@2HA");

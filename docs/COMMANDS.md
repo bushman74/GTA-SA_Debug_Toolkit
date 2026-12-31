@@ -206,3 +206,5 @@ injected process through the `CPad::UpdatePads` hook.
 New in overlooks batch 2: `weather_get` (CWeather new/old/forced/region/rain/fog/cloud), `clock_get` (CClock
 months/days/hours/minutes/seconds), `player_breath [set=]` (CPlayerInfo breath gauge), `object_info handle=`
 (valid/model/health/flags), and `vehicle_info` adds `horn`, `horn_pattern`, `no_horn`, `vehicle_flags`, `auto_flags`.
+
+`hud_text` returns CHud::m_Message, m_BigMessage[7], m_HelpMessage and m_HelpMessageState (used to verify HUD help/side-mission prompts).
