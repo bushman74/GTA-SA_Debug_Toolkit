@@ -240,16 +240,16 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches ports 67000-67411: slot_machine/BANDIT prompt, spin charged $50 (money 5000->4950) and MONEY_SPENT_GAMBLING stat 35 0->50; blackjack prompt + Triangle controls help and max-bet/poor message; OTB_MSC prompt; wof/blackj active tables.",
-  "notes": "Casino floor, prompts, slot charges/gambling stat and blackjack controls verified. Blackjack hand outcomes, roulette spin/bets, slot payouts, OTB bet/result remain pending."
+  "evidence": "campaign_mechanics_mix.py batches 67500/67611: slot spins spent $100 total with MONEY_SPENT_GAMBLING stat 35 0->100 (money 5000->4900); blackjack prompt+Triangle shows lshift/lmb/Z-space controls (lshift alone did not spend, stat35=0); OTB Triangle clears prompt.",
+  "notes": "Casino prompts, slot spin spend/gambling stat and blackjack controls verified. Hand outcomes, roulette bets/spin, slot payouts, OTB bet/result remain pending."
  },
  {
   "id": "activities.arcade",
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches ports 67000-67211: arcade brain 2872 ARCADE prompt at (0,-1,1); pool_script 2964 starts POOL with $93D8=1, prompt at (0,-1,0), with $1000 money Triangle shows pool controls and deducts $50 (1000->950); bball brain objects spawn models 946/3496 but script not active yet.",
-  "notes": "Arcade/pool prompt and paid pool interaction verified; actual arcade play, basketball script/play and pool completion remain pending."
+  "evidence": "campaign_mechanics_mix.py batches 67000-67611: pool paid $50 and shows same betting/cue controls; arcade prompt active and local1=1; pressing Triangle after clearing $0664/$0618 caused ConnectionReset (game crash) in arcade_clear_0664_start; OTB Triangle clears prompt; basketball model 3496 brain remains inactive even with $1E20 0/1 and 1DBC/1E14/0664 cleared.",
+  "notes": "Pool paid interaction verified. Arcade actual start currently crashes on Triangle with $0664=0 (blocker), basketball brain script inactive, OTB only prompt-clears; game results remain pending."
  },
  {
   "id": "activities.races_jobs",
@@ -264,8 +264,8 @@
   "name": "Burglary, loot, boxing/dance etc.",
   "category": "activities",
   "status": "gap",
-  "evidence": "campaign_mechanics_mix.py batches 67300/67400: night vehicle 609 + ShockButtonR starts BURGLAR mission (big message FPA6NTELJ); radar traces remained 44 before/after 0.8 s with no new house blips.",
-  "notes": "Side mission start verified; actual house entry/loot/steal and mission completion/rewards remain pending."
+  "evidence": "campaign_mechanics_mix.py batch9 radar_after_burglary: after night BURGLAR mission start (FPA6NTELJ) and driving forward, HUD message \"HANDN DOM B KOTOPSN MOGHO BLOMNTJCR\" (find a house to burglarize) appears; radar traces remain 44.",
+  "notes": "Side mission start + house-search HUD prompt verified; house entry, loot/steal, noise/UI bars and completion/rewards remain pending."
  },
  {
   "id": "activities.homie_camera",
@@ -280,8 +280,8 @@
   "name": "Buy houses/properties, enter safehouses, save there",
   "category": "properties",
   "status": "partial",
-  "notes": "Property purchase verified; entering bought safehouse, storing in its garage, save flow and asset income remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch7 property_garage_after_buy: marker i=34 ($10k) bought with retry; no garage_list box near 2483,-2001 and area remained 0 at entry 15 coords."
+  "notes": "Property purchase verified; bought-house interior/save and garage storage remain pending; market marker does not produce an immediate interior ring transition.",
+  "evidence": "campaign_mechanics_mix.py batch9 property_buy_door_hunt: marker i=34 $10k removed; teleport ring 1.5-11 m around (2483,-2001) found no interior area change (area stayed 0)."
  },
  {
   "id": "properties.income_assets",
@@ -378,8 +378,8 @@
   "name": "Train riding and high-speed derailment",
   "category": "vehicles",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch6/7: mission train create + speed 120 and speed 30 probes both ended with ConnectionReset (game crash) in this task path; earlier campaign_train_rails verified create/move under its harness.",
-  "notes": "Create/move verified earlier; player riding and high-speed derailment remain gaps; current train probe path crashes the game and needs root-cause isolation before retry."
+  "evidence": "campaign_mechanics_mix.py batches 67500-67611: preloading all six train models (449,537,538,569,570,590) fixed the probe crash. CREATE_MISSION_TRAIN config0 moved 42.5 m; warp_vehicle put player in train model 537 which moved 30.4 m with camera help; speed 110 moved 183.6 m, health 1000, status 3, player alive.",
+  "notes": "Player riding (via warp into mission train) and high-speed rail movement verified; natural station boarding and a true derailment remain pending."
  },
  {
   "id": "coop.skin_emote",
@@ -506,8 +506,8 @@
   "name": "All gym/martial-arts masters lessons (boxing, kung fu, etc.)",
   "category": "player",
   "status": "partial",
-  "notes": "All three master missions launch and trainer dialogue triggers in each gym; sparring/fight sequence and move-set awards still pending.",
-  "evidence": "campaign_mechanics_mix.py batches ports 67000-67411: GYMLS/GYMSF/GYMLV missions start in interiors 295/300/301; GYMLS dialogue at (767.137,12.511,999.704) shows N/Y help, DPadRight choice clears it; GYMSF at (769.794,-42.112,999.687) and GYMLV at (763.359,-76.761,999.656) show N/Y dialogue help with trainer peds."
+  "notes": "All three master missions launch and accept/decline choice input works; actual sparring fight progression and move-set awards remain pending.",
+  "evidence": "campaign_mechanics_mix.py batches 67500-67611: GYMLS/GYMSF/GYMLV dialogue help N/Y confirmed; DPadRight clears GYMLS and GYMSF dialogue; after GYMLS accept 6 samples show no new prompt, no health change and flags still 0."
  },
  {
   "id": "player.knife_sneak",
@@ -617,8 +617,8 @@
   "name": "Towtruck hoist pickup and towing another vehicle",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Spawn/enter verified; real hoist pickup control still unverified.",
-  "evidence": "campaign_mechanics_mix.py batches ports 67000-67211: towtruck 525 spawn/enter; RightStickY-, RightStickY+, ButtonCircle, ButtonSquare, LeftShoulder1, RightShoulder1 matrix all left car unattached."
+  "notes": "Hoist down-limit control verified; real tow hitch pickup geometry/attach still unverified.",
+  "evidence": "campaign_mechanics_mix.py batch8/9: towtruck hoist lowered with RightStickY- to suspension 20000 (TOWTRUCK_HOIST_DOWN_LIMIT) in 9 s; aligned car attempts along -3.0..-6.5 relative truck axes all gave attach false."
  },
  {
   "id": "vehicles.forklift",
@@ -626,7 +626,7 @@
   "category": "vehicles",
   "status": "partial",
   "notes": "Fork raise/lower verified; repeatable lift-and-carry remains pending.",
-  "evidence": "campaign_mechanics_mix.py batches ports 67000-67211: fork raise-only suspension 0->635->0; drive+ButtonCross pushed crate 5.29 m and damaged it (1000->975.5) while fork stayed 0."
+  "evidence": "campaign_mechanics_mix.py batches 67500-67611: raise-only suspension 0->635->0; geometry placement trials along+up on flat ground all dz 0; previous driving pushed crate 5.29 m and damaged it."
  },
  {
   "id": "vehicles.cranes",
@@ -673,8 +673,8 @@
   "name": "Bicycles, BMX stunts, wheelies and stoppies",
   "category": "player",
   "status": "partial",
-  "notes": "Wheelie/stoppie state and jump covered; continuous >5 s wheelie record stats, bunny-hop and other stunt records remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch7 wheelie_record: BMX 481 wheelie detected 7 samples but record stats 10/11/17/18 stayed 0 (needs >5 s continuous; rider fell before 5 s)."
+  "notes": "Wheelie/stoppie state and jump covered; >5 s continuous wheelie record stats and other stunt records remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch8/9 wheelie attempts: 7 and 4 wheelie samples over hold attempts but stats LONGEST_WHEELIE_DIST(10)/TIME(17) remain 0; fell before 5 s minimum."
  },
  {
   "id": "activities.shooting_range",
