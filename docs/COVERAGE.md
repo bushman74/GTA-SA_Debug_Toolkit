@@ -142,3 +142,6 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 
 | More job/script starts | [~] | `campaign_side_jobs_more.py` 12/12 PASS (25.5 s): TRUCK/QUARRY/BLOOD/FREIGHT/KICKSTA/POOL2/LOWR active; DEBT streamed active; GFSEX active $1304=50/$1308=1; DANCE active; VALET init globals; GFDATE $93EC=30/$93F0=30. |
 | Car wash (audit) | [x] | Verified absent in original SA: 5681/7311/7312 decorative IDE models, no script/service; Pay 'n' Spray functional (health/colour/$100) covered. |
+
+| Homie camera (crew photographs CJ) | [x] | `campaign_homie_camera.py` 12/12 PASS (36.7 s): 1-3 recruited Grove members; camera 43 auto-starts camera script; CAM_001/Tab -> homie holds camera (weapon 0, lvar2=5, CAM_002); second Tab takes photo and returns camera 43; extra crew local7=2 for 3 homies. |
+| Knife sneak attack | [x] | `campaign_stealth_knife.py` 12/12 PASS (32.6 s): crouch C true, behind target facing away, RightShoulder1 lock true, KILL_Partial blend1, Circle -> KILL_Knife_Player, target hp 1000->0 (~2.0 s). Triangle normal damage only 8.8. |

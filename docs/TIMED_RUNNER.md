@@ -466,3 +466,13 @@ Result 12/12 PASS (worktable 20270101_003103.jsonl). Native `pickups_list` added
 
 Command: `parallel_batch.py --script gta_toolkit/tools/campaign_side_jobs_more.py --base-port 63600 --timeout 110
 --tasks truck,quarry,blood,freight,kicksta,pool,lowr,debt,gf_sex,dance,valet,gf_date` -> 12/12 PASS.
+
+
+## Homie camera + knife stealth kill (12 lanes each)
+
+- `parallel_batch.py --script gta_toolkit/tools/campaign_homie_camera.py --base-port 65700 --timeout 110 --tasks
+  homie_1_1.0_105,homie_1_1.1_106,homie_1_1.2_107,homie_2_1.0_105,homie_2_1.1_106,homie_2_1.2_107,homie_3_1.0_105,
+  homie_3_1.1_106,homie_3_1.2_107,homie_1_1.0_107,homie_2_1.0_106,homie_3_1.0_107` -> 12/12 PASS, 36.7 s.
+- `parallel_batch.py --script gta_toolkit/tools/campaign_stealth_knife.py --base-port 65500 --timeout 110 --tasks
+  sk_0.8_1_1.2,sk_1.0_1_1.2,sk_1.2_1_1.2,sk_1.4_1_1.2,sk_1.5_1_1.2,sk_1.2_0_1.2,sk_0.8_0_1.5,sk_1.0_0_1.5,
+  sk_1.2_0_1.5,sk_1.4_0_1.5,sk_1.2_1_1.5,sk_1.5_0_1.5` -> 12/12 PASS, 32.6 s.

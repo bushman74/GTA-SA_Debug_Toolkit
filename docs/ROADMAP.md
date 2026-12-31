@@ -394,3 +394,29 @@ Successor batch 2 candidates (carry forward):
   decorative/absent), COOP actual voice-packet audio, sa_modern PR #6182.
 - PR #254 updated with fresh verification comment https://github.com/Karimov-Akbar/sa-coop/pull/254#issuecomment-8266151769
   (7f0f618, 1b20066, adcbafe; coop_voice 27/27 after fixes; coop side 8/8; coop marker 6/6).
+
+
+## 2027-01-01 homie camera and knife stealth kill (user mechanics guidance; 12/12 + 12/12 PASS)
+
+### Homie camera — `campaign_homie_camera.py` (ports 65700-65711, 36.7 s, 12/12 PASS)
+- Guidance applied: recruit Grove Street Families member(s) first, select camera, look at crew member, press Tab.
+- 1-3 homies (pedtype 8, models 105/106/107) added to the player's group via `GET_PLAYER_GROUP` 0x7AF +
+  `SET_GROUP_MEMBER` 0x631 using new `ScriptBuilder.l(local)`; `get_number_of_followers` 0x46D confirms 1/2/3.
+- Cleared `$0664/$0618/$003C/$17A4/$1388` (free-play gates; synthetic `skip_prologue` leaves `$0664=1`), gave/selected
+  camera 43. Main script **auto-started** the streamed `camera` script (manual start not needed) and CAM_001 prompt
+  appeared near the crew member.
+- First Tab (`PED_ANSWER_PHONE` maps to `LeftShoulder1`, script button 4): homie takes camera — player weapon 0,
+  camera `lvar2=5`, CAM_002 prompt. Second Tab: photo taken (`take_photo` state), camera returns to player (weapon 43,
+  `lvar2=2`). Extra crew count reflected in camera `local7` (=2 for 3 homies); script drives hand-sign/pose loop.
+- `activities.homie_camera` gap -> covered.
+
+### Knife stealth kill — `campaign_stealth_knife.py` (ports 65500-65511, 32.6 s, 12/12 PASS)
+- Guidance applied: knife equipped, crouch (C button), behind target facing away, hold right mouse target, watch cue, attack.
+- Player at Grove Street, target 0.8/1.0/1.2/1.4/1.5 m east facing -90 away; `set_camera_behind_player` 0x373;
+  knife 4 selected; crouched `ShockButtonL` (`IS_CHAR_DUCKING` true); RightShoulder1 held -> target lock true and
+  `KILL_Partial` (STEALTH_READY) blend 1 found.
+- ButtonCircle attack plays `KILL_Knife_Player`; target health 1000 -> 0 (~2.0 s later) from 5555.55 stealth damage.
+  All 12 lanes pass, with/without `SET_CHAR_DECISION_MAKER` empty. Triangle normal attack only dealt 8.8 in diagnostics.
+- `player.knife_sneak` partial -> covered.
+
+Catalog after this batch: 109 entries — 68 covered, 31 partial, 10 gap.

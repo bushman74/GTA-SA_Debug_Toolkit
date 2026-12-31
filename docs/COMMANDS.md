@@ -260,3 +260,10 @@ ranges (pistol + live ammo consumption), and Packer/Dumper bed/platform car inte
 - `pickups_list [type=] [limit=]` — reads `CPickups::aPickUps` (x64 CPickup stride 40): type, coords (1/8 fixed point),
   MI model, reference, state, money/price and per-day value for all active pickups. Used to enumerate collectibles
   (MI953 oysters, MI954 horseshoes type3, MI1253 snapshots type20, MI1273 property-for-sale type18).
+
+
+### ScriptBuilder helper
+
+- `ScriptBuilder.l(local_index)` passes a local variable as an input argument (ARG_LOCAL), e.g. passing the
+  `get_player_group` output local into `set_group_member` for crew recruitment. `out(local_index)` remains the
+  output-variable form; `.l()` is for reading/using a local value in a following command.

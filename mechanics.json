@@ -267,8 +267,9 @@
   "id": "activities.homie_camera",
   "name": "Recruit homie/gang member and have gang member hold camera",
   "category": "activities",
-  "status": "gap",
-  "notes": "user requested explicitly"
+  "status": "covered",
+  "notes": "Homie camera photo sequence verified with recruited Grove Street crew (1/2/3 members, extra crew count bound to camera local7; the script's hand-sign/pose loop drives extra members). Requires free-play globals cleared (synthetic skip_prologue leaves $0664=1) and camera weapon 43 selected; first Tab hands camera to homie, second Tab captures photo and returns it.",
+  "evidence": "campaign_homie_camera.py 12-lane batch (ports 65700-65711, 36.7 s, 12/12 PASS): 1-3 Grove Street Families members (pedtype 8, models 105/106/107) recruited into player's group via GET_PLAYER_GROUP 0x7AF + SET_GROUP_MEMBER 0x631 (followers=1/2/3 verified); $0664/$0618/$003C/$17A4/$1388 cleared for free-play; camera weapon 43 given/selected. Main script auto-started streamed `camera` (no manual script start) and CAM_001 prompt appeared near crew member. First Tab (PED_ANSWER_PHONE -> LeftShoulder1, script button 4) made the homie take the camera (player weapon type 0, camera lvar2=5, CAM_002 prompt); second Tab took the photo (state 6) and returned camera weapon 43 (lvar2=2); extra crew reflected in camera local7=2 with 3 homies; all clients alive."
  },
  {
   "id": "properties.buy_enter",
@@ -507,9 +508,9 @@
   "id": "player.knife_sneak",
   "name": "Knife sneak attack on unsuspecting NPC",
   "category": "player",
-  "status": "partial",
-  "notes": "Knife melee damage verified; crouched sneak/backstab bonus specifically not isolated",
-  "evidence": "campaign_weapon_modes.py knife_task: TASK_KILL_CHAR_ON_FOOT_WHILE_DUCKING with knife 4 reduced ped health 100->78"
+  "status": "covered",
+  "notes": "Full crouch + right-mouse target + attack stealth kill verified; non-crouched attacks are not classified as stealth kill.",
+  "evidence": "campaign_stealth_knife.py 12-lane batch (ports 65500-65511, 32.6 s, 12/12 PASS): knife 4 equipped, player crouched with C/ShockButtonL (IS_CHAR_DUCKING true), target standing 0.8-1.5 m east facing -90 deg away with player behind it, camera behind player (0x373), RightShoulder1 held: IS_PLAYER_TARGETTING_CHAR true and KILL_Partial (knife block) STEALTH_READY blend=1 found; ButtonCircle attack played KILL_Knife_Player and target health went 1000->0 (stealth kill damage 5555.55) about 2.0 s later; all 12 lanes passed with/without empty decision maker. Triangle attack in diagnostics only dealt normal 8.8 damage."
  },
  {
   "id": "weapons.aimed_fire",

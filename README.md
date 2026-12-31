@@ -236,3 +236,8 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - **Collectibles and property purchase (12 lanes, 12/12 PASS)**: `campaign_collectibles_properties.py` + native
   `pickups_list` — 3 oysters (stat 243), 3 horseshoes (stat 241), 2 camera snapshots (stat 231, type20 50->49) and
   4 property-for-sale purchases ($10k/$30k/$120k money deducted, marker removed).
+
+- **Homie camera + knife stealth (12 lanes each, 12/12 PASS each)**: `campaign_homie_camera.py` recruits 1-3 Grove
+  members and verifies Tab -> homie holds camera -> Tab photo -> camera returns (extra crew in camera local7);
+  `campaign_stealth_knife.py` verifies crouch C + right-mouse lock + KILL_Partial ready + Circle stealth kill
+  1000->0. New Python helper `ScriptBuilder.l(local)` passes local values as inputs.

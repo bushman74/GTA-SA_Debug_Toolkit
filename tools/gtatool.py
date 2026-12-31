@@ -83,6 +83,12 @@ class ScriptBuilder:
         self.code += struct.pack("<H", index)
         return self
 
+    def l(self, index: int) -> "ScriptBuilder":
+        """Pass a local variable as an input argument (its current value)."""
+        self.code.append(self.ARG_LOCAL)
+        self.code += struct.pack("<H", index)
+        return self
+
     def end(self) -> "ScriptBuilder":
         self.code.append(0)
         return self
