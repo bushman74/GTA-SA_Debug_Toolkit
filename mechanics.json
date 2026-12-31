@@ -139,8 +139,9 @@
   "id": "vehicles.services",
   "name": "Pay'n'Spray, car wash, repair, damage stages, hydraulics, towing, impound",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "user requested emphasis"
+  "status": "partial",
+  "notes": "Pay n Spray covered; remaining services still to test",
+  "evidence": "campaign_paynspray.py 2/2 PASS (respray repair health 400->1000, $100 charge, colour 1->123); car wash/hydraulics/damage stages/towing/impound still gaps"
  },
  {
   "id": "vehicles.helli_plane",

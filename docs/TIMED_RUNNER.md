@@ -214,3 +214,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_sam_site.py` spawns Area 69 `mil_samsite` (3267), enables SET_AREA51_SAM_SITE 1 and puts the player in a Maverick (487); the SAM fires a heat-seeking missile that lowers the helicopter health 1000 -> 780 — 2/2 PASS.
 
 `tools/campaign_jetpack.py` runs TASK_JETPACK (1959), verifies IS_PLAYER_USING_JETPACK (2572) and flies upward with W+Space from z 13.34 to 21.67 — 2/2 PASS.
+
+`tools/campaign_paynspray.py` finds an open `GARAGE_RESPRAY` garage (type 5), places a damaged car inside with the player, and verifies respray/repair: health 400 -> 1000, money 5000 -> 4900 ($100), colour 1 -> 123 — 2/2 PASS.

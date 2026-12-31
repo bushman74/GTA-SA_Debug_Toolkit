@@ -66,3 +66,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Area 69 SAM/heat-seeker | [x] | `campaign_sam_site.py` **2/2 PASS**: mil_samsite 3267 + SET_AREA51_SAM_SITE 1 + Maverick 487; SAM fires and helicopter health 1000 -> 780. |
 
 | Jetpack | [x] | `campaign_jetpack.py` **2/2 PASS**: TASK_JETPACK active (`IS_PLAYER_USING_JETPACK` cond true), W+Space flight raises z 13.34 -> 21.67. |
+
+| Pay 'n' Spray | [x] | `campaign_paynspray.py` **2/2 PASS**: open garage `sprLAe` (type 5), car health 400 -> 1000, $100 charge (5000 -> 4900), respray colour 1 -> 123. |

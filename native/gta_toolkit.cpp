@@ -1786,6 +1786,40 @@ std::string HandleCommand(const std::string& request) {
         WriteAt<int32_t>(mgr + (uintptr_t)offOption, gi("option", 0));
         return MenuStateJson(false);
     }
+    if (cmd == "garage_list") {
+        uintptr_t arr = SymRelocated("?aGarages@CGarages@@2PAVCGarage@@A");
+        uintptr_t numPtr = SymRelocated("?NumGarages@CGarages@@2IA");
+        if (!arr || !numPtr) return ErrJson("CGarages symbols not found");
+        int count = (int)ReadAt<uint16_t>(numPtr);
+        int stride = ClassSize("CGarage", 248);
+        auto off = [](const char* f, int fb) { return FieldOffset("CGarage", f, fb); };
+        std::ostringstream o;
+        o << "{\"ok\":true,\"count\":" << count << ",\"garages\":[";
+        for (int i = 0; i < count && i < 50; ++i) {
+            uintptr_t g = arr + (uintptr_t)i * (uintptr_t)stride;
+            if (i) o << ",";
+            float bx = ReadAt<float>(g + (uintptr_t)off("BaseX", 0));
+            float by = ReadAt<float>(g + (uintptr_t)off("BaseY", 4));
+            float bz = ReadAt<float>(g + (uintptr_t)off("BaseZ", 8));
+            float minx = ReadAt<float>(g + (uintptr_t)off("MinX", 40));
+            float maxx = ReadAt<float>(g + (uintptr_t)off("MaxX", 44));
+            float miny = ReadAt<float>(g + (uintptr_t)off("MinY", 48));
+            float maxy = ReadAt<float>(g + (uintptr_t)off("MaxY", 52));
+            char nm[12] = {};
+            int offName = off("Name", 72);
+            for (int k = 0; k < 8; ++k) nm[k] = ReadAt<char>(g + (uintptr_t)offName + (uintptr_t)k);
+            o << "{\"index\":" << i
+              << ",\"type\":" << (int)ReadAt<uint8_t>(g + (uintptr_t)off("Type", 80))
+              << ",\"state\":" << (int)ReadAt<uint8_t>(g + (uintptr_t)off("State", 81))
+              << ",\"openness\":" << JsonNum(ReadAt<float>(g + (uintptr_t)off("Openness", 56)))
+              << ",\"name\":" << JsonStr(std::string(nm))
+              << ",\"base\":[" << JsonNum(bx) << "," << JsonNum(by) << "," << JsonNum(bz) << "]"
+              << ",\"min\":[" << JsonNum(minx) << "," << JsonNum(miny) << "]"
+              << ",\"max\":[" << JsonNum(maxx) << "," << JsonNum(maxy) << "]}";
+        }
+        o << "]}";
+        return o.str();
+    }
     if (cmd == "vision_state") {
         uintptr_t nv = SymRelocated("?m_bNightVision@CPostEffects@@2_NA");
         uintptr_t ir = SymRelocated("?m_bInfraredVision@CPostEffects@@2_NA");

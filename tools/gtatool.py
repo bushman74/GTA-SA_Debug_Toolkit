@@ -753,6 +753,9 @@ class Tool:
     def add_score(self, amount: int, player: int = 0) -> dict:
         return self.script(ScriptBuilder().op(265).i(player).i(amount))
 
+    def garage_list(self) -> dict:
+        return self.c.request("garage_list")
+
     def vision_state(self) -> dict:
         return self.c.request("vision_state")
 
