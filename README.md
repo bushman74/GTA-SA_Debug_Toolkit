@@ -188,6 +188,8 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - **Vehicle controls (12 lanes)**: `campaign_vehicle_controls.py` — hydraulics bounce verified on 5 lowriders (0->504),
   packer ramp up movement, towtruck script-attach pull 11.73 m, forklift forks move (object knocked, not lifted); dock
   crane/real tow hoist pickup/headshot remain gaps; follow-up aim-solve batch verified sniper 34 (modes 7/53/30) and rocket 35 aimed hits.
+- **Cranes (12 lanes)**: `campaign_crane_control.py` — dock magnet crane (hook 3053) raise/lower and real car pickup verified;
+  Doherty tower crane (hook 3054 wrecking ball) raise/lower verified; control modes 1949/1950/1951 toggle 1/2/0.
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.

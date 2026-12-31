@@ -3309,6 +3309,77 @@ std::string HandleCommand(const std::string& request) {
         }
         return std::string("{\"ok\":true,\"handle\":") + std::to_string(objHandle) + "}";
     }
+    if (cmd == "nearby_objects") {
+        float cx = gf("x"), cy = gf("y"), cz = gf("z"), radius = gf("radius", 100.0f);
+        uintptr_t poolSym = SymRelocated("?ms_pObjectPool@CPools@@2PEAV?$CPool@VCObject@@VCCutsceneObject@@@@EA");
+        if (!poolSym) poolSym = SymRelocated("CPools::ms_pObjectPool");
+        uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+        if (!pool) return ErrJson("object pool not found");
+        uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+        uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+        int32_t size = ReadAt<int32_t>(pool + 16);
+        int stride = ClassSize("CCutsceneObject", 536);
+        struct Entry { int slot; int ref; int model; float x, y, z, d, health; };
+        std::vector<Entry> found;
+        for (int slot = 0; slot < size; ++slot) {
+            uint8_t fl = flags ? ReadAt<uint8_t>(flags + (uintptr_t)slot) : 0;
+            if (fl & 0x80) continue;
+            uintptr_t e = objects + (uintptr_t)slot * (uintptr_t)stride;
+            int model = FieldInt((void*)e, "CEntity", "m_nModelIndex", 46) & 0xFFFF;
+            if (model <= 0 || model > 30000) continue;
+            float x, y, z; GetEntityPos((void*)e, x, y, z, nullptr);
+            float dx = x - cx, dy = y - cy, dz = z - cz;
+            float d = std::sqrt(dx * dx + dy * dy + dz * dz);
+            if (d > radius) continue;
+            float health = ReadAt<float>(e + (uintptr_t)FieldOffset("CObject", "m_fHealth", 432));
+            found.push_back({slot, (int)fl, model, x, y, z, d, health});
+        }
+        std::sort(found.begin(), found.end(), [](const Entry& a, const Entry& b) { return a.d < b.d; });
+        std::ostringstream o;
+        o << "{\"ok\":true,\"total\":" << found.size() << ",\"objects\":[";
+        int lim = std::min<int>(found.size(), gi("limit", 64));
+        for (int i = 0; i < lim; ++i) {
+            if (i) o << ",";
+            const auto& e = found[i];
+            o << "{\"slot\":" << e.slot << ",\"ref\":" << e.ref << ",\"model\":" << e.model
+              << ",\"x\":" << JsonNum(e.x) << ",\"y\":" << JsonNum(e.y) << ",\"z\":" << JsonNum(e.z)
+              << ",\"distance\":" << JsonNum(e.d) << ",\"health\":" << JsonNum(e.health) << "}";
+        }
+        o << "]}";
+        return o.str();
+    }
+    if (cmd == "crane_state") {
+        uintptr_t ctl = SymRelocated("?PlayerControlsCrane@CRopes@@2HA");
+        uintptr_t arr = SymRelocated("?aRopes@CRopes@@2PAVCRope@@A");
+        int mode = ctl ? ReadAt<int32_t>(ctl) : -999;
+        int stride = ClassSize("CRope", 832);
+        int offType = FieldOffset("CRope", "RopeType", 817);
+        int offUpdated = FieldOffset("CRope", "bUpdatedThisFrame", 819);
+        int offWinch = FieldOffset("CRope", "m_pWinchCarriedObject", 808);
+        int offHook = FieldOffset("CRope", "m_pWinchHookObject", 800);
+        int offHeight = FieldOffset("CRope", "m_fWinchHeight", 816);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"control_mode\":" << mode << ",\"ropes\":[";
+        bool first = true;
+        for (int i = 0; arr && i < 8; ++i) {
+            uintptr_t r = arr + (uintptr_t)i * (uintptr_t)stride;
+            int type = (int)ReadAt<uint8_t>(r + (uintptr_t)offType);
+            if (type == 0) continue;
+            if (!first) o << ","; first = false;
+            float x = ReadAt<float>(r + 0), y = ReadAt<float>(r + 4), z = ReadAt<float>(r + 8);
+            float hx = ReadAt<float>(r + 31 * 12), hy = ReadAt<float>(r + 31 * 12 + 4), hz = ReadAt<float>(r + 31 * 12 + 8);
+            uintptr_t hook = ReadAt<uintptr_t>(r + (uintptr_t)offHook);
+            int hookModel = hook ? (FieldInt((void*)hook, "CEntity", "m_nModelIndex", 46) & 0xFFFF) : -1;
+            float winch = ReadAt<float>(r + (uintptr_t)offHeight);
+            o << "{\"index\":" << i << ",\"type\":" << type << ",\"x\":" << JsonNum(x)
+              << ",\"y\":" << JsonNum(y) << ",\"z\":" << JsonNum(z)
+              << ",\"hook_x\":" << JsonNum(hx) << ",\"hook_y\":" << JsonNum(hy) << ",\"hook_z\":" << JsonNum(hz)
+              << ",\"hook_model\":" << hookModel << ",\"winch_height\":" << JsonNum(winch)
+              << ",\"carried\":" << (ReadAt<uintptr_t>(r + (uintptr_t)offWinch) ? "true" : "false") << "}";
+        }
+        o << "]}";
+        return o.str();
+    }
     if (cmd == "object_info") {
         int objHandle = gi("handle", -1);
         uintptr_t poolSym = SymRelocated("?ms_pObjectPool@CPools@@2PEAV?$CPool@VCObject@@VCCutsceneObject@@@@EA");

@@ -98,6 +98,9 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
   and partner mission-marker teleport requests.
 
 ### User-requested overlooks (2026-12-31, added to mechanics.json)
+- [covered] 2026-12-31 crane batch (`campaign_crane_control.py`, 12 lanes via dispatcher): dock magnet crane (rope type4
+  at -1569.60,98.22; hook 3053) raise/lower + real car pickup; Doherty tower crane (rope type5 at -2080.44,296.46; hook
+  3054 wrecking ball) raise/lower; control modes 1949/1950/1951 toggle 1/2/0. Player must be within 200 m of the rope.
 - [covered/partial] 2026-12-31 vehicle controls batch (`campaign_vehicle_controls.py`, 12 lanes via dispatcher): hydraulics
   bounce (5 lowriders, suspension 0->504) covered; packer ramp up only, towtruck script-attach pull 11.73 m (real hoist
   pickup still unverified), forklift forks 0->592->0 and box knocked not lifted marked partial; headshot/aimed

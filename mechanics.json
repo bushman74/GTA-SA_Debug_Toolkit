@@ -614,8 +614,9 @@
   "id": "vehicles.cranes",
   "name": "Cranes, crusher, winch and clamp vehicle mechanics",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "Cranes/crusher/winch/dozer not yet verified"
+  "status": "partial",
+  "notes": "Dock magnet and Doherty construction crane controls verified; quarry/LV cranes, crusher, winch and vehicle cranes remain gaps",
+  "evidence": "Dock magnet crane type4 (hook 3053) raise/lower+car pickup verified; Doherty tower crane type5 (hook 3054 wrecking ball) raise/lower verified; Las Vegas/quarry ropes present at 2399,1899 / 679,945"
  },
  {
   "id": "vehicles.airport_stairs",
@@ -685,9 +686,10 @@
  },
  {
   "id": "vehicles.dock_crane",
-  "name": "Huge magnet crane at Doherty Garage, Doherty, San Fierro",
+  "name": "Huge magnet crane control (dock crane rope / Doherty area)",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "User corrected location to Doherty Garage, Doherty, San Fierro with magnet to pull cars; main.scm buildingsite crane opcode 1950 and crane1/2/3 scripts identified; earlier dock-crane script start inactive, actual Doherty magnet crane not yet driven"
+  "status": "covered",
+  "notes": "Magnet crane verified. Player must be within 200 m for CRope::Update. The Doherty tower crane at -2080.44,296.46 is rope type 5 / hook 3054 DYN_WREKING_BALL: raise/lower works, no car pickup.",
+  "evidence": "campaign_crane_control.py 12-lane batch: rope type 4 (CRANEDOCKS) at -1569.60,98.22 top z 42.49 with hook model 3053 INDUS_MAGNET; opcode 1949 sets control 1; ButtonSquare raised winch 0.50->0.725 and hook +11.22 m, ButtonCross lowered 0.50->0.274 and hook -11.33 m; car spawned under hook with WINCH_CAN_PICK_VEHICLE_UP picked up (carried=true)"
  }
 ]

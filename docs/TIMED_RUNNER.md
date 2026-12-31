@@ -330,3 +330,13 @@ different camera modes plus RightShoulder1 aim. Sniper hit/killed the north targ
 30; rocket hit 3-4 target cars with modes 4, 8, 53 and even none (health 1000 -> 0/73/131/204/221/281); modes 4/none for
 sniper missed. Combined with campaign_weapon_aim.py (homing 36 hit 3/4 cars, flame 37 hit ped 100->25.3), aim-first weapon
 hits are now verified. Doherty Garage magnet crane remains untested; location recorded in mechanics/roadmap.
+
+
+## Crane control batch
+
+`tools/campaign_crane_control.py --task dock_state|dock_raise|dock_lower|dock_pickup|dock_model|building_state|building_raise|building_lower|building_pickup|building_model|crane_control_modes|doherty_model`
+run through `tools/parallel_batch.py` (12 lanes, 28.0 s). Ropes update only within 200 m of the player. Dock magnet crane
+(rope type 4, top -1569.60,98.22, hook 3053 INDUS_MAGNET): ButtonSquare raised winch 0.50->0.725 (+11.22 m), ButtonCross
+0.50->0.274 (-11.33 m), car spawned under hook with WINCH_CAN_PICK_VEHICLE_UP picked up (carried=true). Doherty construction
+crane near Doherty garage (rope type 5, top -2080.44,296.46, hook 3054 DYN_WREKING_BALL): raise 0.5->0.729 / lower
+0.5->0.288, no car pickup. Modes 1949->1, 1950->2, 1951->0. `crane_state` now reports hook position/model and winch height.
