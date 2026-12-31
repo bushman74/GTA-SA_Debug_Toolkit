@@ -167,6 +167,8 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   24 clock hours, Combine 532 pedestrian kills, drowning damage (breath exhausted), Banshee into ocean, horn H key,
   siren/taxi lights, RC Bandit drive+explosion, breakable woodenbox 1224, arrest in vehicle, rollover damage, and
   50 garages (14 opened); cloud/rain/fog values from `weather_get`; taxi side-mission trigger still unverified.
+- **All vehicle explosion/rollover batch (12 parallel lanes)**: `campaign_vehicle_explosions.py` — 212/212 rolled,
+  203/212 exploded; 6 trains + 3 BMX are engine non-explodable; 99.9 s, no stale processes.
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.

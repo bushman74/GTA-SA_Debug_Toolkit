@@ -103,10 +103,13 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
   underwater min_z -2.75; Banshee ocean drop z -0.275; horn H key, siren and taxi light flags; RC Bandit drive +
   explosion health 0; woodenbox 1224 break flags; arrest in vehicle respawn; rollover upsidedown damage 1000->249;
   50 garages enumerated and 14 opened (partial). Taxi key/pad attempt did not show help message -> side missions gap.
+- [covered] 2026-12-31 explosion/rollover batch (12 concurrent lanes, `campaign_vehicle_explosions.py`): all 212
+  vehicle models rolled 180 (211/212 upside-down; PCJ600 destroyed), 203/212 exploded/destroyed; 6 trains and 3 BMX are
+  engine non-explodable (CBmx empty BlowUpCar override); Banshee rollover damage 1000->249. 12 lanes, 99.9 s, 0 stale.
 - [gap] Still pending from user list: all side missions standalone+COOP, headshots, overeating vomit, fire extinguisher/
-  firetruck water, cutscene skip, aimed weapons (sniper/rocket/homing), knife sneak, all vehicle explosions/rollover
-  destruction, mission UI bars/arrows, failed/completed/fat-rejection cutscenes, prostitutes, gf rejection/enjoy/
-  jealousy, all garages opening, train riding/derail, all particle effects, gym equipment, martial-arts masters.
+  firetruck water, cutscene skip, aimed weapons (sniper/rocket/homing), knife sneak, natural upside-down burn/explosion
+  timing per model, mission UI bars/arrows, failed/completed/fat-rejection cutscenes, prostitutes, gf rejection/enjoy/
+  jealousy, remaining 36 garages opening, train riding/derail, all particle effects, gym equipment, martial-arts masters.
 - [covered] Vehicle camera/view modes across all 212 vehicle models (12 parallel lanes, 212/212 PASS); includes special
   tank/Rhino 432, military helicopter Hunter 425, fire jet Hydra 520, firetruck 407, RC vehicles and fixed-camera trains.
 - [gap] Standalone and COOP side missions (taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry,

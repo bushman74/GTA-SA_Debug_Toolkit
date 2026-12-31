@@ -254,3 +254,12 @@ key `2`/`ShockButtonR` attempts did not show `IS_HELP_MESSAGE_BEING_DISPLAYED` y
 New native commands/fields: `weather_get`, `clock_get`, `player_breath [set=]`, `object_info handle=`, and
 `vehicle_info` now includes `horn`, `horn_pattern`, `no_horn`, `vehicle_flags`, `auto_flags`. Toolkit `ped_info` is a
 wrapper over the native `nearby_peds` data path (the SA:COOP TestBot has its own ped_info).
+
+
+## All-vehicle explosion/rollover parallel campaign (12 lanes)
+
+`tools/campaign_vehicle_explosions.py --shard i/12 --port <unique>` spawns each vehicle model in its shard at a safe
+spot away from the player, applies `SET_CAR_ROLL 180`, checks `IS_CAR_UPSIDEDOWN`, then calls `EXPLODE_CAR` and checks
+health <= 0/invalid while the player stays alive. Last run: 212 models across 12 concurrent lanes in 99.9 s; 211/212
+upside-down, 203/212 exploded; 6 trains and 3 BMX (481/509/510) do not implement `BlowUpCar` explosion (engine
+behavior). Second toolkit commit after overlooks batch 2.

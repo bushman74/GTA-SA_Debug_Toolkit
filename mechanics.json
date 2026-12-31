@@ -137,8 +137,8 @@
   "name": "Vehicle explosion destroys car and damages nearby ped",
   "category": "vehicles",
   "status": "covered",
-  "evidence": "campaign_core_hazards.py 3/3 PASS",
-  "notes": "EXPLODE_CAR + nearby ped damage covered; rollover explosions, all vehicle models and vehicles into water remain gaps"
+  "evidence": "campaign_vehicle_explosions.py 12 concurrent lanes: all 212 vehicle models spawned, rolled 180 and EXPLODE_CAR applied; 203 exploded/destroyed and alive; 6 trains (449/537/538/569/570/590) and 3 BMX (481/509/510) do not explode by engine (CBmx::BlowUpCar empty override; trains un-explodable)",
+  "notes": "203/212 explode; 9 engine-defined non-explodable exceptions documented. Rollover test: 211/212 IS_CAR_UPSIDEDOWN true (PCJ600 461 destroyed immediately)."
  },
  {
   "id": "vehicles.services",
@@ -428,8 +428,8 @@
   "name": "Vehicle rollover/turnover explosion and destroyed wrecks",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Rollover damage verified; full explosion/destruction and all vehicle models remain gaps",
-  "evidence": "campaign_overlooks rollover 2/2: SET_CAR_ROLL 180 -> IS_CAR_UPSIDEDOWN true; health 1000->249 after 5 s"
+  "notes": "Rollover and script explosion broadly covered; natural upside-down burn/explosion timing per model not individually waited out",
+  "evidence": "campaign_vehicle_explosions.py: SET_CAR_ROLL 180 on all 212 models -> 211 upsidedown, PCJ600 health 0; earlier Banshee upsidedown damage 1000->249; EXPLODE_CAR then destroyed 203/212"
  },
  {
   "id": "vehicles.breakable_objects",
