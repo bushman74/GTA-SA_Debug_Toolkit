@@ -41,7 +41,7 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [gap] Melee combat by fighting style (default, Boxing, Kung Fu, Muay Thai, Taekwondo, Kickboxing) and gym move unlocks;
   stealth kill; blocking; weapon melee combos.
 - [gap] Free-aim/auto-aim switching, crouch-aiming, target lock and sniper zoom.
-- [partial] Jetpack activation and basic upward flight covered (`campaign_jetpack.py` 2/2); [gap] jetpack landing, parachute deploy/steer/landing/pick-up.
+- [partial] Jetpack activation/basic upward flight (`campaign_jetpack.py` 2/2) and parachute deploy/slow descent (`campaign_parachute.py` 2/2) covered; [gap] jetpack landing, parachute steering/landing/pick-up.
 - [covered] Camera photo capture saves Gallery JPEG (`campaign_photo.py` 3/3); [gap] spraycan/extinguisher functional effects, fire damage/knockdown, photograph targets objective.
 
 ### Health, stats and services

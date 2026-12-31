@@ -91,7 +91,7 @@
   "name": "Jetpack flight and parachute deployment",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_jetpack.py 2/2 PASS (TASK_JETPACK active, z 13.34->21.67 with W+Space); parachute deployment/steer still gap"
+  "evidence": "campaign_jetpack.py 2/2 (TASK_JETPACK active, z 13.34->21.67); campaign_parachute.py 2/2 (weapon 46, fire deploy, descent 7.3 m/s, health safe); steering/landing/pickup still gaps"
  },
  {
   "id": "player.wasted",

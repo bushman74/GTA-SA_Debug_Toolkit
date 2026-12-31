@@ -72,3 +72,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Hydraulics install/query | [x] | `campaign_hydraulics.py` **2/2 PASS**: Savanna SET_CAR_HYDRAULICS 0 -> DOES_CAR_HAVE_HYDRAULICS false; set 1 -> true; remove -> false. Bounce/jack control still not driven. |
 
 | Crouch | [x] | `campaign_crouch.py` **1/1 PASS**: real C key (uppercase ascii) toggles IS_CHAR_DUCKING false -> true -> false. Stealth/noise still untested. |
+
+| Parachute | [x] | `campaign_parachute.py` **2/2 PASS**: weapon 46 slot 11 selected; fall from z141.6, fire deploys, 1 s descent 7.3 m, health 100.144. |

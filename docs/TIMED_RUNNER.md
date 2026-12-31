@@ -220,3 +220,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_hydraulics.py` spawns a Savanna, clears/installs/clears hydraulics through SET_CAR_HYDRAULICS and verifies DOES_CAR_HAVE_HYDRAULICS flips false -> true -> false (2/2 PASS); bounce still not driven.
 
 `tools/campaign_crouch.py` taps the real `PED_DUCK` key `C` and verifies IS_CHAR_DUCKING toggles false -> true -> false (1/1 PASS).
+
+`tools/campaign_parachute.py` gives/selects weapon 46, drops from z 141.6 over ocean, deploys with LCtrl fire and measures descent at 7.3 m/s for 1 s with health 100.144 — 2/2 PASS.
