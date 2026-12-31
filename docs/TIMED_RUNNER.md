@@ -438,3 +438,11 @@ Result (ports 62000-62011, worktable `gta_toolkit/runtime/worktable_20261231_234
 - bmx_wheelie / bmx_stoppie: 8 / 2 true opcode samples.
 - sprint_energy: 450.0->361.63->405.49.
 - flying_cars: max_air 0.699 m, max_tilt 0.063, active true.
+
+
+## All cranes (12 lanes, 80.4 s, all PASS)
+
+Command: `parallel_batch.py --script gta_toolkit/tools/campaign_crane_control.py --base-port 62300 --timeout 110 --tasks
+dock_raise,dock_lower,dock_pickup,building_raise,building_lower,building_model,quarry_state,quarry_raise,quarry_lower,
+lasvegas_state,lasvegas_raise,lasvegas_lower` — 12/12 PASS (worktable 20261231_235459).
+Quarry winch 0.5->0.726/0.270, hook dz +15.38/-15.63; Las Vegas 0.5->0.724/0.270, hook dz +15.25/-15.65.

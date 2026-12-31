@@ -307,3 +307,14 @@ phone.gf_situations, phone.prostitutes, missions.natural, cutscenes.failed_compl
 coop.mission_teleport_request.
 Remaining partials (26) include knife sneak, BMX record stats, gym treadmill, vehicle schools/shooting range full courses,
 special truck trampoline, cranes/forklift/towing/trains/garages/services, coop audio, sa_modern PR #6182.
+
+
+## 2026-12-31 all cranes: quarry + Las Vegas controls verified
+
+`campaign_crane_control.py` extended to rope types 6 (quarry, 0x7F9) and 7 (Las Vegas, 0x7FA); 12 lanes, ports 62300-62311,
+worktable `worktable_20261231_235459.jsonl`, **12/12 PASS in 80.4 s**:
+- dock_raise/lower/pickup, building_raise/lower/model, quarry_state/raise/lower, lasvegas_state/raise/lower.
+- Quarry raise/lower: winch height 0.5->0.726/0.270, hook dz +15.38/-15.63 m, hook 3053.
+- Las Vegas raise/lower: winch height 0.5->0.724/0.270, hook dz +15.25/-15.65 m, hook 3053.
+- Building site type5 hook 3054 (wrecking ball); dock type4 hook 3053 pickup car 411 passes.
+- `vehicles.cranes` remains partial: building wrecking-ball car pickup not expected to carry; crusher/winch/vehicle cranes remain.

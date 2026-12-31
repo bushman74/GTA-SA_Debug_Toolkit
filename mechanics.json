@@ -619,8 +619,8 @@
   "name": "Cranes, crusher, winch and clamp vehicle mechanics",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Dock magnet and Doherty construction crane controls verified; quarry/LV cranes, crusher, winch and vehicle cranes remain gaps",
-  "evidence": "Dock magnet crane type4 (hook 3053) raise/lower+car pickup verified; Doherty tower crane type5 (hook 3054 wrecking ball) raise/lower verified; Las Vegas/quarry ropes present at 2399,1899 / 679,945"
+  "notes": "All four player-controlled cranes (dock, building site, quarry, Las Vegas) verified for state, hook model and raise/lower; dock magnet car pickup verified. Remaining: building wrecking-ball car pickup does not carry (expected ball), crusher/winch vehicle cranes and scripted crusher activation remain gaps.",
+  "evidence": "campaign_crane_control.py extended to all four CRope crane types (12 lanes, ports 62300-62311, 80.4 s, 12/12 PASS): dock type4 (opcode 0x79D=1949), building-site type5 (0x79E=1950, wrecking-ball hook 3054), quarry type6 (0x7F9=2041, hook 3053), Las Venturas type7 (0x7FA=2042, hook 3053). Each type: rope present with hook; enable_crane_controls 0x898 (2200) then ButtonSquare raise / ButtonCross lower changed winch height and hook z (quarry +15.38/-15.63 m, Las Vegas +15.25/-15.65 m; dock/building likewise); dock magnet picked up car 411 via WINCH_CAN_PICK_VEHICLE_UP 2213 while building wrecking ball has hook model 3054. Control mode opcodes 1949/1950/1951 toggle 1/2/0 verified earlier."
  },
  {
   "id": "vehicles.airport_stairs",

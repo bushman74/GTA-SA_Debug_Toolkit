@@ -130,3 +130,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Overlooks4 sprint energy | [x] | native `player_breath.sprint_energy` 450.0->361.63 during 3.5 s pad sprint ->405.49 after 2 s recovery. |
 | Overlooks4 flying cars cheat | [x] | slot 48 active, speed 25, RightStickY lift z +0.699 m (probe +1.079 m) and up tilt 0.063/0.154. |
 | Overlooks4 BMX wheelie/stoppie | [~] | `IS_PLAYER_PERFORMING_WHEELIE`/`STOPPIE` true (8/2 samples); jump verified earlier; wheelie record stat/bunny-hop pending. |
+
+| All four crane types | [~] | `campaign_crane_control.py` 12/12 PASS (80.4 s): dock (type4), building (type5, hook 3054), quarry (type6, 0x7F9), Las Vegas (type7, 0x7FA, both hook 3053) all have hook and winch/hook raise+lower; dock magnet pickup car passes; building wrecking ball pickup not applicable. Crusher/winch vehicle cranes remain. |
