@@ -32,7 +32,7 @@ Values contain no whitespace. Every response is one JSON object on one line (end
 | `select_weapon` | `weapon=<id>` | loads weapon model, SET_CURRENT_CHAR_WEAPON |
 | `spawn_vehicle` | `model= x= y= z= [heading=]` | CREATE_CAR (+ SET_CAR_HEADING), returns handle |
 | `delete_vehicle` | `handle=<id>` | DELETE_CAR |
-| `vehicle_info` | `handle=<id>` | decoded vehicle state: model, position, health, colours, components, 15 upgrade slots, nitro, physical flags, move/turn speed, mass, matrix axes, `max_passengers`, `num_passengers`, `can_lean_out`, `driver`, `passengers[8]` handles |
+| `vehicle_info` | `handle=<id>` | decoded vehicle state: model, position, health, colours, components, 15 upgrade slots, nitro, physical flags, move/turn speed, mass, matrix axes, `max_passengers`, `num_passengers`, `can_lean_out`, `driver`, `passengers[8]` handles, `status`, `selected_weapon`, `last_shot`, `base_type`, `vehicle_type` |
 | `vehicle_colour` | `handle= [c1= c2= c3= c4=]` | writes vehicle colour fields |
 | `vehicle_physics` | `handle= [gravity=0/1] [freeze=0/1] [infinite_mass=0/1] [unfreezable=0/1] [indestructible=0/1] [zero_speed=0/1]` | controls `CPhysical` gravity/mass/freeze/damage flags and zeroes velocities for puppet physics |
 | `vehicle_teleport` | `handle= x= y= z= [heading=]` | SET_CAR_COORDINATES and optional heading |

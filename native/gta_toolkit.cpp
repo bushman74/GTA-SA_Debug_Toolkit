@@ -3735,7 +3735,15 @@ std::string HandleCommand(const std::string& request) {
         uintptr_t drvPtr = ReadAt<uintptr_t>(v + (uintptr_t)FieldOffset("CVehicle", "pDriver", 1432));
         int drvHandle = drvPtr ? GetPedRefFn((void*)drvPtr) : -1;
         uintptr_t passBase = v + (uintptr_t)FieldOffset("CVehicle", "pPassengers", 1440);
-        o << "],\"max_passengers\":" << maxPass << ",\"num_passengers\":" << numPass
+        int infoByte = (int)ReadAt<uint8_t>(v + (uintptr_t)FieldOffset("CEntity", "m_info", 82));
+        int status = (infoByte >> 3) & 0x1F;
+        int selWeapon = (int)ReadAt<int8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_SelectedWeapon", 1675));
+        uint32_t lastShot = ReadAt<uint32_t>(v + (uintptr_t)FieldOffset("CVehicle", "TimeOfLastShotFired", 1604));
+        int baseType = (int)ReadAt<int32_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_baseVehicleType", 1820));
+        int vehType = (int)ReadAt<int32_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_vehicleType", 1824));
+        o << "],\"status\":" << status << ",\"selected_weapon\":" << selWeapon << ",\"last_shot\":" << lastShot
+          << ",\"base_type\":" << baseType << ",\"vehicle_type\":" << vehType
+          << ",\"max_passengers\":" << maxPass << ",\"num_passengers\":" << numPass
           << ",\"can_lean_out\":" << canLean
           << ",\"driver\":" << drvHandle << ",\"passengers\":[";
         for (int i = 0; i < 8; ++i) {

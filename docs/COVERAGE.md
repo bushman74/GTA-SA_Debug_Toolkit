@@ -116,3 +116,8 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Shooting ranges | [ ] | gap. |
 | All cars flat tires | [ ] | gap. |
 | Player suffocation by spray can/extinguisher | [ ] | gap. |
+
+| Special moving platforms/Dozer/Cement/Andromada/Firela | [~] | Partially covered: script+pad moving parts on all six; Packer car launching/trampoline stunt and platform vehicle lift still pending. |
+| RC Baron + RC Tiger shooting | [~] | Partially covered: RC Baron M4 and RC Tiger minigun damage targets; RC pick/drop-object mission remains pending. |
+| Player spray can/extinguisher damage | [x] | Actual CJ health 100->97.03 spraycan, 100->95.05 extinguisher; player choking animation not observed. |
+| Every vehicle model flat tyres | [x] | 163 tyre-capable models, all wheels burst (632 wheels); 49 overridden non-burstable skipped. |

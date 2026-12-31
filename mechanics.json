@@ -610,8 +610,8 @@
   "name": "Forklift fork control and lifting objects",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Fork control verified; actual object lifting not observed yet",
-  "evidence": "campaign_vehicle_controls.py: forklift forks moved 0->592->0; woodenbox 1224 was knocked/moved 0.63 m and dz -1.13 with health 1000->942 (not lifted)"
+  "notes": "Forklift forks move and can knock/push crates; a repeatable lift-and-carry of an object is still partial (previous pass dz +0.3224 m and carried; latest attempts failed). Control input is ButtonCross, RightStickY fork control or script 0x8A4.",
+  "evidence": "campaign_special_mechanics.py forklift_object task: forks suspension responds to CONTROL_MOVABLE_VEHICLE_PART 0->2500->0; adaptive drive-under attempts with object 1224 crate moved/pushed it (attempt1 moved 7.5 m, health dropped; one earlier run lifted dz +0.32 m and carried it); latest 12-lane run attempts mostly pushed the crate or missed, so reliable pick-up is not proven."
  },
  {
   "id": "vehicles.cranes",
@@ -633,9 +633,9 @@
   "id": "vehicles.packer_ramp",
   "name": "Packer ramp/elevator control",
   "category": "vehicles",
-  "status": "partial",
-  "notes": "Ramp up movement verified; full up/down cycle not yet",
-  "evidence": "campaign_vehicle_controls.py: packer 443 RightStickY up moved suspension 0->516; down input 0->0"
+  "status": "covered",
+  "notes": "Full up/down cycle verified by both script control and right-stick pad; Packer rear platform raises/lowers. See vehicles.special_truck_mechanisms for Dumper/Cement/Dozer/Andromada/Firela and remaining trampoline/jump behavior.",
+  "evidence": "campaign_special_mechanics.py packer_platform task (12-lane batch): model 443 spawned at solid ground; script CONTROL_MOVABLE_VEHICLE_PART (0x8A4) 0.0->1.0->0.0->0.5 gives suspension m_nSuspensionHydraulics [0,2500,0,1250]; pad RightStickY down/up gives [772,12]; same checks pass for Dumper 406 bed [0,2500,0,1250] script and pad [737,0]. Platform car-on-rear collision lift was not observed in the scripted placement."
  },
  {
   "id": "vehicles.car_wash",
@@ -779,17 +779,17 @@
   "id": "vehicles.special_truck_mechanisms",
   "name": "Special truck mechanics: rising rear platform truck and trampoline-trick truck",
   "category": "vehicles",
-  "status": "gap",
-  "evidence": "",
-  "notes": "User additions 2026-12-31: verify the big truck with an uprising back platform, the other truck that acts like a trampoline for a stunt, and any other special vehicle platform/ramp mechanics beyond Packer ramp basic movement (existing vehicles.packer_ramp partial). Pending."
+  "status": "partial",
+  "evidence": "campaign_special_mechanics.py (12 lanes, 44.4 s) verified moving collision parts: Packer 443 [0,2500,0,1250] script + pad [772,12]; Dumper 406 [0,2500,0,1250] + pad [737,0]; Cement 524 drum [0,2308,0,1044] + pad [0,1375]; Dozer 486 blade [0,2500,0,1250] + pad [737,0]; Andromada 592 cargo [0,2338,0,1169] + pad; Firela 544 ladder [0,2342,0,986] + pad [0,1378]. Script command CONTROL_MOVABLE_VEHICLE_PART=0x8A4 and RightStickY both verified on each.",
+  "notes": "User two special trucks: Packer/Dumper platforms raise/lower and respond to pad input. Remaining: actually launching a car off the raised platform (the 'trampoline for a trick' stunt) and observing rear-platform collision carrying a vehicle; car placed on rear platform stayed at ground z in the station check."
  },
  {
   "id": "vehicles.rc_weapons_objects",
   "name": "RC vehicles firing weapons and picking up/dropping mission objects",
   "category": "vehicles",
-  "status": "gap",
-  "evidence": "",
-  "notes": "User additions 2026-12-31: test RC vehicles that can shoot, and missions where RC toys pick up/drop objects (auction/mission crate dropping). Existing vehicles.rc covered only one RC drive plus camera/controls. Pending."
+  "status": "partial",
+  "evidence": "campaign_special_mechanics.py rc_baron_gun and rc_tiger_gun tasks: with SET_ENABLE_RC_DETONATE 0, TAKE_REMOTE_CONTROL_OF_CAR (0x715), and frozen target Banshee 411: RC Baron 464 fired M4 guns (selected_weapon 1, last_shot 14054) and target health 1000->550; RC Tiger 564 fired tank minigun and target health 1000->756; both remote mode true and no crash.",
+  "notes": "RC Baron/Tiger shooting verified. RC Goblin/Raider/Bandit weapon checks and the RC pick-up/drop-object mission (New Model Army / Zero mission) remain pending."
  },
  {
   "id": "missions.weed_burn",
@@ -803,16 +803,16 @@
   "id": "vehicles.flat_tires_all",
   "name": "Make all possible cars have flat/burst tires",
   "category": "vehicles",
-  "status": "gap",
-  "evidence": "",
-  "notes": "User addition 2026-12-31: burst/flatten the tires of every possible vehicle model (cars/bikes/trucks/etc with tires) and verify tire state + behavior, separate from prior full-destruction/explosion tests. Pending."
+  "status": "covered",
+  "evidence": "campaign_flat_tires.py three 12-lane waves (last 76.1 s wall; ports 58640..58651): all 212 vehicles.ide models spawned; 163 eligible models (143 CAR/type0 + 10 BIKE + 1 QUADBIKE + 9 TRAILER) had SET_CAN_BURST_CAR_TYRES true and BURST_CAR_TYRE on every wheel with IS_CAR_TYRE_BURST true: 632 wheels total (cars/quads/trailers 4 each, bikes 2 each). 49 models skipped as deliberately non-burstable: planes 13, boats 10, trains 6, monster trucks/type1 5, BMX 3, Rhino 1, and other non-car types; no failures.",
+  "notes": "Every vehicle that supports burst tyres in the engine (CAutomobile/CBike, excluding class overrides) now has all wheels flat; type 1 monster trucks, BMX, Rhino, planes, helicopters, boats and trains override BurstTyre to false or have no tyre damage."
  },
  {
   "id": "weapons.player_spray_extinguisher",
   "name": "Actual players suffocating from spray can or fire extinguisher",
   "category": "weapons",
-  "status": "gap",
-  "evidence": "",
-  "notes": "User addition 2026-12-31: apply spray can and fire extinguisher to actual players (not just NPCs/objects) and verify suffocation/damage/health effects, including in SA:COOP if applicable. Pending."
+  "status": "covered",
+  "evidence": "campaign_special_mechanics.py player_spraycan/player_extinguisher (12-lane batch, 44.4 s): spawned an AI civilian shooter with weapon 41/42 (GIVE_WEAPON_TO_CHAR 0x1B2 + SET_CURRENT_CHAR_WEAPON 0x1B9 + TASK_KILL_CHAR_ON_FOOT 0x5E2 targeting the player); actual CJ health dropped 100.0->97.03 with spray can and 100.0->95.05 with extinguisher (samples record progressive loss); extinguisher required loading animation block flame to avoid BlendAnimation null crash; CHOKING_GAS animation not reported for the player.",
+  "notes": "Verified on actual local player health; NPCs choking was previously covered separately. Player choking animation task was not observed (game applies damage through the area shot); SA:COOP remote-player spray damage remains a separate optional follow-up."
  }
 ]

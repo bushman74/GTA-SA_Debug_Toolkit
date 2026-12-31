@@ -229,3 +229,22 @@ Completed and committed after the 17:00 scope:
 - **Actual players suffocating from spray can / fire extinguisher** (`weapons.player_spray_extinguisher`, gap).
 - Always update mechanics.json/ROADMAP/COVERAGE/TIMED_RUNNER/PROGRESS immediately on user additions or discoveries;
   finish the current job before switching unless a fix/parallel workflow is mandatory.
+
+
+## 2026-12-31 special vehicles, RC guns, player spray/extinguisher, all flat tyres
+
+- `campaign_special_mechanics.py` 12-lane batch (ports 58580..58591, 44.4 s): verified script CONTROL_MOVABLE_VEHICLE_PART
+  (0x8A4) and RightStickY pad motion on Packer 443 (slow ramp platform 0->2500->0->1250, pad 772->12), Dumper 406
+  (bed 0->2500->0->1250, pad 737->0), Cement 524 (drum 0->2308->0->1044, pad 1375), Dozer 486 (blade 0->2500->0->1250),
+  Andromada 592 (cargo 0->2338->0->1169), Firela 544 (ladder 0->2342->0->986); all six pass moving-both-ways checks.
+- RC guns: RC Baron 464 M4 guns damage target Banshee health 1000->550 (selected_weapon 1, last_shot 14054); RC Tiger 564
+  tank minigun damages 1000->756; `SET_ENABLE_RC_DETONATE 0` prevents ButtonCircle detonation during gun tests.
+- Actual player spray: AI shooter with spray can 41 dropped local CJ health 100->97.03; extinguisher 42 100->95.05 after
+  loading the `flame` animation block; no CHOKING_GAS player animation observed (damage path verified).
+- Forklift object lift is still partial (one earlier dz +0.32 m carried pass, latest attempts only pushed/missed); towtruck
+  real hoist pickup still not reproduced (15 positions failed; script attach remains).
+- `campaign_flat_tires.py` 12 lanes x3 waves (last 76.1 s wall): 212 models spawned; 163 tyre-capable models had all
+  wheels burst (632 wheels: 143 cars + 10 bikes + 1 quad + 9 trailers); 49 skipped as engine-overridden non-burstable
+  (planes 13, boats 10, trains 6, monster/type1 5, BMX 3, Rhino 1, other); 0 failures.
+- Updated catalog: `vehicles.packer_ramp` covered; `vehicles.special_truck_mechanisms` partial; `vehicles.rc_weapons_objects`
+  partial; `weapons.player_spray_extinguisher` covered; `vehicles.flat_tires_all` covered; `vehicles.forklift` partial.

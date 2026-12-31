@@ -407,3 +407,7 @@ positive play_time. Test WAV and sa-ufiles.dat/sa-utrax.dat removed.
   `vehicles.special_truck_mechanisms`, `vehicles.rc_weapons_objects`, `missions.weed_burn`,
   `vehicles.flat_tires_all`, `weapons.player_spray_extinguisher`, plus updated
   `activities.vehicle_schools`/`activities.shooting_range`.
+
+- `campaign_special_mechanics.py` 12 lanes: Packer/Dumper/Cement/Dozer/Andromada/Firela moving parts pass; RC Baron/Tiger
+  guns damage targets; actual player spraycan/extinguisher damage; towtruck/forklift object lift still partial.
+- `campaign_flat_tires.py` 12 lanes x3 waves: 163 models / 632 wheels flat, 49 skipped non-burstable, 0 failures.
