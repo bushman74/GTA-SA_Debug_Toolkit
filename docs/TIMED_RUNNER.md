@@ -222,3 +222,5 @@ shops,gym,ie,phone,missions` to run a subset. `gtatool.py` now provides `launch_
 `tools/campaign_crouch.py` taps the real `PED_DUCK` key `C` and verifies IS_CHAR_DUCKING toggles false -> true -> false (1/1 PASS).
 
 `tools/campaign_parachute.py` gives/selects weapon 46, drops from z 141.6 over ocean, deploys with LCtrl fire and measures descent at 7.3 m/s for 1 s with health 100.144 — 2/2 PASS.
+
+`tools/campaign_vehicle_lock.py` spawns a car and drives LOCK_CAR_DOORS through states 2, 3, 4, 1, verifying `m_eDoorLockState` follows each (1/1 PASS).

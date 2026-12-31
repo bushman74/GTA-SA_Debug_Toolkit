@@ -74,3 +74,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Crouch | [x] | `campaign_crouch.py` **1/1 PASS**: real C key (uppercase ascii) toggles IS_CHAR_DUCKING false -> true -> false. Stealth/noise still untested. |
 
 | Parachute | [x] | `campaign_parachute.py` **2/2 PASS**: weapon 46 slot 11 selected; fall from z141.6, fire deploys, 1 s descent 7.3 m, health 100.144. |
+
+| Vehicle door locks | [x] | `campaign_vehicle_lock.py` **1/1 PASS**: LOCK_CAR_DOORS states 2 -> 3 -> 4 -> 1 all reflected in `m_eDoorLockState`; car alarm/theft/impound still untested. |

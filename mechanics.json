@@ -142,7 +142,7 @@
   "category": "vehicles",
   "status": "partial",
   "notes": "Pay n Spray covered; remaining services still to test",
-  "evidence": "campaign_paynspray.py 2/2 PASS (respray repair 400->1000, $100 charge, colour 1->123) and campaign_hydraulics.py 2/2 PASS (SET_CAR_HYDRAULICS/DOES query); car wash/hydraulics bounce/damage stages/towing/impound still gaps"
+  "evidence": "campaign_paynspray.py 2/2 (respray repair 400->1000, $100, colour 1->123), campaign_hydraulics.py 2/2 (install/query), campaign_vehicle_lock.py 1/1 (door lock states 2/3/4/1); car wash/bounce/damage stages/towing/impound/alarm still gaps"
  },
  {
   "id": "vehicles.helli_plane",

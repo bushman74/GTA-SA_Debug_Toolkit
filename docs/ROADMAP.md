@@ -61,7 +61,7 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [partial] Spawn/delete/warp/enter/drive/traffic/planes/boats/trains/collisions/colours/upgrade purchase, EXPLODE_CAR destruction + nearby ped damage (`campaign_core_hazards.py`) Pay 'n' Spray repair/respray/$100 charge (`campaign_paynspray.py`) and hydraulics install/query (`campaign_hydraulics.py`) covered; [gap] car wash, hydraulics/lowrider bounce control, vehicle damage stages, engine fire, repairing with cheat/tool, towing, impound.
 - [gap] Hydraulics/lowrider bounce, hydraulic competition, monster truck/tow truck/towing, fork lift, RC vehicles excluded.
 - [gap] Motorbike/BMX physics and stunts, boat wakes/drowning vehicle, plane landing gear/crash, train riding/station stops.
-- [gap] Car theft/lock/alarm, car impound retrieval, gang cars, vehicle bombs/remote satchel.
+- [partial] Vehicle door lock states 2/3/4/1 covered (`campaign_vehicle_lock.py` 1/1); [gap] car theft/alarm, car impound retrieval, gang cars, vehicle bombs/remote satchel.
 - [gap] Native driving/flying school tests and rewards.
 
 ### Activities, minigames, jobs

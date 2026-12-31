@@ -2988,7 +2988,10 @@ std::string HandleCommand(const std::string& request) {
         int upOff = FieldOffset("CVehicle", "m_upgrades", 1394);
         int nitro = (int)ReadAt<int8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_nNitroBoosts", 1510));
         std::ostringstream o;
+        int doorLock = ReadAt<int32_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_eDoorLockState", 1644));
+        int alarm = (int)ReadAt<uint16_t>(v + (uintptr_t)FieldOffset("CVehicle", "CarAlarmState", 1428));
         o << "{\"ok\":true,\"valid\":true,\"handle\":" << handle << ",\"model\":" << model
+          << ",\"door_lock\":" << doorLock << ",\"alarm\":" << alarm
           << ",\"x\":" << JsonNum(x) << ",\"y\":" << JsonNum(y) << ",\"z\":" << JsonNum(z)
           << ",\"health\":" << health << ",\"colour1\":" << c1 << ",\"colour2\":" << c2
           << ",\"colour3\":" << c3 << ",\"colour4\":" << c4 << ",\"comp1\":" << comp1
