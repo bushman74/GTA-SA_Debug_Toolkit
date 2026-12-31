@@ -787,6 +787,15 @@ class Tool:
     def weather_get(self) -> dict:
         return self.c.request("weather_get")
 
+    def fire_spawn(self, x: float, y: float, z: float, size: float = 0.8) -> dict:
+        return self.c.request("fire_spawn", x=x, y=y, z=z, size=size)
+
+    def fire_count(self, x: float, y: float, z: float, radius: float = 5.0) -> dict:
+        return self.c.request("fire_count", x=x, y=y, z=z, radius=radius)
+
+    def hud_help(self) -> dict:
+        return self.c.request("hud_help")
+
     def player_breath(self, set: float | None = None) -> dict:
         kw = {}
         if set is not None: kw["set"] = set

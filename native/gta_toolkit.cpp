@@ -1993,6 +1993,44 @@ std::string HandleCommand(const std::string& request) {
           << ",\"cloud_coverage\":" << rdf("?CloudCoverage@CWeather@@2MA") << "}";
         return o.str();
     }
+    if (cmd == "fire_spawn") {
+        float x = gf("x"), y = gf("y"), z = gf("z"), size = gf("size", 0.8f);
+        uintptr_t gm = SymRelocated("?gFireManager@@3VCFireManager@@A");
+        auto fn = reinterpret_cast<int32_t(__fastcall*)(void*, const void*, void*, float, uint8_t, int8_t, int32_t)>(
+            SymRelocated("?StartScriptFire@CFireManager@@QEAAHAEBVCVector@@PEAVCEntity@@MECH@Z"));
+        if (!gm || !fn) return ErrJson("fire manager symbols not resolved");
+        float pos[3] = {x, y, z};
+        int h = fn((void*)gm, pos, nullptr, size, 1, 0, 0);
+        return std::string("{\"ok\":true,\"handle\":") + std::to_string(h) + "}";
+    }
+    if (cmd == "fire_count") {
+        float x = gf("x"), y = gf("y"), z = gf("z"), radius = gf("radius", 5.0f);
+        uintptr_t gm = SymRelocated("?gFireManager@@3VCFireManager@@A");
+        auto fn = reinterpret_cast<int32_t(__fastcall*)(void*, void*, float)>(
+            SymRelocated("?GetNumFiresInRange@CFireManager@@QEAAHPEAVCVector@@M@Z"));
+        if (!gm || !fn) return ErrJson("fire manager symbols not resolved");
+        float pos[3] = {x, y, z};
+        int n = fn((void*)gm, pos, radius);
+        return std::string("{\"ok\":true,\"count\":") + std::to_string(n) + "}";
+    }
+    if (cmd == "hud_help") {
+        uintptr_t msg = SymRelocated("?m_HelpMessage@CHud@@2PADA");
+        uintptr_t state = SymRelocated("?m_HelpMessageState@CHud@@2HA");
+        uintptr_t timer = SymRelocated("?m_HelpMessageTimer@CHud@@2HA");
+        std::string text;
+        if (msg) {
+            for (int i = 0; i < 200; ++i) {
+                char c = ReadAt<char>(msg + (uintptr_t)i);
+                if (!c) break;
+                text.push_back(c);
+            }
+        }
+        std::ostringstream o;
+        o << "{\"ok\":true,\"state\":" << (state ? ReadAt<int32_t>(state) : -999)
+          << ",\"timer\":" << (timer ? ReadAt<int32_t>(timer) : -999)
+          << ",\"message\":" << JsonStr(text) << "}";
+        return o.str();
+    }
     if (cmd == "player_breath") {
         uintptr_t players = SymRelocated("?Players@CWorld@@2PAVCPlayerInfo@@A");
         if (!players) return ErrJson("Players symbol not found");
