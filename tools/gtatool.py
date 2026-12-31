@@ -784,6 +784,12 @@ class Tool:
     def radar_state(self) -> dict:
         return self.c.request("radar_state")
 
+    def radio_state(self) -> dict:
+        return self.c.request("radio_state")
+
+    def radio_action(self, action: str, **kw) -> dict:
+        return self.c.request("radio_action", action=action, **kw)
+
     def gang_state(self) -> dict:
         return self.c.request("gang_state")
 

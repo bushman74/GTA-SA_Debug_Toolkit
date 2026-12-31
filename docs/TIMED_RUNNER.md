@@ -382,3 +382,12 @@ all 5 legend groups true; clear/respawn cycle passes.
 Native `gang_state` / `gang_action`. `campaign_gang_wars.py --task overlay_minimap|overlay_map|offensive|defensive`
 (4 lanes, 29.0 s): all seven offensive states 1->2->3->4->5->6->0; defensive 1->2->0; 52 ON + 1 FLASHING gang zones
 (53) on minimap and menu map screen 5, legend group gang true, ZonesRevealed 100.
+
+
+## Custom user-music radio
+
+Native `radio_state` / `radio_action` (scan, load_tracks, reset_station, retune, start_radio, stop_radio,
+set_user_track). `campaign_radio_custom.py --task full` (single lane, reason: exclusive shared User Tracks scan
+files, 25.0 s): scan/load stereo 44.1 kHz 8 s WAV from Documents\GTA San Andreas User Files\User Tracks, enter Banshee
+411, stop, start RS_MP3 (12), verify act/req TrackTypes USER (7), playing_track_type 7, track_length_ms 8000 and
+positive play_time. Test WAV and sa-ufiles.dat/sa-utrax.dat removed.

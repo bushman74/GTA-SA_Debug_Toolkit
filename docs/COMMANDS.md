@@ -223,3 +223,6 @@ months/days/hours/minutes/seconds), `player_breath [set=]` (CPlayerInfo breath g
 
 - `gang_state` and `gang_action action=overlay_on|overlay_off|fill_zones|start_offensive|start_defensive|update|
   release_wave|elapse|set_state|active_on|active_off` — inspect and drive `CGangWars` states, timers, zone overlays.
+
+- `radio_state`, `radio_action action=scan|load_tracks|reset_station|retune|start_radio|stop_radio|set_user_track|
+  vehicle_on` — inspect `CAERadioTrackManager`/`CAEUserRadioTrackManager`, scan/load `User Tracks`, select stations.

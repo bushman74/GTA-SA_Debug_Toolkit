@@ -184,6 +184,8 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 `scratch/PROGRESS.md`; SA:COOP PR #254; sa_modern PR #6182.
 
 ### User additions 2026-12-31 (later message)
+- [covered] 2026-12-31 custom user-music radio (`campaign_radio_custom.py --task full`, exclusive scan): User Tracks
+  folder scan/load, RS_MP3 station 12 with USER track type 7 and 8 s WAV playback state; files cleaned.
 - [covered] 2026-12-31 gang wars all stages and gang areas (`campaign_gang_wars.py`, 4 lanes, 29.0 s): offensive
   GW_CLEARINGSTREETS->WAVE1->WAIT2->WAVE2->WAIT3->WAVE3->victory; defensive WAITINGFORPLAYER->FIGHT->inactive;
   52 ON + 1 FLASHING gang zones on minimap and menu-map screen 5.

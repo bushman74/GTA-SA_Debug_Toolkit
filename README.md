@@ -190,6 +190,7 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   crane/real tow hoist pickup/headshot remain gaps; follow-up aim-solve batch verified sniper 34 (modes 7/53/30) and rocket 35 aimed hits.
 - **Cranes (12 lanes)**: `campaign_crane_control.py` — dock magnet crane (hook 3053) raise/lower and real car pickup verified;
   Doherty tower crane (hook 3054 wrecking ball) raise/lower verified; control modes 1949/1950/1951 toggle 1/2/0.
+- **Custom radio**: `campaign_radio_custom.py` scans `User Tracks` and verifies RS_MP3 user-track playback state.
 - **Gang wars/map areas**: `campaign_gang_wars.py` verifies all offensive/defensive stages and 53 gang-area overlays
   on minimap/menu map.
 - **Map icons**: `campaign_map_icons.py` forces all 59 radar sprite icons onto minimap and menu-map legend using

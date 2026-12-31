@@ -723,9 +723,9 @@
   "id": "world.radio_custom",
   "name": "Custom music radio station from user Music folder",
   "category": "world",
-  "status": "gap",
-  "evidence": "",
-  "notes": "New user scope 2026-12-31: verify the custom/user track radio station reads the specific folder and plays there."
+  "status": "covered",
+  "evidence": "campaign_radio_custom.py --task full (single lane via parallel_batch --allow-single reason \"exclusive shared User Tracks scan files\", 25.0 s): placed stereo 44.1kHz 8s WAV in D:\\User Files\\Documents\\GTA San Andreas User Files\\User Tracks; native scan/load found track path in User Tracks (num_tracks=2 duplicate entries, track_info type 2 WAV); entered Banshee 411; stop_radio -> status 7; start_radio RS_MP3 (12) -> station_id=12, requested/active TrackTypes [7 (USER)] IDs [1,0]; playing_track_type=7, track_length_ms=8000, play_time>0. Test WAV and generated sa-ufiles.dat/sa-utrax.dat removed after run.",
+  "notes": "The specific folder is Documents\\GTA San Andreas User Files\\User Tracks (source AEUserRadioTrackManager); WAV must be stereo 16-bit and >=7000 ms (MIN_STREAM_LENGTH_MS). Scan files are shared across game instances, so radio scan lanes are exclusive; use --allow-single with reason. Delayed scan after startup leaves saved station 12 ad tracking, so test resets station tracking before starting; typical auto-media-scan-at-startup avoids that."
  },
  {
   "id": "world.gang_war_stages",

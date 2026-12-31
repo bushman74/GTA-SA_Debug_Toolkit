@@ -1973,6 +1973,178 @@ std::string HandleCommand(const std::string& request) {
           << "}";
         return o.str();
     }
+    if (cmd == "radio_state") {
+        uintptr_t rm = SymRelocated("?AERadioTrackManager@@3VCAERadioTrackManager@@A");
+        uintptr_t um = SymRelocated("?AEUserRadioTrackManager@@3VCAEUserRadioTrackManager@@A");
+        uintptr_t mgr = SymRelocated("?FrontEndMenuManager@@3VCMenuManager@@A");
+        if (!rm) return ErrJson("AERadioTrackManager symbol not found");
+        auto f = [&](const char* field, int fb) { return FieldOffset("CAERadioTrackManager", field, fb); };
+        int status = (int)ReadAt<int32_t>(rm + (uintptr_t)f("m_nRadioStatus", 104));
+        int activeStation = (int)ReadAt<uint8_t>(rm + (uintptr_t)f("m_ActiveSettings", 196) + 37);
+        int reqStation = (int)ReadAt<uint8_t>(rm + (uintptr_t)f("m_RequestedSettings", 136) + 37);
+        int playingTrack = (int)ReadAt<int32_t>(rm + (uintptr_t)f("m_ActiveSettings", 196) + 20);
+        int playingType = (int)ReadAt<uint8_t>(rm + (uintptr_t)f("m_ActiveSettings", 196) + 49);
+        int playTime = (int)ReadAt<int32_t>(rm + (uintptr_t)f("m_ActiveSettings", 196) + 28);
+        int trackLen = (int)ReadAt<int32_t>(rm + (uintptr_t)f("m_ActiveSettings", 196) + 32);
+        int flags = (int)ReadAt<uint8_t>(rm + (uintptr_t)f("m_ActiveSettings", 196) + 36);
+        int retuneStation = (int)ReadAt<int32_t>(rm + (uintptr_t)f("m_nRetuneStationID", 120));
+        int lastVehicleStation = (int)ReadAt<int32_t>(rm + (uintptr_t)f("m_nLastVehicleStationID", 116));
+        auto isOnFn = reinterpret_cast<uint8_t(__fastcall*)(void*)>(SymRelocated("?IsRadioOn@CAERadioTrackManager@@QEAEXZ"));
+        auto isVehFn = reinterpret_cast<uint8_t(__fastcall*)(void*)>(SymRelocated("?IsVehicleRadioActive@CAERadioTrackManager@@QEAEXZ"));
+        bool radioOn = isOnFn ? isOnFn((void*)rm) != 0 : false;
+        bool vehicleRadio = isVehFn ? isVehFn((void*)rm) != 0 : false;
+        int numTracks = 0, tracksLoaded = 0, initialised = 0, scanState = -1;
+        std::string trackPathsJson;
+        std::string decoderJson;
+        int prefLast = -1;
+        if (um) {
+            numTracks = ReadAt<uint16_t>(um + 10);
+            tracksLoaded = ReadAt<uint8_t>(um + 8);
+            initialised = ReadAt<uint8_t>(um + 9);
+            scanState = ReadAt<int32_t>(um + 32);
+            std::ostringstream dj;
+            for (int i = 0; i < 5; ++i) { if (i) dj << ","; dj << (ReadAt<uint8_t>(um + 12 + (uintptr_t)i) ? "true" : "false"); }
+            decoderJson = dj.str();
+            auto getPath = reinterpret_cast<char*(__fastcall*)(void*, int32_t)>(SymRelocated("?GetTrackPath@CAEUserRadioTrackManager@@QEAAPEADH@Z"));
+            std::ostringstream pj;
+            int lim = numTracks > 8 ? 8 : numTracks;
+            for (int i = 0; i < lim; ++i) {
+                if (i) pj << ",";
+                std::string path;
+                if (getPath) {
+                    char* p = getPath((void*)um, i);
+                    if (p) {
+                        for (int k = 0; k < 512; ++k) { char c = p[k]; if (!c) break; path.push_back(c); }
+                    }
+                }
+                pj << JsonStr(path);
+            }
+            trackPathsJson = pj.str();
+        }
+        if (mgr) prefLast = ReadAt<int32_t>(mgr + (uintptr_t)FieldOffset("CMenuManager", "m_PrefsLastUserTrackID", 180));
+        uintptr_t sPtr = SymRelocated("?s_pVehicleAudioSettingsForRadio@CAEVehicleAudioEntity@@2PEAUtVehicleAudioSettings@@EA");
+        bool radioSettingsSet = sPtr && ReadAt<uintptr_t>(sPtr) != 0;
+        void* playerPed = FindPlayerPedFn();
+        uintptr_t playerVeh = playerPed ? ReadAt<uintptr_t>((uintptr_t)playerPed + (uintptr_t)FieldOffset("CPed", "m_pMyVehicle", 1792)) : 0;
+        bool playerDriven = false, vehAudioInit = false;
+        if (playerVeh) {
+            uintptr_t ea = playerVeh + (uintptr_t)FieldOffset("CVehicle", "m_VehicleAudioEntity", 400);
+            vehAudioInit = ReadAt<uint8_t>(ea + 184) != 0;
+            playerDriven = ReadAt<uint8_t>(ea + 185) != 0;
+        }
+        std::ostringstream rq, act;
+        rq << "["; act << "[";
+        for (int i = 0; i < 5; ++i) {
+            if (i) { rq << ","; act << ","; }
+            rq << (int)ReadAt<uint8_t>(rm + (uintptr_t)f("m_RequestedSettings", 136) + 44 + (uintptr_t)i);
+            act << (int)ReadAt<uint8_t>(rm + (uintptr_t)f("m_ActiveSettings", 196) + 44 + (uintptr_t)i);
+        }
+        std::ostringstream rqid, actid;
+        rqid << "["; actid << "[";
+        for (int i = 0; i < 5; ++i) {
+            if (i) { rqid << ","; actid << ","; }
+            rqid << ReadAt<int32_t>(rm + (uintptr_t)f("m_RequestedSettings", 136) + (uintptr_t)i * 4);
+            actid << ReadAt<int32_t>(rm + (uintptr_t)f("m_ActiveSettings", 196) + (uintptr_t)i * 4);
+        }
+        bool decoderOk = false; int trackInfoType0 = -1;
+        if (um) {
+            uintptr_t ti = ReadAt<uintptr_t>(um + 0);
+            if (ti) trackInfoType0 = ReadAt<int32_t>(ti + 8);
+            if (trackInfoType0 > 0 && trackInfoType0 < 5) decoderOk = ReadAt<uint8_t>(um + 12 + (uintptr_t)trackInfoType0) != 0;
+        }
+        std::ostringstream o;
+        o << "{\"ok\":true,\"req_track_types\":" << rq.str() << "],\"act_track_types\":" << act.str() << "],\"req_track_ids\":" << rqid.str() << "],\"act_track_ids\":" << actid.str()
+          << "],\"track_info_type0\":" << trackInfoType0 << ",\"decoder_ok\":" << (decoderOk ? "true" : "false")
+          << ",\"station_id\":" << activeStation << ",\"requested_station\":" << reqStation
+          << ",\"status\":" << status << ",\"radio_on\":" << (radioOn ? "true" : "false")
+          << ",\"vehicle_radio\":" << (vehicleRadio ? "true" : "false")
+          << ",\"retune_station\":" << retuneStation << ",\"last_vehicle_station\":" << lastVehicleStation
+          << ",\"playing_track_id\":" << playingTrack << ",\"playing_track_type\":" << playingType
+          << ",\"play_time\":" << playTime << ",\"track_length_ms\":" << trackLen << ",\"track_flags\":" << flags
+          << ",\"vehicle_audio\":{\"settings_set\":" << (radioSettingsSet ? "true" : "false")
+          << ",\"has_player_vehicle\":" << (playerVeh ? "true" : "false")
+          << ",\"initialised\":" << (vehAudioInit ? "true" : "false")
+          << ",\"player_driven\":" << (playerDriven ? "true" : "false") << "}"
+          << ",\"user\":{\"num_tracks\":" << numTracks << ",\"tracks_loaded\":" << tracksLoaded
+          << ",\"initialised\":" << initialised << ",\"scan_state\":" << scanState
+          << ",\"decoders\":[" << decoderJson << "],\"pref_last_track\":" << prefLast
+          << ",\"tracks\":[" << trackPathsJson << "]}}";
+        return o.str();
+    }
+    if (cmd == "radio_action") {
+        uintptr_t rm = SymRelocated("?AERadioTrackManager@@3VCAERadioTrackManager@@A");
+        uintptr_t um = SymRelocated("?AEUserRadioTrackManager@@3VCAEUserRadioTrackManager@@A");
+        if (!rm) return ErrJson("AERadioTrackManager symbol not found");
+        std::string act = arg("action", "");
+        if (act == "retune") {
+            auto retune = reinterpret_cast<void(__fastcall*)(void*, int8_t)>(SymRelocated("?RetuneRadio@CAERadioTrackManager@@QEAAXC@Z"));
+            if (!retune) return ErrJson("RetuneRadio symbol not found");
+            int station = gi("station", 0);
+            retune((void*)rm, (int8_t)station);
+            return std::string("{\"ok\":true,\"retune\":") + std::to_string(station) + "}";
+        }
+        if (act == "reset_station") {
+            int station = gi("station", 12);
+            if (station < 0 || station >= 14) return ErrJson("station out of range");
+            uintptr_t base = rm + (uintptr_t)FieldOffset("CAERadioTrackManager", "m_StationTrackingList", 256) + (uintptr_t)station * 44;
+            for (int i = 0; i < 3; ++i) {
+                WriteAt<int32_t>(base + (uintptr_t)i * 4, 0);
+                WriteAt<int32_t>(base + 24 + (uintptr_t)i * 4, -1);
+                WriteAt<uint8_t>(base + 36 + (uintptr_t)i, 6);
+            }
+            WriteAt<int32_t>(base + 12, -1);
+            WriteAt<int32_t>(base + 16, -1);
+            WriteAt<int32_t>(base + 20, -1);
+            WriteAt<int8_t>(base + 39, -1);
+            WriteAt<int8_t>(base + 40, -1);
+            return std::string("{\"ok\":true,\"station\":") + std::to_string(station) + "}";
+        }
+        if (act == "vehicle_on") {
+            void* ped = FindPlayerPedFn();
+            uintptr_t veh = ped ? ReadAt<uintptr_t>((uintptr_t)ped + (uintptr_t)FieldOffset("CPed", "m_pMyVehicle", 1792)) : 0;
+            if (!veh) return ErrJson("player not in vehicle");
+            auto fn = reinterpret_cast<void(__fastcall*)(void*)>(SymRelocated("?TurnOnRadioForVehicle@CAEVehicleAudioEntity@@QEAAXXZ"));
+            if (!fn) return ErrJson("TurnOnRadioForVehicle symbol not found");
+            fn((void*)(veh + (uintptr_t)FieldOffset("CVehicle", "m_VehicleAudioEntity", 400)));
+            return "{\"ok\":true}";
+        }
+        if (act == "scan") {
+            if (!um) return ErrJson("AEUserRadioTrackManager symbol not found");
+            auto start = reinterpret_cast<uint8_t(__fastcall*)(void*)>(SymRelocated("?startUtraxThread@CAEUserRadioTrackManager@@QEAA_NXZ"));
+            if (!start) return ErrJson("startUtraxThread symbol not found");
+            uint8_t finished = start((void*)um);
+            return std::string("{\"ok\":true,\"finished\":") + (finished ? "true" : "false") + "}";
+        }
+        if (act == "load_tracks") {
+            if (!um) return ErrJson("AEUserRadioTrackManager symbol not found");
+            auto init = reinterpret_cast<uint8_t(__fastcall*)(void*)>(SymRelocated("?InitializeUtrax@CAEUserRadioTrackManager@@QEAA_NXZ"));
+            if (!init) return ErrJson("InitializeUtrax symbol not found");
+            uint8_t ok = init((void*)um);
+            return std::string("{\"ok\":true,\"loaded\":") + (ok ? "true" : "false") + "}";
+        }
+        if (act == "set_user_track") {
+            if (!um) return ErrJson("AEUserRadioTrackManager symbol not found");
+            auto setTrack = reinterpret_cast<void(__fastcall*)(void*, int32_t)>(SymRelocated("?SetLastTrackID@CAEUserRadioTrackManager@@QEAAXH@Z"));
+            if (!setTrack) return ErrJson("SetLastTrackID symbol not found");
+            int id = gi("track", 0);
+            setTrack((void*)um, id);
+            return std::string("{\"ok\":true,\"track\":") + std::to_string(id) + "}";
+        }
+        if (act == "start_radio") {
+            auto start = reinterpret_cast<void(__fastcall*)(void*, int8_t, int8_t, float, uint8_t)>(SymRelocated("?StartRadio@CAERadioTrackManager@@QEAAXCCME@Z"));
+            if (!start) return ErrJson("StartRadio symbol not found");
+            int station = gi("station", 12);
+            start((void*)rm, (int8_t)station, 0, 1.0f, 0);
+            return std::string("{\"ok\":true,\"start\":") + std::to_string(station) + "}";
+        }
+        if (act == "stop_radio") {
+            auto stop = reinterpret_cast<void(__fastcall*)(void*, void*, uint8_t)>(SymRelocated("?StopRadio@CAERadioTrackManager@@QEAAXPEAUtVehicleAudioSettings@@E@Z"));
+            if (!stop) return ErrJson("StopRadio symbol not found");
+            stop((void*)rm, nullptr, 1);
+            return "{\"ok\":true}";
+        }
+        return ErrJson("unknown radio_action");
+    }
     if (cmd == "gang_state") {
         auto symI = [](const char* n, int fb) -> int { return SymRelocated(n) ? (int)SymRelocated(n) : 0; };
         auto readBoolAt = [](const char* n) -> bool { uintptr_t a = SymRelocated(n); return a && ReadAt<uint8_t>(a) != 0; };
