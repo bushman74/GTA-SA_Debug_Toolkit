@@ -511,3 +511,10 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 - GYMLS/GYMSF/GYMLV high-muscle (stat23=1000) + DPadRight starts real trainer sparring: LS player health 100.1->61.2 with win-to-learn help; SF 100.1->97.2; LV health0 WASTED then respawn 100.
 - Blackjack 50000: prompt -> controls -> lshift 50000->49998 -> mouse_left 49999 -> space clears controls help.
 - Ganton two-stage burglary approach -> WASTED at t5; SF/LV no event. Prostitute offer wait 20 s no passenger. Shooting range target task-shoot big "~s~1"/BZEPED!, clip unchanged.
+
+## 2027-01-01 agile batch 19 (ports 68600-68611, 149.7 s)
+- Gym win attempts with high muscle/attack/heal loops: player health cycled, trainer tracking model at fixed old coords stayed 100 (actual fight trainer moved/arena change); flags0.
+- Prostitutes: money 10000, y/DPadRight press attempts, 24 samples near natural models63/243; approach 0.68m but passengers 0; source requires TASK_SIMPLE_CAR_DRIVE.
+- Blackjack prompt/Triangle/lshift/mouse/space: help cleared, money 50000->49999 (varies), stat35 0.
+- Towtruck attach grid 36 positions along -6.5..5.5 dz -0.5..0.5 all false.
+- Dance DNC_001 byte zero stays0 on space/enter/left/right; range 24 targets task-shoot big "~s~1"/BZEPED clip17; SF elevated burglary lock healthy; property after buy area0; slot_spin_10 stat35 0->200 money 5000->4800.

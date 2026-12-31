@@ -242,8 +242,8 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch17-18: roulette lshift+click+space spent 24 with stat35 0->24 and cleared help; blackjack with 50000 money: prompt -> Triangle controls -> lshift money 50000->49998 -> mouse_left 49999 -> space clears controls help; slot spins stat35 up to150; pool lshift $1.",
-  "notes": "Casino prompts/controls, roulette bet sequence with stat35, blackjack bet/click/space sequence, slot spend/stat, pool bets verified. Hand outcomes/cards, roulette spin result, slot payout, OTB bet remain pending."
+  "evidence": "campaign_mechanics_mix.py batches 17-19: roulette lshift bets + mouse click + space spent 24 (stat35 0->24, help cleared); blackjack prompt/Triangle/lshift/mouse/space clears help; slot_spin_10 4x$50 charges (money 5000->4800, stat35 0->200); pool lshift $1.",
+  "notes": "Casino prompts/controls, roulette bet sequence, blackjack bet/click/space, slot spends/stat, pool bets verified. Card outcomes, roulette spin result, slot payouts, OTB bets pending."
  },
  {
   "id": "activities.arcade",
@@ -266,8 +266,8 @@
   "name": "Burglary, loot, boxing/dance etc.",
   "category": "activities",
   "status": "gap",
-  "evidence": "campaign_mechanics_mix.py batch18 two-stage approach: Ganton debug approach outside then lock coords led to health0/WASTED at ~5 s; SF/LV approach+lock stayed healthy 100.1 no event; stats40/41 0.",
-  "notes": "Mission, timer/counter UI, house coords verified; reliable interior entry/loot/steal remain pending."
+  "evidence": "campaign_mechanics_mix.py batch19 burglary_sf_lock_elevated: SF elevated lock (z35.2) stayed health100.144, house-search message, stats40/41 0; LS elevated same; Ganton z13.587 gave WASTED+0 loot.",
+  "notes": "Mission/timer/counter/house coords verified; successful loot/steal still pending."
  },
  {
   "id": "activities.homie_camera",
@@ -282,8 +282,8 @@
   "name": "Buy houses/properties, enter safehouses, save there",
   "category": "properties",
   "status": "partial",
-  "notes": "Purchase verified; buy_pro locals/stat15 show no income state; house interior/save and asset income still pending.",
-  "evidence": "campaign_mechanics_mix.py batch16 property_income_snapshot: marker removed; active buy_pro locals 0..23 all 0; stat15=0; money 40000 after purchase."
+  "notes": "Purchase verified; no immediate interior transition/save/income.",
+  "evidence": "campaign_mechanics_mix.py batch19 property_buy_then_wait_areas: marker removed, money40000; area stayed0 for 5 s; pickups type18=5."
  },
  {
   "id": "properties.income_assets",
@@ -572,16 +572,16 @@
   "name": "Mission UI bars (noise indicator) and arrow indicators (dance/hydraulics)",
   "category": "activities",
   "status": "partial",
-  "notes": "Onscreen counters/timers and dance DNC_001 counter verified active; arrow visual prompts, score changes and noise bar remain pending.",
-  "evidence": "campaign_mechanics_mix.py batches 16-17: dance script 2 s exposes active counter DNC_001 index21184 method0 string \"0\" colour3; after DPad arrow key presses counter remained active; injected bar counter 42->77, timer 02:02->02:01, BURGJB timer BURG52/counter BURG51."
+  "notes": "Onscreen bar/timer and BURGJB/dance DNC_001 counters verified; arrow visual prompts/score change/noise bar still pending.",
+  "evidence": "campaign_mechanics_mix.py batch19 dance_arrows_space: dance streamed script active -> DNC_001 counter active/display true method0 string \"0\" colour3; space/enter/left/right key presses did not change counter value yet."
  },
  {
   "id": "phone.prostitutes",
   "name": "Prostitute mechanics and interactions",
   "category": "phone",
   "status": "partial",
-  "notes": "Natural night spawn and approach verified; passenger entry/service remains pending.",
-  "evidence": "campaign_mechanics_mix.py batch18 prostitute_offer_wait: natural LS prostitute model243, car spawned at her coords and waited 20 s; passengers stayed empty, prostitute left radius."
+  "notes": "Natural spawn verified; pickup requires player car driving task (warped stationary car likely not TASK_SIMPLE_CAR_DRIVE); passenger entry/service still pending.",
+  "evidence": "campaign_mechanics_mix.py batch19 with money 10000 near natural LS prostitutes: car spawned at prostitute, waited 24 samples, pressed y or DPadRight when offer/periodically; model63/243 approached to ~0.68 m, passengers stayed 0. Source IsTaskValid requires player active task TASK_SIMPLE_CAR_DRIVE and car value/speed."
  },
  {
   "id": "phone.gf_situations",
@@ -620,8 +620,8 @@
   "name": "Towtruck hoist pickup and towing another vehicle",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Hoist down-limit and computed bounds alignment tried; real hitch pickup still unverified.",
-  "evidence": "campaign_mechanics_mix.py batch16 towtruck_bounds_debug: suspension reached 20000, model525 bounds computed, car411/462 aligned with dy -1..1 all attach false; car door_lock=1, health1000."
+  "notes": "Hoist down-limit/bounds alignment grid exhausted; real hitch pickup still unverified.",
+  "evidence": "campaign_mechanics_mix.py batch19 towtruck_attach_grid: suspension20000, car411 moved through along -6.5..5.5 at dz -0.5..0.5 (36 positions), attach false every time."
  },
  {
   "id": "vehicles.forklift",
@@ -684,8 +684,8 @@
   "name": "Shooting range challenges and scores",
   "category": "activities",
   "status": "partial",
-  "notes": "Range entry, target set, task-shoot HUD, firing/reload cycles verified; score/round completion and rewards pending.",
-  "evidence": "campaign_mechanics_mix.py batch18: 24 gallery target objects found; TASK_SHOOT_AT_COORD at target gave big \"~s~1\" then BZEPED!; clip stayed17 in those task-shot samples; 40 manual fire shots produced four reload cycles."
+  "notes": "Range entry, target set, reload cycles verified; score/round completion still pending.",
+  "evidence": "campaign_mechanics_mix.py batch19 shooting_range_score_multi: 24 target objects; eight TASK_SHOOT_AT_COORD shots gave big HUD \"~s~1\" then \"~s~BZEPED!\", clip stayed17 in task-shot mode; manual fire still gave 4 reload cycles."
  },
  {
   "id": "activities.vehicle_schools",
