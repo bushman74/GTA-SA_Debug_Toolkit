@@ -464,3 +464,10 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 
 ## 2027-01-01 agile batch 12 (ports 67900-67911, 90.6 s)
 - onscreen_timer_inject: $80AC=123000 display timer string 02:02->02:01 live (index32940 clock/countdown). Burglary LS/SF/LV house/lock coords probed with mission active; no door prompts/entry; stats40/41 0. Crouch pad walk moved 6.08 m; jetpack pad horizontal moved 8.15 m; parachute steering moved 11.16 m at z101->86; swim grid x200-520/y-1500..-1900 dry samples; shooting range clip17->13 + RELOAD + round1 header; shrange locals 0 at 10s.
+
+## 2027-01-01 agile batch 13 (ports 68000-68011, 94.4 s)
+- BURGJB live UI: timer BURG52 countdown 07:50, counter BURG51 method0 "0" counter=1 colour3; house grid scan no door/area prompt.
+- Forklift lift repeatable: object1224 at along1.4/up0.2 raised suspension725 and dz0.3073 m.
+- Swim wet/dry boundary: (0,-1900,z1.63) dry vs (0,-2100,z-0.94) wet; x60-120 mostly swimming.
+- Roulette brain model1895 active wof; no prompt hit. Pool lshift charged $1 x4 (4950->4946).
+- GYMLS health0 -> health0 + big ZOTPA4EHO (WASTED) while mission active; jetpack_land pad no ascent; basketball direct start inactive; club interiors 305/308/310/331/335 no dance prompt/active.

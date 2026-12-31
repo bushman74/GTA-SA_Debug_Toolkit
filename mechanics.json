@@ -64,8 +64,8 @@
   "name": "Swimming and diving",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch12 swim_beach_grid: grid x200-520 y-1500..-1900 returned swimming=false (dry positions e.g. 200,-1500 z0.6; 360,-1900 z1.2); ocean x0 y-1800..-2700 swimming=true except y-2500 z-5.9. No ocean->shore exit transition yet.",
-  "notes": "Surface, dive, swim animation/health and dry-land samples verified; shoreline entry/exit transition and underwater routes remain pending."
+  "evidence": "campaign_mechanics_mix.py batch13 swim_water_edge along x=0: dry (0,-1900,z1.63,swim false) vs wet (0,-2100,z-0.94,swim true), (0,-2300,z-0.26 true); x60-120 mostly swimming.",
+  "notes": "Surface/dive/swim and wet/dry boundary points verified; natural swim entry/exit transition and underwater routes remain pending."
  },
  {
   "id": "player.sprint_stamina",
@@ -96,8 +96,8 @@
   "name": "Jetpack flight and parachute deployment",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 10-12: parachute deploy + ground landing z170->1.008 health100.144; parachute A-key steering moved 11.16 m while descending; jetpack vertical z13.34->28.34 and pad LeftStickY horizontal moved 8.15 m with jetpack active.",
-  "notes": "Parachute deploy/steer/landing and jetpack vertical/horizontal flight verified; pickup/other edge cases remain."
+  "evidence": "campaign_mechanics_mix.py batches 12-13: jetpack vertical/horizontal pad moved 8.15 m; jetpack_land pad ButtonCross+LeftStickY left z 13.34->13.47 (no ascent); parachute steering moved 11.16 m and landing z170->1.008 health safe.",
+  "notes": "Parachute deploy/steer/landing and jetpack vertical/horizontal flight verified; jetpack descent/landing control edge case remains."
  },
  {
   "id": "player.wasted",
@@ -242,16 +242,16 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch10 slot_repeated_spins: 3 separate $5 charges (5000->4995->4990->4985), MONEY_SPENT_GAMBLING stat35 0->15; earlier $50/$100 charges; blackjack controls help; OTB prompt clear.",
-  "notes": "Casino prompts, slot spins/charges/gambling stat, blackjack controls verified. Hand outcomes, roulette bets/spin, slot payouts and OTB bet/result remain pending."
+  "evidence": "campaign_mechanics_mix.py batch13: roulette brain wheelo model1895 active wof spawned valid, no prompt hit yet; pool paid game lshift charged $1 four times (4950->4946) during controls help; slot spins charged $5/$50 with MONEY_SPENT_GAMBLING stat35 0->100; blackjack controls.",
+  "notes": "Casino floor/prompts, slot spend/stat, pool bet charges and blackjack controls verified. Roulette prompt/spin, blackjack hand outcomes, slot payouts, OTB bet/results remain pending."
  },
  {
   "id": "activities.arcade",
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
   "status": "partial",
-  "evidence": "Pool paid $50 and controls; batch11 pool_bet_keys: lshift charged $1 (4950->4949), space cleared controls help (exit). Arcade Triangle start with $0664=0 crashes CColStore::LoadCollision+0x1ae (crash-20270101-020417.txt); basketball script inactive.",
-  "notes": "Pool paid interaction, betting key charge and exit verified. Arcade start crashes in collision streaming (blocker), basketball inactive; results pending."
+  "evidence": "campaign_mechanics_mix.py batch13 basketball_direct_start: start_streamed_script basketb index7 ok but active list empty; arcade start Triangle crash CColStore::LoadCollision+0x1ae; pool lshift $1 charges.",
+  "notes": "Pool paid game and bet charges verified. Arcade start crashes in collision streaming (blocker), basketball script inactive direct/brain; results pending."
  },
  {
   "id": "activities.races_jobs",
@@ -266,8 +266,8 @@
   "name": "Burglary, loot, boxing/dance etc.",
   "category": "activities",
   "status": "gap",
-  "evidence": "campaign_mechanics_mix.py batch12: BURGJB active with house-search message; house/lock coordinates probed (Ganton 2741,-2006.8/2741.241,-2011.274; SF -2102.54,-15.593/-2109.32,-15.797; LV 2609.25,1439.35/2609.01,1445.94) and mission remained active; stats LARGEST_BURGLARY_SWAG(40)/MONEY_MADE_BURGLARY(41) stayed 0; no door/lock prompt or interior transition from Return/Space/Triangle.",
-  "notes": "Side mission start, house coords and house-search message verified; door entry/loot/steal, noise UI and completion/rewards remain pending."
+  "evidence": "campaign_mechanics_mix.py batch13 burglary_timer_later: after BURGJB start, timer key BURG52 07:50 countdown and counter BURG51 \"0\" active; house/lock grid scan no area/door prompt; stats40/41 0.",
+  "notes": "Mission start, house coords, live countdown/counter UI verified; house entry/loot/steal/noise bar and completion/rewards remain pending."
  },
  {
   "id": "activities.homie_camera",
@@ -540,7 +540,8 @@
   "name": "Failed/completed mission cutscenes and fat/rejection/call branches",
   "category": "cutscenes",
   "status": "gap",
-  "notes": "mission fail cutscenes, Mr Truth fat rejection, Big Smoke weight call not yet driven"
+  "notes": "Wasted/death HUD during active mission triggered; mission fail cutscene branch, mission completion cutscene, Truth fat rejection and Big Smoke weight call still pending.",
+  "evidence": "campaign_mechanics_mix.py batch13 mission_fail_wasted: GYMLS 114 active, player health set 0 -> health 0 and big HUD \"ZOTPA4EHO\" (WASTED) while mission active; player still present in output."
  },
  {
   "id": "world.weather_time",
@@ -571,8 +572,8 @@
   "name": "Mission UI bars (noise indicator) and arrow indicators (dance/hydraulics)",
   "category": "activities",
   "status": "gap",
-  "notes": "Onscreen counter bar and countdown timer UI verified via native reader; actual dance/hydraulic arrow prompts and mission noise bars remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch12 onscreen_timer_inject: global $80AC=123000 + display_onscreen_timer_with_string -> OnscnTimer timer index32940 string 02:02 -> 02:01 live clock/countdown; earlier injected bar counter DNC_001 method1 string 42->77; dance script active but no counter/arrow entries."
+  "notes": "Onscreen counter bar, live timer countdown and actual BURGJB timer/counter UI verified via native reader. Dance/hydraulic arrow prompts and mission noise bar remain pending.",
+  "evidence": "campaign_mechanics_mix.py batches 12-13: injected bar counter DNC_001 method1 string 42->77 live; injected timer $80AC 02:02->02:01 live; active BURGJB mission shows OnscnTimer timer key BURG52 countdown 07:50 and counter BURG51 method0 string \"0\" counter=1 colour3."
  },
  {
   "id": "phone.prostitutes",
@@ -627,8 +628,8 @@
   "name": "Forklift fork control and lifting objects",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Fork raise/lower verified; repeatable lift-and-carry remains pending.",
-  "evidence": "campaign_mechanics_mix.py batches 67500-67611: raise-only suspension 0->635->0; geometry placement trials along+up on flat ground all dz 0; previous driving pushed crate 5.29 m and damaged it."
+  "notes": "Fork raise/lower and repeatable object lift (dz 0.3073 m) verified; sustained carry with driving remains pending.",
+  "evidence": "campaign_mechanics_mix.py batch13 forklift_raise_measure: forklift 530 with crate object1224 at along1.4/up0.2 raised to suspension725 lifted object dz 0.3073 m in 1.2 s."
  },
  {
   "id": "vehicles.cranes",
