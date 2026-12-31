@@ -16,14 +16,23 @@ def run(task, tool, checks):
     def check(name, ok, detail=None):
         checks.append({"name": name, "ok": bool(ok), "detail": detail})
         print(json.dumps({"task": task, "check": name, "ok": bool(ok), "detail": detail}, ensure_ascii=False)[:700], flush=True)
-    rtype = 4 if task.startswith("dock") else 5
-    op_enter = 1949 if rtype == 4 else 1950
+    prefix = task.split("_", 1)[0]
+    CRANES = {
+        "dock": (4, 1949, 3053),
+        "building": (5, 1950, 3054),
+        "quarry": (6, 2041, 3053),     # PLAYER_ENTERED_QUARRY_CRANE 0x7F9
+        "lasvegas": (7, 2042, 3053),   # PLAYER_ENTERED_LAS_VEGAS_CRANE 0x7FA
+    }
+    if prefix not in CRANES:
+        raise ValueError(task)
+    rtype, op_enter, hook_model_want = CRANES[prefix]
     def state():
         return tool.crane_state()
     def setup(enable=True):
         snap = state(); rope = find_rope(snap, rtype)
         if rope:
-            tool.teleport(float(rope.get("x", 0)), float(rope.get("y", 0)), 35.0, 0); time.sleep(2.0)
+            z = float(rope.get("z", 35.0))
+            tool.teleport(float(rope.get("x", 0)), float(rope.get("y", 0)), max(35.0, z + 5.0), 0); time.sleep(2.0)
         tool.script(gt.ScriptBuilder().op(op_enter)); time.sleep(.15)
         if enable:
             tool.script(gt.ScriptBuilder().op(2200).i(1).i(1).i(1)); time.sleep(.15)
@@ -34,7 +43,7 @@ def run(task, tool, checks):
             s0 = state(); r = find_rope(s0, rtype)
         check("rope_present", bool(r), {"type": rtype, "ropes": s0.get("ropes", [])})
         if task.endswith("_model"):
-            want = 3053 if rtype == 4 else 3054
+            want = hook_model_want
             check("hook_model", bool(r and int(r.get("hook_model", -1)) == want),
                   {"hook_model": r.get("hook_model") if r else None, "expected": want, "rope": r})
         else:
@@ -52,7 +61,7 @@ def run(task, tool, checks):
         check("rope_control_active", bool(before and after), {"before": before, "after": after})
         check("crane_winch_changed", bool(before and after and (abs(new - old) > 1e-6 or abs(dz) > 0.01)),
               {"before_height": old, "after_height": new, "hook_dz": dz, "button": btn})
-    elif task in ("dock_pickup", "building_pickup"):
+    elif task.endswith("_pickup"):
         setup(); s0 = state(); r0 = find_rope(s0, rtype)
         if not r0:
             check("rope_present", False, {"state": s0}); return
