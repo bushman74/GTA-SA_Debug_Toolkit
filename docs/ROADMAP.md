@@ -490,3 +490,12 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 - Property post-buy 10 s stable 541 pickups/5 type18 no new near.
 - Towtruck model525 bounds+height computed, car411/462 dy grid no attach.
 - Ganton debug/home center van probes healthy no event; GYMLS/LV accept 8 s no state change; garage player+car open 13 names.
+
+## 2027-01-01 agile batch 16 (ports 68300-68311, 102 s)
+- activities.ui_bars_arrows gap -> partial: dance script 2 s shows DNC_001 counter index21184 string "0" colour3; real BURGJB timer/counter + injected bar/timer verified.
+- Roulette controls: four lshift presses deducted 5000->4991->4981->4970->4959; space didn't clear help.
+- Shooting range objects identified: models 3018-3025 at (293.685,-19.555,1004.52)/(290.626,-13.187,1004.52), ped15; 40 shots 4 reload cycles.
+- Prostitute natural models 64/243 approached to 0.84 m but no passenger entry; vehicles 411/506.
+- Towtruck suspension 20000, computed bar, car411/462 dy -1..1 attach false (door_lock1).
+- Property buy_pro locals/stat15 all 0; Ganton lock elevated z14.6 no event; GYMLS/LV Cross presses no state change; swim W still y=-2050.
+- Catalog 69 covered / 36 partial / 4 gap (gaps: burglary, income_assets, natural, cutscenes.failed_completed).
