@@ -507,8 +507,9 @@
   "id": "weapons.aimed_fire",
   "name": "Aimed weapon fire: sniper, rocket launcher and homing missiles",
   "category": "weapons",
-  "status": "gap",
-  "notes": "Confirmed sniper 34/rocket 35/homing 36 require aiming state: 1.5 s fire hold left ammo 300 and target unchanged with is_shooting=false; aimed firing/hit not yet verified"
+  "status": "partial",
+  "notes": "Homing rocket and sustained flamethrower target damage verified; sniper 34 and unguided rocket 35 aimed hits still not landing",
+  "evidence": "campaign_weapon_aim.py (12-lane probe): heat-seeking rocket 36 fired with aim held and damaged 3/4 cars (health 1000 -> 0/96/245); flamethrower 37 aimed sustained fire damaged ped 100 -> 25.3; plain hold did not fire sniper 34/rocket 35/homing 36"
  },
  {
   "id": "cutscenes.skip_prompt",
@@ -582,7 +583,7 @@
   "name": "Flamethrower requires prolonged fire pressure to actually fire",
   "category": "weapons",
   "status": "covered",
-  "notes": "Sustained pressure verified; flame target damage not measured",
-  "evidence": "campaign_weapon_modes.py flame_hold: 1.5 s ButtonCircle hold -> IS_CHAR_SHOOTING true, ammo 300->261"
+  "notes": "Prolonged pressure and target damage verified",
+  "evidence": "campaign_weapon_aim.py flame_ring: 1.4 s hold with RightShoulder1 aim -> ped health 100->25.3, IS_CHAR_SHOOTING true; campaign_weapon_modes.py 300->261 ammo"
  }
 ]

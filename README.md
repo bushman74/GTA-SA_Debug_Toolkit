@@ -174,7 +174,8 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   4 FD* restaurants opened FOODCHO, 50 garages re-enumerated with 14 opened (partial).
 - **Weapon modes**: `campaign_weapon_modes.py` — high-skill dual-wield (pistol clip 34 used 2; Uzi used 4; Tec-9 used 2),
   flamethrower sustained 1.5 s hold fired 39 rounds with `IS_CHAR_SHOOTING`, knife ducking task damaged ped 100->78,
-  train 537 created/moved, sniper/rocket/homing confirmed to require aiming state.
+  train 537 created/moved, sniper/rocket/homing confirmed to require aiming state; aimed heat-seeking rocket hit 3/4 cars
+  and aimed flamethrower damaged a ped 100->25.3 (`campaign_weapon_aim.py`).
 - **Side-mission starts**: `campaign_side_missions.py` — after clearing stale `$0664=0` (skip_prologue artifact), real
   `ShockButtonR` starts Taxi, Paramedic, Firefighter, Vigilante (4 police cars + Hunter), Pimping and Burglary, verified
   by HUD big/message and start globals; train-button probes only toggled cinematic camera.

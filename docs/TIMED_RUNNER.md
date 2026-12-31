@@ -292,3 +292,11 @@ spawns the job vehicle, warps the player in, clears stale `$0664=0`/`$0618=0` (s
 blocks every main-script side job), presses `ShockButtonR` and verifies the mission-start HUD big/message plus start
 globals. Last 12-lane probe: 10/12 tasks passed (the two train models only toggle cinematic camera, so they are not
 side jobs and are not in the campaign). Burglary requires 20:00-06:00 (test sets 22:00).
+
+
+## Aimed weapon ring test
+
+`tools/campaign_weapon_aim.py --task homing_ring|flame_ring` spawns four target cars or peds around the player, holds
+`RightShoulder1` (aim) then `ButtonCircle` for 1.4 s, and checks target damage. Last 12-lane probe: heat-seeking rocket
+36 damaged 3/4 cars (health 1000 -> 0/96/245); flamethrower 37 aimed fire damaged ped 100 -> 25.3. Plain hold without
+aim produced no ammo use for sniper 34, rocket 35, homing 36. Sniper and unguided rocket aimed hits remain unverified.

@@ -110,7 +110,8 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
   2/2; overeating vomit 3/3; all four FD* restaurant FOODCHO menus open; garages reverified 50 listed/14 opened (partial).
 - [covered] 2026-12-31 weapon modes batch (`campaign_weapon_modes.py`): high-skill dual-wield pistol/Uzi/Tec-9 (double
   rounds/clip), flamethrower sustained pressure fires (300->261 + IS_CHAR_SHOOTING), knife ducking attack 100->78, train
-  537 create/move + derail flag false. Sniper/rocket/homing confirmed to require aiming state; aimed hit still gap.
+  537 create/move + derail flag false. Aimed ring test (`campaign_weapon_aim.py`): heat-seeking rocket 36 hit 3/4 cars,
+  aimed flame damaged ped 100->25.3; sniper 34/unguided rocket 35 aimed hit still gap.
 - [partial] 2026-12-31 side-mission start batch (`campaign_side_missions.py`): root cause `skip_prologue` leaves `$0664=1`
   which disables side jobs; clearing `$0664=0` gives help prompts and ShockButtonR starts Taxi, Paramedic, Firefighter,
   Vigilante (all 4 police cars + Hunter), Pimping, Burglary (22:00). Remaining: job completion/rewards, trucking, valet,
