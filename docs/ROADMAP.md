@@ -111,6 +111,10 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 - [covered] 2026-12-31 weapon modes batch (`campaign_weapon_modes.py`): high-skill dual-wield pistol/Uzi/Tec-9 (double
   rounds/clip), flamethrower sustained pressure fires (300->261 + IS_CHAR_SHOOTING), knife ducking attack 100->78, train
   537 create/move + derail flag false. Sniper/rocket/homing confirmed to require aiming state; aimed hit still gap.
+- [partial] 2026-12-31 side-mission start batch (`campaign_side_missions.py`): root cause `skip_prologue` leaves `$0664=1`
+  which disables side jobs; clearing `$0664=0` gives help prompts and ShockButtonR starts Taxi, Paramedic, Firefighter,
+  Vigilante (all 4 police cars + Hunter), Pimping, Burglary (22:00). Remaining: job completion/rewards, trucking, valet,
+  quarry, blood bowl, COOP side missions with host/partners.
 - [gap] Still pending from user list: all side missions standalone+COOP, headshots, firetruck water, cutscene Y/N prompt
   (PC direct skip only), aimed weapons (sniper/rocket/homing hit), knife sneak bonus, train riding/derail, natural
   upside-down burn timing per model, mission UI bars/arrows, failed/completed/fat-rejection cutscenes,

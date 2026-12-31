@@ -175,6 +175,9 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - **Weapon modes**: `campaign_weapon_modes.py` — high-skill dual-wield (pistol clip 34 used 2; Uzi used 4; Tec-9 used 2),
   flamethrower sustained 1.5 s hold fired 39 rounds with `IS_CHAR_SHOOTING`, knife ducking task damaged ped 100->78,
   train 537 created/moved, sniper/rocket/homing confirmed to require aiming state.
+- **Side-mission starts**: `campaign_side_missions.py` — after clearing stale `$0664=0` (skip_prologue artifact), real
+  `ShockButtonR` starts Taxi, Paramedic, Firefighter, Vigilante (4 police cars + Hunter), Pimping and Burglary, verified
+  by HUD big/message and start globals; train-button probes only toggled cinematic camera.
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.

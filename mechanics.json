@@ -249,8 +249,9 @@
   "id": "activities.races_jobs",
   "name": "Races, tournaments and side missions (taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry, blood bowl)",
   "category": "activities",
-  "status": "gap",
-  "notes": "user requested side jobs/races: taxi/paramedic/firefighter/vigilante/pimping/trucking/valet/quarry/blood bowl; none exercised yet"
+  "status": "partial",
+  "notes": "Remaining jobs: trucking, valet, quarry, blood bowl, basketball/pool/arcade/dance/casino/gang wars; completion/rewards untested",
+  "evidence": "Side job starts verified: Taxi, Paramedic, Firefighter, Vigilante cars + Hunter, Pimping, Burglary; plus train/camera modes and race scripts earlier"
  },
  {
   "id": "activities.burglary",
@@ -543,8 +544,9 @@
   "id": "activities.side_missions",
   "name": "All side missions standalone and in SA:COOP",
   "category": "activities",
-  "status": "gap",
-  "notes": "Taxi entered; key 2, ShockButtonR and Select attempts left CHud help empty; no side mission verified yet"
+  "status": "partial",
+  "notes": "Six side jobs start standalone verified; mission completion/rewards, trucking/valet/quarry/blood bowl, and SA:COOP host/partner side missions remain gaps. Root cause: skip_prologue leaves $0664=1 disabling side jobs.",
+  "evidence": "campaign_side_missions.py + 12-lane probe: after clearing stale $0664=0, ShockButtonR starts Taxi(420), Paramedic(416), Firefighter(407), Vigilante(596/597/598/599 and Hunter 425), Pimping(575), Burglary(609 at 22:00) with HUD big/message + global flags"
  },
  {
   "id": "activities.ui_bars_arrows",

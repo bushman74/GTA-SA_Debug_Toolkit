@@ -283,3 +283,12 @@ verifies weapon skill effects and related mechanics. Skill stats: pistol 69, Mic
 Last 12-lane run also probed sniper (34), rocket (35) and homing (36): plain held fire did not consume ammo/target
 health (`is_shooting=false`), confirming they require an aiming state first; aimed hit remains unverified. Key names added
 to native key_set: capslock, del, pgup, pgdn (CapsLock maps to optional PED_LOCK_TARGET).
+
+
+## Side-mission start campaign
+
+`tools/campaign_side_missions.py --task taxi|paramedic|fire|vigilante_la|...|hunter_vigilante|pimping|burglary`
+spawns the job vehicle, warps the player in, clears stale `$0664=0`/`$0618=0` (skip_prologue leaves `$0664=1`, which
+blocks every main-script side job), presses `ShockButtonR` and verifies the mission-start HUD big/message plus start
+globals. Last 12-lane probe: 10/12 tasks passed (the two train models only toggle cinematic camera, so they are not
+side jobs and are not in the campaign). Burglary requires 20:00-06:00 (test sets 22:00).
