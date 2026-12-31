@@ -499,3 +499,10 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 - Towtruck suspension 20000, computed bar, car411/462 dy -1..1 attach false (door_lock1).
 - Property buy_pro locals/stat15 all 0; Ganton lock elevated z14.6 no event; GYMLS/LV Cross presses no state change; swim W still y=-2050.
 - Catalog 69 covered / 36 partial / 4 gap (gaps: burglary, income_assets, natural, cutscenes.failed_completed).
+
+## 2027-01-01 agile batch 17 (ports 68400-68411, 55.9 s)
+- Added in-process mouse_set/mouse_clear override (CPad::NewMouseControllerState) through PadUpdateHook; no OS input.
+- Roulette sequence (3 lshift bets + mouse_left + space) changed money 50000->49975->49976, stat35 0->24, cleared controls help.
+- Pool lshift+click+space clears controls; mouse click alone kept controls; slot/pool costs confirmed.
+- Shooting range TASK_SHOOT_AT_COORD at target coords produced big HUD "~s~1" then RELOAD (BZEPED!).
+- Dance counter DNC_001 index21184 active after arrow key presses; swim exit still y=-2050; burglary debug key_set didn't teleport; blackjack table prompt missed in that lane; towtruck unlock task had Python tool.state missing-call bug.

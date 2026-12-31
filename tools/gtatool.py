@@ -927,6 +927,15 @@ class Tool:
 
     def key_clear(self) -> dict:
         return self.c.request("key_clear")
+    def mouse_set(self, left: int | None = None, right: int | None = None) -> dict:
+        kw = {}
+        if left is not None: kw["left"] = left
+        if right is not None: kw["right"] = right
+        return self.c.request("mouse_set", **kw)
+
+    def mouse_clear(self) -> dict:
+        return self.c.request("mouse_clear")
+
     def pad_macro(self, mode: str = "stop", interval: int = 45, duration: int = 15000) -> dict:
         return self.c.request("pad_macro", mode=mode, interval=int(interval), duration=int(duration))
 

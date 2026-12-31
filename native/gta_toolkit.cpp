@@ -1194,6 +1194,8 @@ int g_keyCount = 0;
 uintptr_t g_padUpdateAddr = 0;
 uint8_t g_padOriginal[14] = {};
 bool g_padHookInstalled = false;
+int g_mouseLeftOverride = -1;
+int g_mouseRightOverride = -1;
 int g_padMacroMode = 0; // 1 tap Cross, 2 alternate Cross/Circle
 int g_padMacroStep = 0;
 int g_padMacroInterval = 45;
@@ -1296,6 +1298,15 @@ void ApplyPadMacro() {
     setBtn("ButtonCross", cross);
     setBtn("ButtonCircle", circle);
 }
+void ApplyMouseOverrides() {
+    if (g_mouseLeftOverride < 0 && g_mouseRightOverride < 0) return;
+    uintptr_t base = SymRelocated("?NewMouseControllerState@CPad@@2VCMouseControllerState@@A");
+    if (!base) base = SymRelocated("CPad::NewMouseControllerState");
+    if (!base) return;
+    int off = FieldOffset("CMouseControllerState", "m_bLeftButton", 0);
+    if (g_mouseLeftOverride >= 0) WriteAt<uint8_t>(base + (uintptr_t)off, (uint8_t)(g_mouseLeftOverride ? 1 : 0));
+    if (g_mouseRightOverride >= 0) WriteAt<uint8_t>(base + (uintptr_t)off + 1, (uint8_t)(g_mouseRightOverride ? 1 : 0));
+}
 void __fastcall PadUpdateHook() {
     ApplyKeyOverridesToTemp();
     memcpy((void*)g_padUpdateAddr, g_padOriginal, sizeof(g_padOriginal));
@@ -1303,6 +1314,7 @@ void __fastcall PadUpdateHook() {
     PadWriteJump();
     ApplyPadOverrides();
     ApplyPadMacro();
+    ApplyMouseOverrides();
 }
 void InstallPadHook() {
     if (g_padHookInstalled) return;
@@ -1734,6 +1746,13 @@ std::string HandleCommand(const std::string& request) {
     if (cmd == "menu_state") return MenuStateJson(true);
     if (cmd == "menu_screen_info") return MenuScreenInfoJson(gi("screen", -1));
     if (cmd == "pad_state") return PadStateJson();
+    if (cmd == "mouse_set" || cmd == "mouse_clear") {
+        InstallPadHook();
+        if (cmd == "mouse_clear") { g_mouseLeftOverride = -1; g_mouseRightOverride = -1; return "{\"ok\":true,\"cleared\":true}"; }
+        if (args.count("left")) g_mouseLeftOverride = gi("left", 0) ? 1 : 0;
+        if (args.count("right")) g_mouseRightOverride = gi("right", 0) ? 1 : 0;
+        return std::string("{\"ok\":true,\"left\":") + std::to_string(g_mouseLeftOverride) + ",\"right\":" + std::to_string(g_mouseRightOverride) + "}";
+    }
     if (cmd == "pad_macro") {
         InstallPadHook();
         std::string mode = arg("mode", "stop");
