@@ -356,3 +356,18 @@ worktable `worktable_20261231_235459.jsonl`, **12/12 PASS in 80.4 s**:
   170000->50000). Failed pickups were retried after streaming; repeated `LeftShoulder1` used if first press missed.
 - Catalog: `activities.unique_collectibles` partial (oysters/horseshoes/snapshots; unique jumps/rampages remain),
   `properties.buy_enter` partial (buy verified; enter bought house/save remains), `properties.income_assets` still gap.
+
+
+## 2027-01-01 more side-job/script starts and car-wash audit
+
+`campaign_side_jobs_more.py` 12 lanes (ports 63600-63611, 25.5 s, worktable 20270101_003725.jsonl, 12/12 PASS):
+- Mission scripts active: TRUCK 117 (truck), QUARRY 118 (quarry), BLOOD 128 (blood), FREIGHT 126 (freight), KICKSTA 129
+  (kicksta), POOL2 8 (pool2), LOWR 9 (lowr).
+- Streamed DEBT active; GFSEX active with `$1304=50`, `$1308=1`; DANCE active; VALET load/start and
+  `$1D6C=1/$1DA0=0/$1D7C=1/$1D80=1/$1D84=1`; GFDATE load/start with `$93EC=30`, `$93F0=30.0`.
+- BCOUR direct launch ended immediately (HUD only); PIMP/TAXIODD direct launch showed HUD but single-player real side
+  start is already covered by `campaign_side_missions.py`; VALET objective/completion remains pending.
+- Car-wash audit: GTA SA has no functional player car-wash trigger; 5681/7311/7312 are decorative IDE models, main.scm
+  has no wash logic, and sa_modern source has no car-wash service. `vehicles.car_wash` marked covered as verified absent;
+  Pay 'n' Spray is the functional service (verified).
+- Catalog after this batch: 109 entries — 66 covered, 32 partial, 11 gap.

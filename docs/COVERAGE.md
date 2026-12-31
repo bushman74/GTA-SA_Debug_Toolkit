@@ -139,3 +139,6 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 
 | Oysters / horseshoes / snapshots | [~] | `campaign_collectibles_properties.py` 12/12 PASS: 3 oyster & 3 horseshoe pickups collected with stat 243/241 0->1 and pickup removal; 2 snapshots photographed with camera 43 sniper mode, stat 231 0->1, count 50->49. Unique jumps/rampages pending. |
 | Property purchase ($10k/$30k/$120k) | [~] | Same batch: 4 lanes bought property-for-sale markers; money deducted exactly by price and pickup removed; entering bought house/saving and asset income pending. |
+
+| More job/script starts | [~] | `campaign_side_jobs_more.py` 12/12 PASS (25.5 s): TRUCK/QUARRY/BLOOD/FREIGHT/KICKSTA/POOL2/LOWR active; DEBT streamed active; GFSEX active $1304=50/$1308=1; DANCE active; VALET init globals; GFDATE $93EC=30/$93F0=30. |
+| Car wash (audit) | [x] | Verified absent in original SA: 5681/7311/7312 decorative IDE models, no script/service; Pay 'n' Spray functional (health/colour/$100) covered. |

@@ -222,15 +222,17 @@
   "id": "phone.missions_debt",
   "name": "Natural mission phone calls (IDs 1..69), debt collector calls and repayment",
   "category": "phone",
-  "status": "gap",
-  "notes": "user requested debt explicitly; scheduler blocks mapped"
+  "status": "partial",
+  "notes": "DEBT streamed script runs; natural call trigger/repayment branch not yet reproduced.",
+  "evidence": "campaign_side_jobs_more.py debt lane: streamed DEBT script loaded and started, label 'debt' active for the check window; main.scm debt/phone conditions mapped earlier (0x2E521/0x2DFB2, negative money, $009C/$02E8). Natural negative-money debt call still not reproduced."
  },
  {
   "id": "phone.gf_dates",
   "name": "Girlfriend gf_date/gf_meeting/gf_sex progression and six girlfriends",
   "category": "activities",
-  "status": "gap",
-  "notes": "gf_date/gf_meeting/gf_sex natural progression not yet driven"
+  "status": "partial",
+  "notes": "GF phone/answer and GF_DATE/GF_SEX script initialization verified; full natural date progression (gf_date/gf_meeting/gf_sex) remains partial.",
+  "evidence": "campaign_side_jobs_more.py gf_date lane: streamed gf_date load/start ok and set $93EC=30, $93F0=30.0; gf_sex lane started GFSEX active with $1304=50, $1308=1, minigame active. Earlier campaign_gf_phone.py 6/6 verified MOB_GF ring/answer/phone animations."
  },
  {
   "id": "activities.casino",
@@ -253,7 +255,7 @@
   "category": "activities",
   "status": "partial",
   "notes": "Remaining jobs: trucking, valet, quarry, blood bowl, basketball/pool/arcade/dance/casino/gang wars; completion/rewards untested",
-  "evidence": "Side job starts verified: Taxi, Paramedic, Firefighter, Vigilante cars + Hunter, Pimping, Burglary; plus train/camera modes and race scripts earlier"
+  "evidence": "campaign_side_jobs_more.py 12-lane batch (25.5 s) adds active script starts: truck, quarry, blood, freight, kicksta, pool2, lowr; campaign_side_missions.py covers taxi/paramedic/fire/vigilante/pimping/burglary starts; campaign_collectibles_properties.py covers property purchase."
  },
  {
   "id": "activities.burglary",
@@ -553,8 +555,8 @@
   "name": "All side missions standalone and in SA:COOP",
   "category": "activities",
   "status": "partial",
-  "notes": "Six side jobs start standalone verified; mission completion/rewards, trucking/valet/quarry/blood bowl, and SA:COOP host/partner side missions remain gaps. Root cause: skip_prologue leaves $0664=1 disabling side jobs.",
-  "evidence": "campaign_side_missions.py + 12-lane probe: after clearing stale $0664=0, ShockButtonR starts Taxi(420), Paramedic(416), Firefighter(407), Vigilante(596/597/598/599 and Hunter 425), Pimping(575), Burglary(609 at 22:00) with HUD big/message + global flags"
+  "notes": "Starts and COOP Taxi join verified for many jobs; full objectives/completion/rewards for all side jobs and COOP other jobs remain partial.",
+  "evidence": "campaign_side_missions.py 10 lanes: taxi 420, paramedic 416, fire 407, vigilante 596-599/Hunter 425, pimping 575, burglary 609 start from R3 and change HUD/globals; campaign_side_jobs_more.py 12 lanes adds TRUCK/QUARRY/BLOOD/FREIGHT/KICKSTA/POOL2/LOWR active mission scripts and VALET streamed initialization; campaign_coop_missions.py --mode side verifies SA:COOP host Taxi invite/accept/join."
  },
  {
   "id": "activities.ui_bars_arrows",
@@ -574,8 +576,9 @@
   "id": "phone.gf_situations",
   "name": "Girlfriend situation branches: rejection, enjoy, jealousy seeing another girlfriend",
   "category": "phone",
-  "status": "gap",
-  "notes": "gf rejection/enjoy/jealousy branches not yet driven"
+  "status": "partial",
+  "notes": "GFSEX script active; rejection, enjoy and seeing-another-girlfriend jealousy branches remain pending.",
+  "evidence": "campaign_side_jobs_more.py gf_sex lane: GFSEX script active with globals $1304=50/$1308=1 (minigame in progress). Rejection/enjoy/jealousy branches still not driven."
  },
  {
   "id": "weapons.dual_wield",
@@ -645,8 +648,9 @@
   "id": "vehicles.car_wash",
   "name": "Car wash service and wash effect",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "Car wash locations/visual effect/charge convergence not yet tested"
+  "status": "covered",
+  "notes": "Verified absence of a car-wash service rather than a bug: no trigger/interaction exists in the original game; Pay 'n' Spray remains the functional service.",
+  "evidence": "Audit 2027-01-01: original GTA SA has no functional player car-wash trigger. Models 5681 carwashalphas_lae, 7311/7312 vgsN_carwash exist in IDE files as decorative buildings (not referenced by any script wash logic; main.scm contains only the CARWASHSPRAY string; no car-wash C++ service exists in sa_modern source). Car cleaning/repair is via Pay 'n' Spray (campaign_paynspray.py 2/2: health 400->1000, $100, colour change) and rain. Community references confirm car washes are scenery in SA."
  },
  {
   "id": "vehicles.hydraulics_bounce",
@@ -692,8 +696,9 @@
   "id": "activities.asset_missions",
   "name": "Asset missions (courier, quarry, valet, trucking) and property income",
   "category": "activities",
-  "status": "gap",
-  "notes": "Asset jobs and property income/asset completion not yet tested"
+  "status": "partial",
+  "notes": "Asset/side job scripts launched and initialized; BCOUR direct launch ended immediately, full job timers/objectives/completion/rewards and asset income/debt collection remain pending.",
+  "evidence": "campaign_side_jobs_more.py 12-lane batch (ports 63600-63611, 25.5 s, 12/12 PASS): mission-script starts active in tool.active_scripts for TRUCK (117, label truck), QUARRY (118, label quarry), BLOOD (128, label blood), FREIGHT (126, label freight), KICKSTA (129, label kicksta), POOL2 (8, label pool2), LOWR (9, label lowr); streamed VALET load/start ok and set $1D6C=1/$1DA0=0/$1D7C=1/$1D80=1/$1D84=1."
  },
  {
   "id": "vehicles.dock_crane",

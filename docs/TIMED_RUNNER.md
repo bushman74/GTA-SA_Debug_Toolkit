@@ -460,3 +460,9 @@ Quarry winch 0.5->0.726/0.270, hook dz +15.38/-15.63; Las Vegas 0.5->0.724/0.270
 Command: `parallel_batch.py --script gta_toolkit/tools/campaign_collectibles_properties.py --base-port 63300 --timeout 110
 --tasks oyster0,oyster1,oyster2,horseshoe0,horseshoe1,horseshoe2,snapshot2,snapshot3,prop10k0,prop10k1,prop30k0,prop120k0`
 Result 12/12 PASS (worktable 20270101_003103.jsonl). Native `pickups_list` added.
+
+
+## More side-job and streamed script starts (12 lanes, 25.5 s)
+
+Command: `parallel_batch.py --script gta_toolkit/tools/campaign_side_jobs_more.py --base-port 63600 --timeout 110
+--tasks truck,quarry,blood,freight,kicksta,pool,lowr,debt,gf_sex,dance,valet,gf_date` -> 12/12 PASS.
