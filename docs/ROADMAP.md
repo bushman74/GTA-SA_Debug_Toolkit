@@ -371,3 +371,26 @@ worktable `worktable_20261231_235459.jsonl`, **12/12 PASS in 80.4 s**:
   has no wash logic, and sa_modern source has no car-wash service. `vehicles.car_wash` marked covered as verified absent;
   Pay 'n' Spray is the functional service (verified).
 - Catalog after this batch: 109 entries — 66 covered, 32 partial, 11 gap.
+
+
+## Fresh inventory 2027-01-01 and successor batch 2
+
+`mechanics.json`: **109 entries — 66 covered, 32 partial, 11 gap**.
+
+Remaining gaps (11): player.melee_styles, activities.casino, activities.arcade, activities.burglary, activities.homie_camera, properties.income_assets, missions.natural, player.martial_arts_masters, cutscenes.failed_completed, activities.ui_bars_arrows, phone.prostitutes.
+
+Remaining partials (32): player.food, player.swim, player.crouch_stealth, player.jetpack_parachute, player.gym, player.stats, vehicles.services, vehicles.helli_plane, objects.all_ide, phone.missions_debt, phone.gf_dates, activities.races_jobs, properties.buy_enter, stats.cheats, coop.audio_voice, sa_modern.fixes, vehicles.train_ride_derail, vehicles.rollover_explosion, vehicles.garages_all, player.knife_sneak, cutscenes.skip_prompt, activities.side_missions, phone.gf_situations, vehicles.towing, vehicles.forklift, vehicles.cranes, player.bicycles_stunts, activities.shooting_range, activities.vehicle_schools, activities.unique_collectibles, activities.asset_missions, vehicles.special_truck_mechanisms.
+
+Successor batch 2 candidates (carry forward):
+- Gaps: player.melee_styles, player.martial_arts_masters, activities.casino, activities.arcade, activities.burglary
+  (start verified; loot/steal completion pending), activities.homie_camera (camera/photo scripts init attempted; actual
+  homie photographing CJ pending), activities.ui_bars_arrows, properties.income_assets, phone.prostitutes,
+  missions.natural, cutscenes.failed_completed.
+- Partials to finish: knife sneak/stealth bonus, bicycle record stats, gym treadmill stat, vehicle schools full courses,
+  shooting range full rounds/rewards, special truck trampoline, crusher/vehicle winches, forklift/towtruck real object
+  lift, trains derail, garages all, services impound/alarm, side-mission completion/rewards and COOP other side jobs,
+  GF date/meeting/sex natural progression and situations, debt call natural trigger, prop asset income, collectibles
+  unique jumps/rampages and full completion, property enter/save after buying, vehicles services car wash (audited as
+  decorative/absent), COOP actual voice-packet audio, sa_modern PR #6182.
+- PR #254 updated with fresh verification comment https://github.com/Karimov-Akbar/sa-coop/pull/254#issuecomment-8266151769
+  (7f0f618, 1b20066, adcbafe; coop_voice 27/27 after fixes; coop side 8/8; coop marker 6/6).
