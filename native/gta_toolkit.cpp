@@ -1974,6 +1974,49 @@ std::string HandleCommand(const std::string& request) {
         return o.str();
     }
     if (cmd == "state") return StateJson();
+    if (cmd == "weather_get") {
+        auto rd16 = [](const char* sym) -> int {
+            uintptr_t a = SymRelocated(sym);
+            return a ? (int)ReadAt<int16_t>(a) : -999;
+        };
+        auto rdf = [](const char* sym) -> float {
+            uintptr_t a = SymRelocated(sym);
+            return a ? ReadAt<float>(a) : 0.0f;
+        };
+        std::ostringstream o;
+        o << "{\"ok\":true,\"new_weather\":" << rd16("?NewWeatherType@CWeather@@2FA")
+          << ",\"old_weather\":" << rd16("?OldWeatherType@CWeather@@2FA")
+          << ",\"forced_weather\":" << rd16("?ForcedWeatherType@CWeather@@2FA")
+          << ",\"region\":" << rd16("?WeatherRegion@CWeather@@2FA")
+          << ",\"rain\":" << rdf("?Rain@CWeather@@2MA")
+          << ",\"foggyness\":" << rdf("?Foggyness@CWeather@@2MA")
+          << ",\"cloud_coverage\":" << rdf("?CloudCoverage@CWeather@@2MA") << "}";
+        return o.str();
+    }
+    if (cmd == "player_breath") {
+        uintptr_t players = SymRelocated("?Players@CWorld@@2PAVCPlayerInfo@@A");
+        if (!players) return ErrJson("Players symbol not found");
+        int stride = ClassSize("CPlayerInfo", 464);
+        int offP = FieldOffset("CPlayerInfo", "PlayerPedData", 8);
+        int offB = FieldOffset("CPlayerPedData", "m_fBreath", 88);
+        uintptr_t a = players + (uintptr_t)offP + (uintptr_t)offB;
+        if (args.count("set")) WriteAt<float>(a, gf("set"));
+        float v = ReadAt<float>(a);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"breath\":" << JsonNum(v) << ",\"set\":" << (args.count("set") ? "true" : "false")
+          << ",\"max\":" << JsonNum(1000.0f) << "}";
+        return o.str();
+    }
+    if (cmd == "clock_get") {
+        auto rdu8 = [](const char* sym) -> int { uintptr_t a = SymRelocated(sym); return a ? (int)ReadAt<uint8_t>(a) : -999; };
+        std::ostringstream o;
+        o << "{\"ok\":true,\"months\":" << rdu8("?ms_nGameClockMonths@CClock@@2EA")
+          << ",\"days\":" << rdu8("?ms_nGameClockDays@CClock@@2EA")
+          << ",\"hours\":" << rdu8("?ms_nGameClockHours@CClock@@2EA")
+          << ",\"minutes\":" << rdu8("?ms_nGameClockMinutes@CClock@@2EA")
+          << ",\"seconds\":" << (int)ReadAt<uint16_t>((uintptr_t)SymRelocated("?ms_nGameClockSeconds@CClock@@2GA")) << "}";
+        return o.str();
+    }
     if (cmd == "brain_list") return BrainListJson();
     if (cmd == "start_brain") {
         uintptr_t sfb = SymRelocated("CTheScripts::ScriptsForBrains");
@@ -2990,8 +3033,15 @@ std::string HandleCommand(const std::string& request) {
         std::ostringstream o;
         int doorLock = ReadAt<int32_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_eDoorLockState", 1644));
         int alarm = (int)ReadAt<uint16_t>(v + (uintptr_t)FieldOffset("CVehicle", "CarAlarmState", 1428));
+        int horn = (int)ReadAt<int16_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_cHorn", 1676));
+        int hornPattern = (int)ReadAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_nHornPattern", 1680));
+        int noHorn = (int)ReadAt<uint8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_NoHornCount", 1681));
+        uint64_t vehicleFlags = ReadAt<uint64_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_nVehicleFlags", 1376));
+        uint32_t autoFlags = ReadAt<uint32_t>(v + (uintptr_t)FieldOffset("CAutomobile", "m_nAutomobileFlags", 2652));
         o << "{\"ok\":true,\"valid\":true,\"handle\":" << handle << ",\"model\":" << model
           << ",\"door_lock\":" << doorLock << ",\"alarm\":" << alarm
+          << ",\"horn\":" << horn << ",\"horn_pattern\":" << hornPattern << ",\"no_horn\":" << noHorn
+          << ",\"vehicle_flags\":" << vehicleFlags << ",\"auto_flags\":" << autoFlags
           << ",\"x\":" << JsonNum(x) << ",\"y\":" << JsonNum(y) << ",\"z\":" << JsonNum(z)
           << ",\"health\":" << health << ",\"colour1\":" << c1 << ",\"colour2\":" << c2
           << ",\"colour3\":" << c3 << ",\"colour4\":" << c4 << ",\"comp1\":" << comp1
@@ -3189,6 +3239,30 @@ std::string HandleCommand(const std::string& request) {
             }
         }
         return std::string("{\"ok\":true,\"handle\":") + std::to_string(objHandle) + "}";
+    }
+    if (cmd == "object_info") {
+        int objHandle = gi("handle", -1);
+        uintptr_t poolSym = SymRelocated("?ms_pObjectPool@CPools@@2PEAV?$CPool@VCObject@@VCCutsceneObject@@@@EA");
+        if (!poolSym) poolSym = SymRelocated("CPools::ms_pObjectPool");
+        uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+        bool valid = false; int model = 0; float health = 0.0f; uint32_t flags = 0;
+        if (pool && objHandle >= 0) {
+            uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+            uintptr_t fmap = ReadAt<uintptr_t>(pool + 8);
+            int32_t size = ReadAt<int32_t>(pool + 16);
+            int slot = objHandle >> 8, ref = objHandle & 0xFF;
+            if (objects && fmap && slot >= 0 && slot < size && ReadAt<uint8_t>(fmap + (uintptr_t)slot) == (uint8_t)ref) {
+                valid = true;
+                uintptr_t obj = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CCutsceneObject", 536);
+                model = FieldInt((void*)obj, "CEntity", "m_nModelIndex", 46) & 0xFFFF;
+                health = ReadAt<float>(obj + (uintptr_t)FieldOffset("CObject", "m_fHealth", 432));
+                flags = ReadAt<uint32_t>(obj + (uintptr_t)FieldOffset("CObject", "m_nObjectFlags", 412));
+            }
+        }
+        std::ostringstream o;
+        o << "{\"ok\":true,\"valid\":" << (valid ? "true" : "false") << ",\"handle\":" << objHandle
+          << ",\"model\":" << model << ",\"health\":" << JsonNum(health) << ",\"flags\":" << flags << "}";
+        return o.str();
     }
     if (cmd == "object_cycle") {
         int model = gi("model", -1);

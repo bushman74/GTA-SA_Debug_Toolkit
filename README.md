@@ -163,6 +163,10 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
   money and pistol gifts confirmed on both sides, real chat both ways, skin model replication and emote playback.
 - **Vehicle cameras**: `campaign_vehicle_cameras.py` **212/212 PASS** across 12 concurrent lanes — real `V` view cycling
   in every vehicle model, including Rhino, Hunter, Hydra, Firetruck, RC vehicles and fixed-camera trains.
+- **Overlooks batch 2 (12 parallel lanes)**: `campaign_overlooks.py` verifies all 23 weather IDs + release, all
+  24 clock hours, Combine 532 pedestrian kills, drowning damage (breath exhausted), Banshee into ocean, horn H key,
+  siren/taxi lights, RC Bandit drive+explosion, breakable woodenbox 1224, arrest in vehicle, rollover damage, and
+  50 garages (14 opened); cloud/rain/fog values from `weather_get`; taxi side-mission trigger still unverified.
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.

@@ -662,6 +662,9 @@ class Tool:
     def spawn_ped(self, pedtype: int, model: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_ped", pedtype=pedtype, model=model, x=x, y=y, z=z)
 
+    def ped_info(self, handle: int) -> dict:
+        return self.c.request("ped_info", handle=handle)
+
     def delete_ped(self, handle: int) -> dict:
         return self.c.request("delete_ped", handle=handle)
 
@@ -670,6 +673,9 @@ class Tool:
 
     def spawn_object(self, model: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_object", model=model, x=x, y=y, z=z)
+
+    def object_info(self, handle: int) -> dict:
+        return self.c.request("object_info", handle=handle)
 
     def delete_object(self, handle: int) -> dict:
         return self.c.request("delete_object", handle=handle)
@@ -777,6 +783,17 @@ class Tool:
 
     def anim_active(self, name: str, block: str = "ped") -> dict:
         return self.c.request("anim_active", block=block, name=name)
+
+    def weather_get(self) -> dict:
+        return self.c.request("weather_get")
+
+    def player_breath(self, set: float | None = None) -> dict:
+        kw = {}
+        if set is not None: kw["set"] = set
+        return self.c.request("player_breath", **kw)
+
+    def clock_get(self) -> dict:
+        return self.c.request("clock_get")
 
     def camera_set(self, mode: int | None = None, front: tuple[float, float, float] | None = None,
                    source: tuple[float, float, float] | None = None) -> dict:

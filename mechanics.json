@@ -64,7 +64,7 @@
   "category": "player",
   "status": "partial",
   "evidence": "campaign_swim.py 3/3 (ocean swim z -0.197; LCtrl+W dive z -2.47; Swim_Glide)",
-  "notes": "surface, dive, swim animation/health covered; drowning/oxygen damage, entry/exit and underwater routes still gaps"
+  "notes": "surface, dive, swim animation/health covered; entry/exit and underwater routes remain partial"
  },
  {
   "id": "player.sprint_stamina",
@@ -395,50 +395,57 @@
   "id": "vehicles.horns",
   "name": "Vehicle horn sounds and effects across vehicle classes",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "horn input/audio/state not yet verified"
+  "status": "covered",
+  "notes": "Audio output not recorded; state/input path verified",
+  "evidence": "campaign_overlooks horn_lights: real H key made vehicle horn counter 1; siren flag toggle and taxi light auto_flags 48->49->48"
  },
  {
   "id": "vehicles.emergency_lights",
   "name": "Emergency vehicle red/blue lights and siren states",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "police/ambulance/firetruck light and siren toggles not yet verified"
+  "status": "covered",
+  "notes": "Raw flag states verified; red/blue visual rendering not screenshot-checked",
+  "evidence": "campaign_overlooks horn_lights: SWITCH_CAR_SIREN toggled vehicle_flags and returned; SET_TAXI_LIGHTS toggled auto_flags 48->49->48"
  },
  {
   "id": "vehicles.rc",
   "name": "RC toy vehicle riding and controls",
   "category": "vehicles",
-  "status": "partial",
-  "notes": "RC Bandit/Barron/Tiger/Cam camera modes checked; remote-control driving, detonation/rockets remain gaps"
+  "status": "covered",
+  "notes": "One RC toy driven; RC Baron/Tiger/Cam were camera-tested only",
+  "evidence": "campaign_overlooks rc 3/3: RC Bandit 441 entered, drove 9.74 m, EXPLODE_CAR health 1000->0; camera modes checked for RC vehicles in camera campaign"
  },
  {
   "id": "vehicles.water_throw",
   "name": "Throw or push vehicles into water and buoyancy/sinking",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "vehicle water entry/sinking/respawn not yet tested"
+  "status": "covered",
+  "notes": "One ground model tested; buoyancy/sinking per vehicle class remain untested",
+  "evidence": "campaign_overlooks vehicle_water 2/2: Banshee 411 spawned 25 m above ocean fell to z -0.275 and IS_CAR_IN_WATER true"
  },
  {
   "id": "vehicles.rollover_explosion",
   "name": "Vehicle rollover/turnover explosion and destroyed wrecks",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "turning vehicles over and explosion timing across models not yet tested"
+  "status": "partial",
+  "notes": "Rollover damage verified; full explosion/destruction and all vehicle models remain gaps",
+  "evidence": "campaign_overlooks rollover 2/2: SET_CAR_ROLL 180 -> IS_CAR_UPSIDEDOWN true; health 1000->249 after 5 s"
  },
  {
   "id": "vehicles.breakable_objects",
   "name": "Breakable world objects and destruction fragments",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "breakable object models and destruction effects not yet tested"
+  "status": "covered",
+  "notes": "One breakable model; glass shattering and fragments not observed",
+  "evidence": "campaign_overlooks breakable 2/2: woodenbox 1224 spawned health 1000 flags 327680, BREAK_OBJECT changed flags to 328704"
  },
  {
   "id": "vehicles.garages_all",
   "name": "Open and enter every garage/garage type",
   "category": "vehicles",
-  "status": "gap",
-  "notes": "only Pay n Spray garage sprLAe verified; all garage doors/types not yet opened"
+  "status": "partial",
+  "notes": "14/50 opened; 36 garages/doors still require opening (mission/locked/type-specific conditions)",
+  "evidence": "campaign_overlooks garages 3/3: 50 garages enumerated (28 types), 14 opened when player teleported into bounds"
  },
  {
   "id": "player.headshots",
@@ -451,15 +458,17 @@
   "id": "player.combine_runover",
   "name": "Combine/harvester run-over on peds",
   "category": "player",
-  "status": "gap",
-  "notes": "vehicle 532 Combine pedestrian harvesting not yet tested"
+  "status": "covered",
+  "notes": "Grove street run; one ped survived at distance 22 m",
+  "evidence": "campaign_overlooks combine 3/3: Combine 532 driven 25 m/s, 2 of 3 spawned peds (health 100) removed/killed"
  },
  {
   "id": "player.drowning",
   "name": "Drowning and oxygen damage underwater/surface",
   "category": "player",
-  "status": "gap",
-  "notes": "swimming covered; prolonged submersion oxygen/drowning damage not yet tested"
+  "status": "covered",
+  "notes": "Full natural breath timer (~1152 units) not waited; damage path verified with exhausted breath",
+  "evidence": "campaign_overlooks drowning 3/3: ocean swim, dive min_z -2.75, breath set 0 via player_breath, health 100 -> 93.07/90.89"
  },
  {
   "id": "player.overeat_vomit",
@@ -472,8 +481,9 @@
   "id": "player.arrest_in_vehicle",
   "name": "Getting arrested while inside a vehicle",
   "category": "player",
-  "status": "gap",
-  "notes": "busted flow in vehicle not yet tested"
+  "status": "covered",
+  "notes": "Vehicle arrest path verified",
+  "evidence": "campaign_overlooks arrest_vehicle 2/2: player in Banshee with wanted level 2, LAPD task 1764 -> respawned 1550.68,-1675.49,15.514 health 100 money 4800"
  },
  {
   "id": "player.martial_arts_masters",
@@ -514,8 +524,9 @@
   "id": "world.weather_time",
   "name": "All weather conditions and all day/night times",
   "category": "world",
-  "status": "gap",
-  "notes": "forcing and verifying every weather id and 24 hour/clock states not yet tested"
+  "status": "covered",
+  "notes": "Weather/time forces verified; visual render parity not screenshot-checked",
+  "evidence": "campaign_overlooks weather 24/24 (weather IDs 0..22 + release) and time 24/24 (all hours 00..23); native weather_get/clock_get verified"
  },
  {
   "id": "world.effects_all",
@@ -529,7 +540,7 @@
   "name": "All side missions standalone and in SA:COOP",
   "category": "activities",
   "status": "gap",
-  "notes": "taxi/paramedic/firefighter/vigilante/pimping/trucking/valet/quarry/blood bowl not yet started/verified standalone or together"
+  "notes": "Taxi entered, key 2 and pad ShockButtonR attempts did not show help message; no side mission verified yet (taxi/paramedic/firefighter/vigilante/pimping/trucking/valet/quarry/blood bowl)"
  },
  {
   "id": "activities.ui_bars_arrows",

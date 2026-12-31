@@ -238,3 +238,19 @@ its `intro` script slightly after the first `wait_freeplay` poll; run `skip_prol
 
 `campaign_coop_voice.py` now **23/23 PASS** with test-only `coop64_test.dll`; it also verifies real skin wear (model 7
 replicated to partner) and emote 5 playback/end. TestBot commands added under `COOP_TESTBOT`: `skins_wear`, `anims_play`.
+
+
+## Overlooks parallel batch (12 concurrent instances)
+
+`tools/campaign_overlooks.py --task <name> --game-dir <dir> --port <unique>` runs one isolated task per game instance.
+The 12 tasks are `weather`, `time`, `combine`, `drowning`, `vehicle_water`, `horn_lights`, `rc`, `breakable`,
+`arrest_vehicle`, `garages`, `taxi`, `rollover`; launch all 12 concurrently on ports 56640-56651 using one prepared
+`sa.ini` and restore it after the run. Last run: 11/12 tasks fully green (87.5 s), no stale processes. Key observations:
+new-game intro can start just after the first free-play poll (re-run `skip_prologue` after 1.5 s); Device Selection
+dialogs must be dismissed per instance; horn is triggered by real `H` key (not held pad shock button alone);
+`player_breath(set=0)` exposes drowning damage promptly; garages opened 14/50 by teleporting into garage bounds; taxi
+key `2`/`ShockButtonR` attempts did not show `IS_HELP_MESSAGE_BEING_DISPLAYED` yet.
+
+New native commands/fields: `weather_get`, `clock_get`, `player_breath [set=]`, `object_info handle=`, and
+`vehicle_info` now includes `horn`, `horn_pattern`, `no_horn`, `vehicle_flags`, `auto_flags`. Toolkit `ped_info` is a
+wrapper over the native `nearby_peds` data path (the SA:COOP TestBot has its own ped_info).

@@ -201,3 +201,8 @@ injected process through the `CPad::UpdatePads` hook.
 | `clothes_state` | — | reads ped model/texture hashes, fat and strength |
 | `script_menu_clear` | — | closes live script menus |
 
+
+
+New in overlooks batch 2: `weather_get` (CWeather new/old/forced/region/rain/fog/cloud), `clock_get` (CClock
+months/days/hours/minutes/seconds), `player_breath [set=]` (CPlayerInfo breath gauge), `object_info handle=`
+(valid/model/health/flags), and `vehicle_info` adds `horn`, `horn_pattern`, `no_horn`, `vehicle_flags`, `auto_flags`.

@@ -98,6 +98,15 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
   and partner mission-marker teleport requests.
 
 ### User-requested overlooks (2026-12-31, added to mechanics.json)
+- [covered] 2026-12-31 batch 2 (12 concurrent instances, `campaign_overlooks.py`): all 23 weather IDs + release
+  24/24; all 24 clock hours 24/24; Combine 532 killed 2 peds; drowning damage with exhausted breath (100->93/90.9),
+  underwater min_z -2.75; Banshee ocean drop z -0.275; horn H key, siren and taxi light flags; RC Bandit drive +
+  explosion health 0; woodenbox 1224 break flags; arrest in vehicle respawn; rollover upsidedown damage 1000->249;
+  50 garages enumerated and 14 opened (partial). Taxi key/pad attempt did not show help message -> side missions gap.
+- [gap] Still pending from user list: all side missions standalone+COOP, headshots, overeating vomit, fire extinguisher/
+  firetruck water, cutscene skip, aimed weapons (sniper/rocket/homing), knife sneak, all vehicle explosions/rollover
+  destruction, mission UI bars/arrows, failed/completed/fat-rejection cutscenes, prostitutes, gf rejection/enjoy/
+  jealousy, all garages opening, train riding/derail, all particle effects, gym equipment, martial-arts masters.
 - [covered] Vehicle camera/view modes across all 212 vehicle models (12 parallel lanes, 212/212 PASS); includes special
   tank/Rhino 432, military helicopter Hunter 425, fire jet Hydra 520, firetruck 407, RC vehicles and fixed-camera trains.
 - [gap] Standalone and COOP side missions (taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry,
