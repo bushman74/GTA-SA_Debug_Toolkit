@@ -182,3 +182,9 @@ Legend: **[gap]** no verified toolkit check, **[partial]** some sub-behaviour ve
 
 `runtime/` JSONL logs, `docs/COVERAGE.md`, `docs/TIMED_RUNNER.md`, `docs/COMMANDS.md`, `docs/WORKFLOW.md`, workspace
 `scratch/PROGRESS.md`; SA:COOP PR #254; sa_modern PR #6182.
+
+### User additions 2026-12-31 (later message)
+- Force all icons onto menu map + minimap; gang wars all stages and gang areas on both maps.
+- Custom user-music radio folder; SA:COOP F4 skin changer on foot/in vehicle and HUD error no-crash;
+  partner radio switch while another player is driver; passenger in all possible vehicles; passenger drive-by
+  with all allowed weapons.

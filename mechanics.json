@@ -186,7 +186,7 @@
   "name": "Gang territories and gang/ballas wars stages",
   "category": "world",
   "status": "gap",
-  "notes": "user requested explicitly"
+  "notes": "user requested explicitly Includes minimap/menu-map gang area overlays and all gang war stages (see world.gang_war_stages)."
  },
  {
   "id": "menus.native",
@@ -709,5 +709,61 @@
   "status": "partial",
   "evidence": "campaign_cheat_specifics.py flyingcars lane: CCheat::m_aCheatFunctions slot 48 has_function=false (nullptr in cheat.cpp table), so invoking slot 48 cannot activate FLYINGCARS_CHEAT; native cheat_active slot=48 set=1 toggles m_aCheatsActive[48] false->true->false (flag controllable).",
   "notes": "Underlying CAutomobile::ProcessFlyingCarStuff checks IsCheatActive(FLYINGCARS_CHEAT); actual car flight effect via flag not yet exercised. PC typed cheat has no function entry in this build."
+ },
+ {
+  "id": "world.map_icons_all",
+  "name": "All map/mini-map icons forced visible (menu map + radar)",
+  "category": "world",
+  "status": "gap",
+  "evidence": "",
+  "notes": "New user scope 2026-12-31: enumerate all radar sprite icons and force them onto the minimap and menu-map legend."
+ },
+ {
+  "id": "world.radio_custom",
+  "name": "Custom music radio station from user Music folder",
+  "category": "world",
+  "status": "gap",
+  "evidence": "",
+  "notes": "New user scope 2026-12-31: verify the custom/user track radio station reads the specific folder and plays there."
+ },
+ {
+  "id": "world.gang_war_stages",
+  "name": "Gang wars: all states/stages plus gang areas on minimap and menu map",
+  "category": "world",
+  "status": "gap",
+  "evidence": "",
+  "notes": "New user scope 2026-12-31: CGangWars state machine stages, offensive/defensive wars, waves, victory/loss, and gang territory overlays on both maps. Source audit begun; see world.gang_areas."
+ },
+ {
+  "id": "coop.skin_f4_vehicle_error",
+  "name": "SA:COOP F4 skin changer on foot and in vehicle; HUD error must not crash",
+  "category": "coop",
+  "status": "gap",
+  "evidence": "",
+  "notes": "New user scope 2026-12-31: F4 skins menu on foot, and in a vehicle the \"Get out of the vehicle first.\" error must display without crash."
+ },
+ {
+  "id": "coop.radio_driver_conflict",
+  "name": "SA:COOP partner radio switch when another player is driver",
+  "category": "coop",
+  "status": "gap",
+  "evidence": "",
+  "notes": "New user scope 2026-12-31: partner changing radio while another player drives must not crash/desync/misroute."
+ },
+ {
+  "id": "vehicles.passengers_all",
+  "name": "Player as passenger in literally all vehicles possible",
+  "category": "vehicles",
+  "status": "gap",
+  "evidence": "",
+  "notes": "New user scope 2026-12-31: spawn/enter every vehicle model as passenger where a passenger seat exists."
+ },
+ {
+  "id": "weapons.passenger_driveby_all",
+  "name": "Passenger drive-by with all possible weapons per vehicle",
+  "category": "weapons",
+  "status": "gap",
+  "evidence": "",
+  "notes": "New user scope 2026-12-31: passenger shooting from vehicles with every weapon the vehicle allows."
  }
 ]
