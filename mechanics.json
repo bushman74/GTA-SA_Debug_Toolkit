@@ -367,8 +367,8 @@
   "name": "Train riding and high-speed derailment",
   "category": "vehicles",
   "status": "partial",
-  "evidence": "campaign_train_rails.py 16/16 PASS; train camera mode 15 covered",
-  "notes": "all 16 TrainConfigs spawn on rails covered; riding as passenger and derailing at high speed still gaps"
+  "evidence": "campaign_weapon_modes.py train_guarded: train 537 created at 828.765,-397.226,20.411, SET_TRAIN_SPEED 60 moved, HAS_TRAIN_DERAILED false",
+  "notes": "Create/move verified; player riding and high-speed derailment still gaps"
  },
  {
   "id": "coop.skin_emote",
@@ -498,15 +498,16 @@
   "id": "player.knife_sneak",
   "name": "Knife sneak attack on unsuspecting NPC",
   "category": "player",
-  "status": "gap",
-  "notes": "stealth knife kill/backstab not yet tested"
+  "status": "partial",
+  "notes": "Knife melee damage verified; crouched sneak/backstab bonus specifically not isolated",
+  "evidence": "campaign_weapon_modes.py knife_task: TASK_KILL_CHAR_ON_FOOT_WHILE_DUCKING with knife 4 reduced ped health 100->78"
  },
  {
   "id": "weapons.aimed_fire",
   "name": "Aimed weapon fire: sniper, rocket launcher and homing missiles",
   "category": "weapons",
   "status": "gap",
-  "notes": "Sniper/rocket/homing aim-first fire and hit not yet verified; TASK_SHOOT_AT_CHAR/COORD attempts missed"
+  "notes": "Confirmed sniper 34/rocket 35/homing 36 require aiming state: 1.5 s fire hold left ammo 300 and target unchanged with is_shooting=false; aimed firing/hit not yet verified"
  },
  {
   "id": "cutscenes.skip_prompt",
@@ -570,14 +571,16 @@
   "id": "weapons.dual_wield",
   "name": "Dual-wielding at high weapon skill (pistol/Micro Uzi/Tec-9)",
   "category": "weapons",
-  "status": "gap",
-  "notes": "High weapon-skill twin-pistol flag/double-ammo behavior not yet verified"
+  "status": "covered",
+  "notes": "High skill doubles pistol clip and consumes 2+ rounds per trigger; values from real pad fire",
+  "evidence": "campaign_weapon_modes.py: pistol low skill clip17 used1; pistol high skill clip34 used2; Micro Uzi high clip100 used4; Tec-9 high clip100 used2"
  },
  {
   "id": "weapons.flamethrower_sustained",
   "name": "Flamethrower requires prolonged fire pressure to actually fire",
   "category": "weapons",
-  "status": "gap",
-  "notes": "Sustained hold / flame jet effect not yet verified beyond instant ammo use"
+  "status": "covered",
+  "notes": "Sustained pressure verified; flame target damage not measured",
+  "evidence": "campaign_weapon_modes.py flame_hold: 1.5 s ButtonCircle hold -> IS_CHAR_SHOOTING true, ammo 300->261"
  }
 ]

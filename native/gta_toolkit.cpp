@@ -1202,6 +1202,7 @@ int KeyFieldOffset(const std::string& name) {
     struct K { const char* n; const char* f; int fb; };
     static const K table[] = {
         {"tab", "kTAB", 598}, {"enter", "kENTER", 602}, {"numpad_enter", "kNUMPAD_ENTER", 572},
+        {"capslock", "kCAPSLK", 600}, {"del", "kDEL", 540}, {"pgup", "kPGUP", 546}, {"pgdn", "kPGDN", 548},
         {"esc", "kESC", 536}, {"up", "kUP", 550}, {"down", "kDOWN", 552},
         {"left", "kLEFT", 554}, {"right", "kRIGHT", 556}, {"backspace", "kBACKSP", 596},
         {"lshift", "kLSHIFT", 604}, {"rshift", "kRSHIFT", 606}, {"lalt", "kLALT", 614},

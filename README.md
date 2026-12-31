@@ -172,6 +172,9 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - **Overlooks batch 3 verified**: `campaign_overlooks3.py` — fire extinguisher extinguished a real script fire (2/2),
   intro cutscene skipped with real Space key (2/2), FAT=1000 + 12 FDBURG purchases triggered EAT_Vomit_P (3/3), all
   4 FD* restaurants opened FOODCHO, 50 garages re-enumerated with 14 opened (partial).
+- **Weapon modes**: `campaign_weapon_modes.py` — high-skill dual-wield (pistol clip 34 used 2; Uzi used 4; Tec-9 used 2),
+  flamethrower sustained 1.5 s hold fired 39 rounds with `IS_CHAR_SHOOTING`, knife ducking task damaged ped 100->78,
+  train 537 created/moved, sniper/rocket/homing confirmed to require aiming state.
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.

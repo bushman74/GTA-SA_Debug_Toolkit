@@ -274,3 +274,12 @@ restaurants_all 4/4 menus, garages_remaining 2/2 (50 listed, 14 opened partial).
 (side-mission taxi, aimed weapons, knife, firetruck water, train ride, prostitutes, dual-wield/flamethrower).
 Native additions: `fire_spawn`, `fire_count` (script fires are excluded by the game's GetNumFiresInRange; use
 `IS_SCRIPT_FIRE_EXTINGUISHED` opcode 720 for script fires), `hud_help` (CHud help message/state).
+
+
+## Weapon modes batch
+
+`tools/campaign_weapon_modes.py --task dual_pistol_low|dual_pistol_high|dual_uzi_high|dual_tec9_high|flame_hold|knife_task|train_guarded`
+verifies weapon skill effects and related mechanics. Skill stats: pistol 69, Micro Uzi/Tec-9 75; high = 1000, low = 0.
+Last 12-lane run also probed sniper (34), rocket (35) and homing (36): plain held fire did not consume ammo/target
+health (`is_shooting=false`), confirming they require an aiming state first; aimed hit remains unverified. Key names added
+to native key_set: capslock, del, pgup, pgdn (CapsLock maps to optional PED_LOCK_TARGET).
