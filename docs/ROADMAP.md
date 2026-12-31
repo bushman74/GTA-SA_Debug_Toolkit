@@ -518,3 +518,9 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 - Blackjack prompt/Triangle/lshift/mouse/space: help cleared, money 50000->49999 (varies), stat35 0.
 - Towtruck attach grid 36 positions along -6.5..5.5 dz -0.5..0.5 all false.
 - Dance DNC_001 byte zero stays0 on space/enter/left/right; range 24 targets task-shoot big "~s~1"/BZEPED clip17; SF elevated burglary lock healthy; property after buy area0; slot_spin_10 stat35 0->200 money 5000->4800.
+
+## 2027-01-01 agile batch 20 (ports 68700-68711, 175.5 s)
+- Roulette repeat round spent 17 (money 50000->49983, stat35 0->17); blackjack two-hands stat35 0->1 money 49999->49998 controls persisted.
+- Shooting range 4 task-shots + fire showed HUD reload-each-round instruction, mission active, 24 targets.
+- LS nearest trainer model80 dist0.7 health1000 unchanged over 70 attack/heal loops; SF dist14 health100; LV timed out at 175 s.
+- Prostitute drive attempts no passenger entry; towtruck/tractor yoff -2..-6 no attach; dance DNC_001 0; Ganton force enter no event.

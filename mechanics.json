@@ -242,8 +242,8 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 17-19: roulette lshift bets + mouse click + space spent 24 (stat35 0->24, help cleared); blackjack prompt/Triangle/lshift/mouse/space clears help; slot_spin_10 4x$50 charges (money 5000->4800, stat35 0->200); pool lshift $1.",
-  "notes": "Casino prompts/controls, roulette bet sequence, blackjack bet/click/space, slot spends/stat, pool bets verified. Card outcomes, roulette spin result, slot payouts, OTB bets pending."
+  "evidence": "campaign_mechanics_mix.py batch20: roulette round sequence lshift+click+space spent 17 (money 50000->49983, stat35 0->17); blackjack two hands stat35 0->1 (money 49999->49998) with controls persisting after second hand; slot_spin_10 stat35 0->200; pool lshift $1.",
+  "notes": "Casino prompts/controls, roulette bet rounds, blackjack bet/click/space, slot spends/stat, pool bets verified. Card/hand outcomes, roulette spin result, slot payout, OTB bet remain pending."
  },
  {
   "id": "activities.arcade",
@@ -508,8 +508,8 @@
   "name": "All gym/martial-arts masters lessons (boxing, kung fu, etc.)",
   "category": "player",
   "status": "partial",
-  "notes": "All three master missions launch; high-muscle choice starts real trainer sparring with attack damage and win-to-learn prompt. Winning the spar and verifying move-set grant remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch18: with BODY_MUSCLE stat23=1000 and DPadRight accept, GYMLS trainer attacks player (health 100.1->79.4->66.8->61.2 over 10 samples) and shows help \"ПОБЕДИ СВОЕГО ПРОТИВНИКА, ЧТОБЫ УЗНАТЬ НОВЫЕ ДВИЖЕНИЯ!\"; GYMSF health drops 100.1->97.2; GYMLV health hits 0 (WASTED) then respawns 100."
+  "notes": "Master missions launch, accept choice and trainer sparring start; player attack inputs did not damage trainer in this path; winning spar/move awards remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch20: high-muscle accept; nearest LS trainer model80 at dist 0.7 m health1000 remained 1000 across 70 attack/heal loops; SF nearest model49 at dist 14 m health100; LV lane timed out (175 s); no flags set."
  },
  {
   "id": "player.knife_sneak",
@@ -572,16 +572,16 @@
   "name": "Mission UI bars (noise indicator) and arrow indicators (dance/hydraulics)",
   "category": "activities",
   "status": "partial",
-  "notes": "Onscreen bar/timer and BURGJB/dance DNC_001 counters verified; arrow visual prompts/score change/noise bar still pending.",
-  "evidence": "campaign_mechanics_mix.py batch19 dance_arrows_space: dance streamed script active -> DNC_001 counter active/display true method0 string \"0\" colour3; space/enter/left/right key presses did not change counter value yet."
+  "notes": "Onscreen bar/timer and DNC_001 active; arrow scoring/visual prompts and noise bar pending.",
+  "evidence": "campaign_mechanics_mix.py batch20 dance_arrows_keydown: DNC_001 counter index21184 active but string stayed \"0\" during held up/down/left/right keydown."
  },
  {
   "id": "phone.prostitutes",
   "name": "Prostitute mechanics and interactions",
   "category": "phone",
   "status": "partial",
-  "notes": "Natural spawn verified; pickup requires player car driving task (warped stationary car likely not TASK_SIMPLE_CAR_DRIVE); passenger entry/service still pending.",
-  "evidence": "campaign_mechanics_mix.py batch19 with money 10000 near natural LS prostitutes: car spawned at prostitute, waited 24 samples, pressed y or DPadRight when offer/periodically; model63/243 approached to ~0.68 m, passengers stayed 0. Source IsTaskValid requires player active task TASK_SIMPLE_CAR_DRIVE and car value/speed."
+  "notes": "Natural spawn verified; actual car drive task setup and conversation-agree tuning needed; passenger entry/service still pending.",
+  "evidence": "campaign_mechanics_mix.py batch20: natural LS prostitute model63, car at pro, warp + ButtonCross 0.7 s + brake 0.8 s, waited 13 s and pressed y/DPadRight/mouse up to 6 times; passengers stayed 0; model63 approach 19.96 m initial; drive attempts still no entry."
  },
  {
   "id": "phone.gf_situations",
@@ -620,8 +620,8 @@
   "name": "Towtruck hoist pickup and towing another vehicle",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Hoist down-limit/bounds alignment grid exhausted; real hitch pickup still unverified.",
-  "evidence": "campaign_mechanics_mix.py batch19 towtruck_attach_grid: suspension20000, car411 moved through along -6.5..5.5 at dz -0.5..0.5 (36 positions), attach false every time."
+  "notes": "Hoist down-limit and bounds/offsets tested; real hitch pickup still unverified.",
+  "evidence": "campaign_mechanics_mix.py batch20 towtruck_attach_tractor: model531 tractor with suspension20000; target car411 at yoff -2..-6 all attach false."
  },
  {
   "id": "vehicles.forklift",
@@ -684,8 +684,8 @@
   "name": "Shooting range challenges and scores",
   "category": "activities",
   "status": "partial",
-  "notes": "Range entry, target set, reload cycles verified; score/round completion still pending.",
-  "evidence": "campaign_mechanics_mix.py batch19 shooting_range_score_multi: 24 target objects; eight TASK_SHOOT_AT_COORD shots gave big HUD \"~s~1\" then \"~s~BZEPED!\", clip stayed17 in task-shot mode; manual fire still gave 4 reload cycles."
+  "notes": "Range entry, reload cycles, target task-shoot HUD and reload-needed round message observed; actual round completion/score/rewards pending.",
+  "evidence": "campaign_mechanics_mix.py batch20 shooting_range_round_complete_probe: 4 TASK_SHOOT_AT_COORD shots then fire -> HUD message \"BS DOLGHS 3AKOH4NTJ ZEPBSM B KAGDOM PAYHDE 4TO6S ZPONTN B CLEDYUWNN.\" (reload each round to advance); mission shrange active; 24 target objects."
  },
  {
   "id": "activities.vehicle_schools",
