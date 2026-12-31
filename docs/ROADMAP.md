@@ -481,3 +481,12 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 - Ganton burglary van at lock -> WASTED + "NTOF: 0 QEHA BEWEN $0" fail summary; SF/LV no event. Property budget stats15/16 remain0.
 - Added natives model_bounds (CColModel) and vehicle_extra (heightAboveRoad); truck bounds call before load returned no collision model.
 - Catalog now 69 covered / 35 partial / 5 gap (vehicles.forklift covered).
+
+## 2027-01-01 agile batch 15 (ports 68200-68211, 145.1 s)
+- Roulette prompt + Triangle switches to roulette control UI (lshift/lmb/Z-space/return).
+- Natural prostitute population at LS night (1800,-1600): models 243 and 63 within 20 m; LV coords had none.
+- Plane577 airborne at airport z69.6->51.1 moved 66.3 m health1000 player in plane.
+- Shooting range 40 shots => 4 reload cycles 17..0->17.
+- Property post-buy 10 s stable 541 pickups/5 type18 no new near.
+- Towtruck model525 bounds+height computed, car411/462 dy grid no attach.
+- Ganton debug/home center van probes healthy no event; GYMLS/LV accept 8 s no state change; garage player+car open 13 names.

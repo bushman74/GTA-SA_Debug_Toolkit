@@ -158,8 +158,8 @@
   "name": "Aircraft/airport mechanics and airport access",
   "category": "vehicles",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch11: plane577 spawned valid at LS apron (-1367,-350,10.99); warped and SET_CAR_FORWARD_SPEED 25 gave moved 0.12 m and health 0 (ground crash), player in plane.",
-  "notes": "Plane spawn at airport verified; ground drive/takeoff and airport activities still pending."
+  "evidence": "campaign_mechanics_mix.py batch15 airport_plane_fly: plane577 spawned airborne at (-1372,-350,z69.64), warped player, SET_CAR_FORWARD_SPEED 40 -> moved 66.34 m, z 69.64->51.05, health 1000, player in plane.",
+  "notes": "Plane spawn at airport and airborne forward flight (66.34 m, health 1000) verified; ground takeoff/landing and airport activities still pending."
  },
  {
   "id": "objects.all_ide",
@@ -242,8 +242,8 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 13-14: roulette brain wheelo model1895 active wof; exact prompt at model1896 radius1.0 angle6: \"Нажмите ... чтобы играть в колесо фортуны. Макс. бафер $100\"; slot spins 3x$50 (stat35 0->150); pool lshift $1 x4 (4950->4946); blackjack controls.",
-  "notes": "Casino prompts, slot spend/stat, pool bet charges, roulette prompt and blackjack controls verified. Roulette spin/bets, blackjack hand outcomes, slot payouts, OTB bet/results remain pending."
+  "evidence": "campaign_mechanics_mix.py batch15 roulette_prompt_interact: wheelo brain active wof; prompt at model1896 radius1 angle6 \"Нажмите ... чтобы играть в колесо фортуны. Макс. бафер $100\"; pressing Triangle changes help to roulette betting controls (\"lshift Поставить ставку / lmb Взять ставку / Zпробел Далее / return Выход\").",
+  "notes": "Casino floor, roulette prompt + control UI, slot spin/stat and pool bet charges, blackjack controls verified. Roulette betting/spin, blackjack hand outcomes, slot payouts, OTB bet/result remain pending."
  },
  {
   "id": "activities.arcade",
@@ -266,8 +266,8 @@
   "name": "Burglary, loot, boxing/dance etc.",
   "category": "activities",
   "status": "gap",
-  "evidence": "campaign_mechanics_mix.py batch14: with player-driven van609 at Ganton lock (2741.241,-2011.274,13.587) via SET_CAR_COORDINATES, health reached 0, big showed \"NTOF: 0 QEHA BEWEN $0\" + WASTED + mission end; SF/LV lock placements stayed health100 no event; stats40/41 0.",
-  "notes": "Mission start, timer BURG52/counter BURG51, house coords and Ganton lock event (0 loot fail) verified; successful house loot/steal and completion/rewards remain pending."
+  "evidence": "campaign_mechanics_mix.py batch15: Ganton debug coord (2741.928,-1993.231,12.367) and house center (2741,-2006.807,14) placements with van healthy 100.144, no event/stats; Ganton lock earlier gave WASTED+0 loot.",
+  "notes": "Mission start, house coords and timer/counter UI verified; successful entry/loot/steal and completion remain pending."
  },
  {
   "id": "activities.homie_camera",
@@ -282,8 +282,8 @@
   "name": "Buy houses/properties, enter safehouses, save there",
   "category": "properties",
   "status": "partial",
-  "notes": "Purchase verified; property budget stats unchanged, house interior/save and asset income still pending.",
-  "evidence": "campaign_mechanics_mix.py batch14 property_purchase_budget_stat: marker i=34 removed; stats PROPERTY_BUDGET(15)/16 remained 0->0."
+  "notes": "Purchase verified with no immediate new pickup/inventory change; house interior/save and asset income remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch15 property_after_buy_wait: marker i=34 removed and money 50000->40000; over 10 s total pickups stayed 541, type18 stayed 5, no new pickup within 30 m."
  },
  {
   "id": "properties.income_assets",
@@ -508,8 +508,8 @@
   "name": "All gym/martial-arts masters lessons (boxing, kung fu, etc.)",
   "category": "player",
   "status": "partial",
-  "notes": "All three master missions launch and trainer accept/decline choices work; actual sparring fight progression and move-set awards remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch10: GYMLV dialogue N/Y help at (763.359,-76.761,999.656) and DPadRight clears help; GYMLS/GYMSF/GYMLV all show trainer dialogue and accept choice; no post-accept fight state observed in 4.8 s."
+  "notes": "All three master missions launch and accept/decline choice works; actual sparring turns/move-set awards remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch15: GYMLS and GYMLV accept via DPadRight, then 8 s wait shows no HUD change, health 100.144 constant."
  },
  {
   "id": "player.knife_sneak",
@@ -580,8 +580,8 @@
   "name": "Prostitute mechanics and interactions",
   "category": "phone",
   "status": "partial",
-  "notes": "Spawn/observation verified; solicit/pickup/service/jealousy/ostrich remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch10 prostitute_longer_wait: model63 remained stationary 0.378 m from stopped car for 10 s with 0 passengers."
+  "notes": "Natural night population spawn of prostitute peds (models 243/63) in LS red-light area verified; pickup/solicit task, car entry, service, money/health, jealousy/ostrich still pending.",
+  "evidence": "campaign_mechanics_mix.py batch15 prostitute_natural_ls: at 23:00 near (1800,-1600,14), 15 nearby peds including prostitute models 243 and 63 at (1807.02,-1581.51,13.50) and (1813.10,-1583.71,13.55) within ~20 m; LV Strip coords had none."
  },
  {
   "id": "phone.gf_situations",
@@ -620,8 +620,8 @@
   "name": "Towtruck hoist pickup and towing another vehicle",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Hoist down-limit control verified; real hitch pickup still unverified; model bounds/height helpers added for exact alignment retry.",
-  "evidence": "campaign_mechanics_mix.py batch14: added native model_bounds + vehicle_extra; truck525 height_above_road 0.911875, model_bounds(525) called before load failed no collision model; car411/462 bounds available; alignment tries no attach yet."
+  "notes": "Hoist down-limit and model bounds/height computed; real hitch pickup still unverified.",
+  "evidence": "campaign_mechanics_mix.py batch15 towtruck_bounds_retry: after loading model525 bounds [-1.4916,-3.1811,-0.4914]..[1.5230,3.2334,1.6472], heightAboveRoad 0.911875, computed bar (2491.56,-1671.10,12.94); car411/462 positions dy -0.4..0.4 all attach false."
  },
  {
   "id": "vehicles.forklift",
@@ -684,8 +684,8 @@
   "name": "Shooting range challenges and scores",
   "category": "activities",
   "status": "partial",
-  "notes": "Range entry, firing, ammo consumption and reload cycle verified; full round completion, score, pass/fail and rewards remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch14 shooting_range_finish: SHRANGE 113; 15 shots clip sequence 17->15...->1->0->16->14...->6 (reload cycle), total 99999->99971; HUD reload text observed earlier."
+  "notes": "Range entry, firing, ammo and repeated reload cycle verified; full round completion, score, pass/fail and rewards remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch15 shooting_range_round2: 40 shots produced four full reload cycles (17->15...->0->17), total ammo decreased; HUD reload text; no round-complete message yet."
  },
  {
   "id": "activities.vehicle_schools",
