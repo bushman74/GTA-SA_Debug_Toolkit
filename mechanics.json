@@ -77,7 +77,8 @@
   "id": "player.crouch_stealth",
   "name": "Crouch/stealth movement and noise",
   "category": "player",
-  "status": "gap"
+  "status": "partial",
+  "evidence": "campaign_crouch.py 1/1 PASS (C key toggles IS_CHAR_DUCKING); crouched movement/stealth/noise still gap"
  },
  {
   "id": "player.melee_styles",

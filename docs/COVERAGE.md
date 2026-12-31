@@ -70,3 +70,5 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Pay 'n' Spray | [x] | `campaign_paynspray.py` **2/2 PASS**: open garage `sprLAe` (type 5), car health 400 -> 1000, $100 charge (5000 -> 4900), respray colour 1 -> 123. |
 
 | Hydraulics install/query | [x] | `campaign_hydraulics.py` **2/2 PASS**: Savanna SET_CAR_HYDRAULICS 0 -> DOES_CAR_HAVE_HYDRAULICS false; set 1 -> true; remove -> false. Bounce/jack control still not driven. |
+
+| Crouch | [x] | `campaign_crouch.py` **1/1 PASS**: real C key (uppercase ascii) toggles IS_CHAR_DUCKING false -> true -> false. Stealth/noise still untested. |
