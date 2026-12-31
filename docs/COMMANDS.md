@@ -235,3 +235,11 @@ Launches 3 groups x 4 real SA:COOP clients (host + 3 partners) on servers 7900/7
 toolkit ports; each model is spawned by the host, warped driver + three passengers, checked on host and all
 partners, cleaned up, then deleted. Use `--offset/--limit` to stay inside the 180 s shell cap; each wave covers
 23 cars and takes ~110 s. Requires no stale `gta_sa.exe` / port 7900/7902/7904 listeners.
+
+## User additions verification (12 lanes)
+
+`python gta_toolkit/tools/parallel_batch.py --script gta_toolkit/tools/campaign_user_additions.py --base-port 60700 --timeout 145 --tasks weed_burn,rc_goblin,rc_guns,school_drive,school_fly,school_boat,school_bike,range0,range1,range2,range3,trucks`
+
+Covers TRUTH2 weed burn (44 grassplant objects), ZERO4 RC Goblin magnet pick-up/drop (plank 2937 and bomb 1636),
+RC Baron/Tiger gunfire, first lessons of driving/flying/boat/bike schools, all four Ammu-Nation shooting
+ranges (pistol + live ammo consumption), and Packer/Dumper bed/platform car interaction.

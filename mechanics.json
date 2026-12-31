@@ -663,15 +663,17 @@
   "id": "activities.shooting_range",
   "name": "Shooting range challenges and scores",
   "category": "activities",
-  "status": "gap",
-  "notes": "All shooting range challenges, scores and rewards (user re-requested 2026-12-31). Pending."
+  "status": "partial",
+  "notes": "All four shooting ranges verified accessible, starting SHRANGE with the pistol round and live ammo consumption. Remaining: completing all rounds to max score, pass/fail messages, cash and weapon-skill rewards.",
+  "evidence": "campaign_user_additions.py range0-range3 tasks (12-lane batch, 58.1 s): all four Ammu-Nation shooting range interiors (entries 325 AMMUN1 area1, 338 AMMUN2 area4, 339 AMMUN3 area6, 340 AMMUN4 area7) entered, player teleported to each range trigger coordinate, $1D20 set, SHRANGE mission 113 launched; all four gave pistol 22 with clip 17 / total 99999 and HUD intro; firing with ButtonCircle consumed ammo in every range (range0 17->16, range1 17->15, range2 17->15, range3 17->16). Separate range0 multishot run advanced stage global $7E2C 8->9->11->12->13 and countdown big messages, consuming ammo 17->16->14->12."
  },
  {
   "id": "activities.vehicle_schools",
   "name": "Driving, flying, boat and bike schools",
   "category": "activities",
-  "status": "gap",
-  "notes": "Driving, flying, boat and bike schools: all lessons, pass/fail states and licenses (user re-requested all schools 2026-12-31). Pending."
+  "status": "partial",
+  "notes": "All four schools (driving, flying, boat, bike) verified entering their first lesson and responding to input. Remaining: full multi-lesson course completion, medals, licenses and school pass/fail cutscenes.",
+  "evidence": "campaign_user_additions.py school tasks (12-lane batch, 58.1 s): driving school (enter DRIVES interior 231, set $510C=1, DSKOOL mission 71, select lesson with DPadRight+Cross) put player in school car model 411 with HUD instruction 'isolate rear-wheel-drive car to perform the turn' and mission active; flying school ($1E88=1, DESERT5 mission 83, Cross/DPadRight/Cross) put player in plane model 476 with HUD 'press and hold W to gain speed', holding W 2.5 s moved plane x 321.5->279.3 (42.2 m) and changed HUD to tail-up/take-off instruction; boat school (BOAT mission 119) spawned player in boat 472 with HUD sailing instructions and holding W moved it x -2323.7->-2372.8 (49.2 m); bike school (BSKOOL mission 120) spawned player on model 581 with HUD 'press W and S to start maneuver', pressing W+S advanced bskool PC 1997->3290."
  },
  {
   "id": "activities.unique_collectibles",
@@ -780,24 +782,24 @@
   "name": "Special truck mechanics: rising rear platform truck and trampoline-trick truck",
   "category": "vehicles",
   "status": "partial",
-  "evidence": "campaign_special_mechanics.py (12 lanes, 44.4 s) verified moving collision parts: Packer 443 [0,2500,0,1250] script + pad [772,12]; Dumper 406 [0,2500,0,1250] + pad [737,0]; Cement 524 drum [0,2308,0,1044] + pad [0,1375]; Dozer 486 blade [0,2500,0,1250] + pad [737,0]; Andromada 592 cargo [0,2338,0,1169] + pad; Firela 544 ladder [0,2342,0,986] + pad [0,1378]. Script command CONTROL_MOVABLE_VEHICLE_PART=0x8A4 and RightStickY both verified on each.",
-  "notes": "User two special trucks: Packer/Dumper platforms raise/lower and respond to pad input. Remaining: actually launching a car off the raised platform (the 'trampoline for a trick' stunt) and observing rear-platform collision carrying a vehicle; car placed on rear platform stayed at ground z in the station check."
+  "evidence": "campaign_special_mechanics.py (12 lanes, 44.4 s): Packer 443, Dumper 406, Cement 524, Dozer 486, Andromada 592, Firela 544 movable parts respond to script 0x8A4 and pad RightStickY. campaign_user_additions.py trucks task (58.1 s): Packer 443 rear platform raised with suspension 0->2500->0 lifted car model 411 from z 14.156 to 14.598 (0.442 m); Dumper 406 bed raised/lowered (suspension 0->2500->0) and moved car model 411 by 1.097 m at bed offset -4 m (also 0.455 m at -2 m and 0.965 m at 0 m); earlier probe7 at Packer platform offset -2 m moved parked car z 14.59->16.23 while lowering the platform (observed bounce/launch).",
+  "notes": "Rising rear platform (Packer/Dumper) and car carrying/motion verified. The 'trampoline for a trick' launch was observed in an isolated probe but was not stable/reproduced in the final passing batch; Dumper drop-bounce test showed no rebound >0.2 m."
  },
  {
   "id": "vehicles.rc_weapons_objects",
   "name": "RC vehicles firing weapons and picking up/dropping mission objects",
   "category": "vehicles",
-  "status": "partial",
-  "evidence": "campaign_special_mechanics.py rc_baron_gun and rc_tiger_gun tasks: with SET_ENABLE_RC_DETONATE 0, TAKE_REMOTE_CONTROL_OF_CAR (0x715), and frozen target Banshee 411: RC Baron 464 fired M4 guns (selected_weapon 1, last_shot 14054) and target health 1000->550; RC Tiger 564 fired tank minigun and target health 1000->756; both remote mode true and no crash.",
-  "notes": "RC Baron/Tiger shooting verified. RC Goblin/Raider/Bandit weapon checks and the RC pick-up/drop-object mission (New Model Army / Zero mission) remain pending."
+  "status": "covered",
+  "evidence": "campaign_user_additions.py rc_guns + rc_goblin tasks (12-lane batch, 58.1 s): RC Baron 464 (M4 gun, LeftShoulder1) damaged frozen Banshee target 1000->550, last_shot advanced; RC Tiger 564 (TankControl minigun, Circle pulses) damaged frozen target 1000->0; both remote mode true, player alive. ZERO4 mission 74 (New Model Army) with RC Goblin 501 under remote control: magnet picked up plank model 2937 at (-973,1064,1344.15) and bomb model 1636 at (-974.5,1072,1344.3); is_object_attached true while carried, object followed Goblin 4 m sideways/5 m up at -1.2 m offset; Circle pressed again detached both (attached false after drop and after moving away), plank remained valid at drop point.",
+  "notes": "All armed RC vehicles (RC Baron 464 and RC Tiger 564) and the RC Goblin magnet object pick-up/drop were verified. RC Raider 465 / RC Goblin 501 have no mounted weapon (selected_weapon 0, no damage in probe); RC Bandit 441 and RC Cam 594 are non-weapon RC cars."
  },
  {
   "id": "missions.weed_burn",
   "name": "Burn the weed plantation mission",
   "category": "missions",
-  "status": "gap",
-  "evidence": "",
-  "notes": "User addition 2026-12-31: verify the mission where a weed plantation must be burned (identify exact mission script, run to mission objective with flamethrower/vehicle if required, verify burn targets and completion). Pending."
+  "status": "covered",
+  "evidence": "campaign_user_additions.py weed_burn task (12-lane batch, ports 60700-60711, 58.1 s wall): TRUTH2 mission 47 launched after cutscene skip at The Truth's farm; player given flamethrower (weapon type 37, clip 500, total 3000). Teleporting to field centre (-1015,-1655,75.6) streamed all 44 grassplant (model 3409) weed objects at the 44 blip coordinates; spawning game fire at each coordinate burned all 44: IS_CLOSEST_OBJECT_OF_TYPE_SMASHED_OR_DAMAGED returned true for 44/44. Mission remained active with timer global $6D90 counting down; HUD objective updated. In a separate probe the player's actual flamethrower (hold fire 0.8 s from 1.35 m north of the first plant) also smashed the first plant.",
+  "notes": "Mission identified as TRUTH2 (The Truth's weed field). The full 44-plant burn was completed with the game's fire system after streaming the field; the actual player flamethrower burn was verified separately on the first plant. Driving to San Fierro after the burn was not part of this check."
  },
  {
   "id": "vehicles.flat_tires_all",

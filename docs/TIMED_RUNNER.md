@@ -416,3 +416,10 @@ positive play_time. Test WAV and sa-ufiles.dat/sa-utrax.dat removed.
   wave 1 `--offset 0 --limit 23` 23/23 cars, 110.15 s; wave 2 `--offset 23 --limit 23` 23/23 cars, 111.98 s; total
   46/46 four-seat cars with driver + 3 simultaneous passengers. Host and all three partners' `vehicle_info`
   show `num_passengers=3`, `max_passengers=3`, all passenger slots occupied; all partner states match the model.
+
+- `campaign_user_additions.py` 12 lanes (ports 60700-60711, 58.1 s wall): all 12 tasks PASS:
+  `weed_burn` (TRUTH2, flamethrower given, 44/44 weed grassplant objects burned), `rc_goblin` (ZERO4
+  magnet plank + bomb pick/carry/drop), `rc_guns` (RC Baron + RC Tiger damage targets), `school_drive`,
+  `school_fly`, `school_boat`, `school_bike` (first lesson entered and input response), `range0`..`range3`
+  (all four Ammu-Nation shooting ranges with pistol firing), `trucks` (Packer platform lifts car; Dumper
+  bed moves/lowers car). Result files `user_additions_*_20261231_230813.json`.

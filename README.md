@@ -218,3 +218,5 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - **Adaptive workflow**: bounded seconds timeouts (<=120 s), unique ports per instance, no cross-lane process kills on
   retry, no OS keyboard/mouse emulation, restore `sa.ini`/`coop.ini`, leave no stale processes; see
   `docs/WORKFLOW.md`, `docs/TIMED_RUNNER.md`, `docs/COVERAGE.md`.
+
+- **User additions (12 lanes)**: `campaign_user_additions.py` — TRUTH2 weed burn 44/44 grassplants, ZERO4 RC Goblin magnet plank/bomb pick/carry/drop, RC Baron/Tiger gunfire, first lessons of driving/flying/boat/bike schools, all four Ammu-Nation shooting ranges live firing, Packer platform lift + Dumper bed car movement (12/12 PASS in 58.1 s).

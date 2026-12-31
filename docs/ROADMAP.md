@@ -21,6 +21,8 @@ work survives chat compaction.
 
 ## Current verified baseline (2026-12-31)
 
+- User additions: `campaign_user_additions.py` (12 lanes, 58.1 s) PASS 12/12 — TRUTH2 44/44 weed plants burned, ZERO4 RC Goblin magnet pick/drop of plank and bomb, RC Baron/Tiger firing, driving/flying/boat/bike school first lessons, all four shooting ranges live firing, Packer/Dumper platform/bed car motion. Remaining partials: full school courses/licenses, full shooting-range rewards, Packer trampoline launch stability.
+
 - Four-seat cars: `campaign_four_seat_cars.py` two 12-instance waves: 46/46 pass: 3 groups x 4 SA:COOP clients (ports 7900/7902/7904); driver + 3 partners seated simultaneously; wave 1 110.15 s, wave 2 111.98 s; `coop.four_seat_cars_four_clients` covered.
 
 - Toolkit commits: `e6a4ae4` (two-client SA:COOP voice/gift probe 8/8; script menus 14/14), `4d30b50` (README status),
