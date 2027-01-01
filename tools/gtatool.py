@@ -101,6 +101,7 @@ class ScriptBuilder:
 # Win32 injector / process launcher
 # ---------------------------------------------------------------------------
 _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+_user32 = ctypes.windll.user32
 _ntdll = ctypes.WinDLL("ntdll")
 _kernel32.CreateProcessW.argtypes = [wt.LPCWSTR, wt.LPWSTR, ctypes.c_void_p, ctypes.c_void_p, wt.BOOL, wt.DWORD, ctypes.c_void_p, wt.LPCWSTR, ctypes.c_void_p, ctypes.c_void_p]
 _kernel32.CreateProcessW.restype = wt.BOOL
@@ -406,6 +407,19 @@ def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = D
                     if window_pos is not None:
                         try:
                             c.request("window_pos", x=int(window_pos[0]), y=int(window_pos[1]))
+                        except Exception:
+                            pass
+                    elif os.environ.get("GTA_TOOLKIT_WINDOW_SLOT") is not None:
+                        try:
+                            slot = int(os.environ.get("GTA_TOOLKIT_WINDOW_SLOT", "0"))
+                            sw = int(_user32.GetSystemMetrics(0) or 1920)
+                            sh = int(_user32.GetSystemMetrics(1) or 1080)
+                            cols = 4
+                            ww = max(320, min(480, sw // cols))
+                            hh = max(240, min(360, sh // 3))
+                            wx = (slot % cols) * ww
+                            wy = (slot // cols) * hh
+                            c.request("window_pos", x=wx, y=wy, w=ww, h=hh)
                         except Exception:
                             pass
                     return pid, port

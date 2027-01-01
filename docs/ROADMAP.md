@@ -542,3 +542,7 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 - New natives: script_code, melee_state; script dumps in scratch/script_dumps.
 - HARD RULES added to root/toolkit AGENTS/CLAUDE, WORKFLOW, PARALLEL_RULES, ROADMAP, README, TIMED_RUNNER, PROGRESS and active goal: strict 12-way diverse lanes, script-driven synthesis never guessing/brute force.
 - Remaining gaps: activities.burglary, missions.natural, cutscenes.failed_completed.
+
+## LITERAL VISIBLE 12-WINDOW RULE — user clarification 2027-01-01 (persistent, HARD)
+
+The user must literally see 12 concurrent, visibly separate game windows during every multi-area batch, and the chat must show work across 12 distinct areas (never one repeated task). `parallel_batch.py` now (a) REQUIRES 12 lanes and rejects duplicate top-level task-area prefixes unless `--allow-same-area --reason` documents a genuinely monotonous field with no other testable area, and (b) assigns `GTA_TOOLKIT_WINDOW_SLOT=0..11`; `gtatool.launch` tiles each window in a 4x3 grid via `window_pos`. Every batch plan must list 12 distinct areas/prefixes; no single-area cycles, no serial repeated attempts on one mechanic. If one area needs follow-up it is one lane among 11 unrelated areas.

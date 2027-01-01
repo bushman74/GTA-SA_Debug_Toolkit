@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--allow-single", action="store_true", help="explicit reason required in --reason for inherently single-client/exclusive run; normal batches must launch 12")
     ap.add_argument("--reason", default="", help="why fewer than 2 lanes are used / why a shard repeats")
     ap.add_argument("--allow-shards", action="store_true", help="allow duplicate base task for explicit sharded batches")
+    ap.add_argument("--allow-same-area", action="store_true", help="allow duplicate top-level area prefix only when field is monotonous/unavoidable; requires --reason")
     args = ap.parse_args()
 
     tasks = [t.strip() for t in args.tasks.split(",") if t.strip()]
@@ -63,6 +64,13 @@ def main():
         raise SystemExit("--allow-single requires a non-empty --reason")
     if len(set(tasks)) != len(tasks) and not args.allow_shards:
         raise SystemExit("duplicate tasks: use distinct activities or --allow-shards for explicit sharded groups")
+    fams = {}
+    for t in tasks:
+        fam = t.split("_", 1)[0]
+        fams.setdefault(fam, []).append(t)
+    dups = {k: v for k, v in fams.items() if len(v) > 1}
+    if dups and not (args.allow_same_area and args.reason.strip()):
+        raise SystemExit(f"duplicate area families {dups}: use 12 distinct areas/prefixes per batch; only override with --allow-same-area --reason for genuinely monotonous fields")
     script = Path(args.script)
     if not script.exists():
         raise SystemExit(f"script not found: {script}")
@@ -85,8 +93,9 @@ def main():
                          ("CrashReportShown", "CrashReportShown="), ("MenuStyle", "MenuStyle=0")]:
                 t = re.sub(rf"(?m)^{k}=.*$", v, t)
             sa.write_text(t, encoding="utf-8")
-        env = dict(os.environ, GTA_TOOLKIT_RENDERER="opengl", GTA_TOOLKIT_SKIP_ROADSIGN="1")
+        base_env = dict(os.environ, GTA_TOOLKIT_RENDERER="opengl", GTA_TOOLKIT_SKIP_ROADSIGN="1")
         for i, task in enumerate(tasks):
+            env = dict(base_env, GTA_TOOLKIT_WINDOW_SLOT=str(i))
             log = rt / f"lane_{i}_{task}_{stamp}.log"
             lf = log.open("w", encoding="utf-8"); logs.append(lf)
             cmd = [sys.executable, str(script), "--task", task, "--port", str(args.base_port + i),
@@ -108,7 +117,7 @@ def main():
             wt.write(json.dumps(rec, ensure_ascii=False) + "\n"); wt.flush()
             results.append(rec)
             print(json.dumps({"task": task, "exit": p.returncode, "last": last[:500]}, ensure_ascii=False)[:900], flush=True)
-        print(json.dumps({"worktable": str(worktable), "lanes": len(tasks), "elapsed_s": round(time.time() - t0, 1)}, ensure_ascii=False))
+        print(json.dumps({"worktable": str(worktable), "lanes": len(tasks), "areas": sorted(fams), "tiled_windows": True, "elapsed_s": round(time.time() - t0, 1)}, ensure_ascii=False))
         return 0 if all(r["exit"] == 0 for r in results) else 1
     finally:
         for _, p, _ in procs:
