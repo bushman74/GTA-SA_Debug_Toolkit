@@ -864,5 +864,13 @@
   "status": "covered",
   "evidence": "User request 2027-01-01; campaign_mechanics_mix.py batch36 hotdog_diag4: brain_list food_vendor index17/streamed32/model1341; load_streamed_script(32) + start_brain(model1341) -> active script fodvend, cart model1341 at (2491.36,-1666.86,14.3464); teleport to cart local offset (1,0,0) -> health 50->100 (+50), money 100->99 ($1), hotdog vendor eat triggered. Script disasm FODVEND/HOTDOGV: VEND_EAT1_P/VENDING anim, stat245+10, 27s cooldown.",
   "notes": "Street food hotdog vendor purchase verified: proximity at cart offset (1,0,0) auto-eats +50 health for $1 under active FODVEND brain; Cluckin' Bell (FDCHICK) separately verified."
+ },
+ {
+  "id": "vehicles.nitro",
+  "name": "Vehicle nitrous installation and activation",
+  "category": "vehicles",
+  "status": "covered",
+  "notes": "Small/large/double nitrous bottle installation, boost counts, activation by vehicle fire button/keyboard LCTRL, state consumption and speed increase verified; visual exhaust-flame/audio presentation not separately inspected.",
+  "evidence": "campaign_mechanics_mix.py batches 87-88: vehicle_extra now exposes CAutomobile.m_fTyreTemp, CVehicle.m_nNitroBoosts, hFlagsLocal/HF_NOS_INSTALLED. Banshee 429 spawn+driver warp: vehicle_nitro NitrousControl(1) sets nitro_boosts 0->1, hflags 2097152->2621440, nos_installed true, tyre_temp 1.0. ButtonCircle + accelerate activation: boosts 1->0, tyre_temp ->-0.2302 while nos_installed true; LCTRL also activates (1->0, tyre -0.199); no input keeps boosts1/tyre1.0. AddVehicleUpgrade: 1009 small -> boosts2 + upgrade slot1009, 1008 large -> boosts5, 1010 double -> boosts10, nos_installed true. Upgraded activation consumes 2->1/5->4/10->9 with tyre_temp<0. Speed test on tarmac: accelerate only 0.070, then ButtonCircle nitro 0.735 (10x) with boost consumed."
  }
 ]

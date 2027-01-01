@@ -2761,9 +2761,15 @@ std::string HandleCommand(const std::string& request) {
         float height = 0.0f; bool haveHeight = false;
         int offH = FieldOffset("CAutomobile", "m_fHeightAboveRoad", 2700);
         if (offH >= 0) { height = ReadAt<float>(v + (uintptr_t)offH); haveHeight = true; }
+        int offT = FieldOffset("CAutomobile", "m_fTyreTemp", 2712);
+        float tyreTemp = offT >= 0 ? ReadAt<float>(v + (uintptr_t)offT) : 0.0f;
+        uint32_t hflags = ReadAt<uint32_t>(v + (uintptr_t)FieldOffset("CVehicle", "hFlagsLocal", 1200));
+        int nitroBoosts = (int)ReadAt<int8_t>(v + (uintptr_t)FieldOffset("CVehicle", "m_nNitroBoosts", 1510));
         int model = FieldInt((void*)v, "CEntity", "m_nModelIndex", 46) & 0xFFFF;
         std::ostringstream o;
-        o << "{\"ok\":true,\"model\":" << model << ",\"height_above_road\":" << (haveHeight ? JsonNum(height) : "null") << "}";
+        o << "{\"ok\":true,\"model\":" << model << ",\"height_above_road\":" << (haveHeight ? JsonNum(height) : "null")
+          << ",\"tyre_temp\":" << JsonNum(tyreTemp) << ",\"nitro_boosts\":" << nitroBoosts
+          << ",\"hflags\":" << hflags << ",\"nos_installed\":" << ((hflags & 524288u) ? "true" : "false") << "}";
         return o.str();
     }
     if (cmd == "prostitute_solicit") {

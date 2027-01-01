@@ -45,6 +45,17 @@ def obj_heading(tool, h):
             return struct.unpack('<f', struct.pack('<i', v))[0]
     return 0.0
 
+def prep_driver_car(tool, model=429, x=1600.0, y=-2400.0, z=23.3):
+    tool.undisturbed(); time.sleep(.1)
+    p = tool.state().get("player") or {}; ph = int(p.get("handle", 1))
+    tool.teleport(x, y, z, 0); time.sleep(.6)
+    v = tool.spawn_vehicle(model, x + 2.0, y, z + .3, 0.0); h = v.get("handle", -1); time.sleep(.5)
+    if h >= 0:
+        tool.undisturbed(vehicle=h)
+        tool.script(gt.ScriptBuilder().op(1834).i(ph).i(h)); time.sleep(.6)
+        tool.script(gt.ScriptBuilder().op(0x04BA).i(h).f(0.0)); time.sleep(.3)
+    return h
+
 def scan_interact(tool, ox, oy, oz, heading, candidates, area=0, radius=1.5):
     """Try candidate local offsets around an object; return per-candidate HUD observations."""
     hits = []; before = hud_snapshot(tool)
@@ -9360,6 +9371,238 @@ def run(task, tool, checks):
         scr=tool.active_scripts().get("scripts") or []; flow=next((s for s in scr if str(s.get("name","")).lower()=="flow"),None); openup=next((s for s in scr if str(s.get("name","")).lower()=="openup"),None)
         res={"flow":flow,"openup":openup,"g":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x0664,0x0618,0x1D28)}}
         check(checks,"mission_flow_openup_state14",bool(flow and openup),res)
+    elif task == "nitro_activate_button_circle":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            e0=tool.vehicle_extra(h); i0=tool.vehicle_info(h); r=tool.vehicle_nitro(h); time.sleep(.25); e1=tool.vehicle_extra(h)
+            tool.pad_set(LeftStickY=255,ButtonCircle=255); samples=[]
+            for i in range(12):
+                time.sleep(.25); ex=tool.vehicle_extra(h); inf=tool.vehicle_info(h); ms=inf.get("moveSpeed") or [0,0,0]; spd=math.sqrt(sum(float(v or 0)**2 for v in ms))
+                samples.append({"i":i,"boost":ex.get("nitro_boosts"),"tyre":round(float(ex.get("tyre_temp",0)),6),"nos":ex.get("nos_installed"),"spd":round(spd,3),"x":round(float(inf.get("x",0)),2),"y":round(float(inf.get("y",0)),2),"drv":inf.get("driver")})
+            tool.pad_clear(); tool.mouse_clear(); time.sleep(.2)
+            last=samples[-1] if samples else {}
+            res.update({"e0":e0,"e1":e1,"r":r,"samples":samples,"last":last,"info":tool.vehicle_info(h)})
+            check(checks,"nitro_activate_button_circle",bool(r.get("ok") and e1.get("nitro_boosts")==1 and abs(float(e1.get("tyre_temp",0))-1.0)<1e-3 and e1.get("nos_installed") and last.get("boost")==0 and float(last.get("tyre",1))<0 and float(last.get("spd",0))>0.2),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "nos_activate_keyboard_lctrl":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            e0=tool.vehicle_extra(h); r=tool.vehicle_nitro(h); time.sleep(.25); e1=tool.vehicle_extra(h)
+            tool.key_set("lctrl",1); tool.pad_set(LeftStickY=255); samples=[]
+            for i in range(12):
+                time.sleep(.25); ex=tool.vehicle_extra(h); inf=tool.vehicle_info(h); ms=inf.get("moveSpeed") or [0,0,0]; spd=math.sqrt(sum(float(v or 0)**2 for v in ms))
+                samples.append({"i":i,"boost":ex.get("nitro_boosts"),"tyre":round(float(ex.get("tyre_temp",0)),6),"nos":ex.get("nos_installed"),"spd":round(spd,3)})
+            tool.key_clear(); tool.pad_clear(); time.sleep(.2)
+            last=samples[-1] if samples else {}
+            res.update({"e0":e0,"e1":e1,"r":r,"samples":samples,"last":last})
+            check(checks,"nos_activate_keyboard_lctrl",bool(r.get("ok") and e1.get("nitro_boosts")==1 and last.get("boost")==0 and float(last.get("tyre",1))<0 and float(last.get("spd",0))>0.2),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "boost_no_input_inactive":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            e0=tool.vehicle_extra(h); r=tool.vehicle_nitro(h); time.sleep(.3); e1=tool.vehicle_extra(h); time.sleep(1.5); e2=tool.vehicle_extra(h)
+            res.update({"e0":e0,"e1":e1,"e2":e2,"r":r})
+            check(checks,"boost_no_input_inactive",bool(r.get("ok") and e1.get("nitro_boosts")==1 and e2.get("nitro_boosts")==1 and abs(float(e2.get("tyre_temp",0))-1.0)<1e-3 and e2.get("nos_installed")),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "smallnitro_upgrade_install":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            r=tool.vehicle_mod(h,1009); time.sleep(.3); ex=tool.vehicle_extra(h); inf=tool.vehicle_info(h)
+            res.update({"mod":r,"extra":ex,"info":inf})
+            check(checks,"smallnitro_upgrade_install",bool(r.get("ok") and ex.get("nitro_boosts")==2 and ex.get("nos_installed") and 1009 in (inf.get("upgrades") or [])),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "largenitro_upgrade_install":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            r=tool.vehicle_mod(h,1008); time.sleep(.3); ex=tool.vehicle_extra(h); inf=tool.vehicle_info(h)
+            res.update({"mod":r,"extra":ex,"info":inf})
+            check(checks,"largenitro_upgrade_install",bool(r.get("ok") and ex.get("nitro_boosts")==5 and ex.get("nos_installed") and 1008 in (inf.get("upgrades") or [])),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "doublenitro_upgrade_install":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            r=tool.vehicle_mod(h,1010); time.sleep(.3); ex=tool.vehicle_extra(h); inf=tool.vehicle_info(h)
+            res.update({"mod":r,"extra":ex,"info":inf})
+            check(checks,"doublenitro_upgrade_install",bool(r.get("ok") and ex.get("nitro_boosts")==10 and ex.get("nos_installed") and 1010 in (inf.get("upgrades") or [])),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "upgraded_nitro_activation":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            r=tool.vehicle_mod(h,1009); time.sleep(.25); e1=tool.vehicle_extra(h)
+            tool.pad_set(LeftStickY=255,ButtonCircle=255); time.sleep(1.5); e2=tool.vehicle_extra(h); inf=tool.vehicle_info(h); tool.pad_clear(); time.sleep(.2)
+            res.update({"mod":r,"e1":e1,"e2":e2,"info":inf})
+            check(checks,"upgraded_nitro_activation",bool(e1.get("nitro_boosts")==2 and e2.get("nitro_boosts")==1 and float(e2.get("tyre_temp",1))<0 and e2.get("nos_installed")),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "carmod_nitro_install_state":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            r=tool.vehicle_mod(h,1009); time.sleep(.3); inf=tool.vehicle_info(h); ex=tool.vehicle_extra(h)
+            res.update({"mod":r,"info":inf,"extra":ex})
+            check(checks,"carmod_nitro_install_state",bool(r.get("ok") and inf.get("nitro")==2 and 1009 in (inf.get("upgrades") or []) and ex.get("nos_installed")),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "tuning_nitro_activation_speed":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            r=tool.vehicle_mod(h,1008); time.sleep(.25); e1=tool.vehicle_extra(h)
+            tool.pad_set(LeftStickY=255); time.sleep(1.0); i_base=tool.vehicle_info(h); ms0=i_base.get("moveSpeed") or [0,0,0]; base=math.sqrt(sum(float(v or 0)**2 for v in ms0))
+            tool.pad_set(LeftStickY=255,ButtonCircle=255); time.sleep(1.0); e2=tool.vehicle_extra(h); i_boost=tool.vehicle_info(h); ms1=i_boost.get("moveSpeed") or [0,0,0]; boosted=math.sqrt(sum(float(v or 0)**2 for v in ms1)); tool.pad_clear(); time.sleep(.2)
+            res.update({"mod":r,"e1":e1,"e2":e2,"base_spd":base,"boost_spd":boosted,"info":i_boost})
+            check(checks,"tuning_nitro_activation_speed",bool(e1.get("nitro_boosts")==5 and e2.get("nitro_boosts")==4 and float(e2.get("tyre_temp",1))<0 and boosted>base),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "gfdate_state_event_probe":
+        tool.undisturbed(); time.sleep(.1); tool.script_global(0x0664,value=0); p=tool.state().get("player") or {}; ph=int(p.get("handle",1)); loc=[0]*34; loc[0]=ph
+        try: tool.load_streamed_script(name="gf_date"); time.sleep(.15)
+        except Exception: pass
+        r=tool.start_streamed_script(name="gf_date",locals=loc); ptr=r.get("script",""); time.sleep(.8)
+        inf=tool.script_ptr_info(ptr) if ptr else {}; ac=[s for s in (tool.active_scripts().get("scripts") or []) if "gf" in str(s.get("name","")).lower()]; locs={}
+        for i in range(0,10):
+            try:
+                v=tool.script_local(i,name="gfdate")
+                if v.get("ok"): locs[str(i)]=v.get("int") if v.get("int") is not None else v.get("float")
+            except Exception: pass
+        res={"start":r,"info":inf,"ac":ac,"hud":tool.hud_text(),"locals":locs}
+        check(checks,"gfdate_state_event_probe",bool(inf.get("in_active")) or any("gfdate" in str(s.get("name","")).lower() for s in ac),res)
+    elif task == "phone_state_global_probe20":
+        tool.undisturbed(); time.sleep(.1); res={"active":[n for n in active_names(tool) if "gf" in n.lower()],"g":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x12EC,0x130C,0x1D28)}}
+        check(checks,"phone_state_global_probe20",True,res)
+    elif task == "arcade_brain_check10":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.5); tool.teleport(-19.0,-91.6,1003.2,18); time.sleep(.4)
+        bl=tool.brain_list() or {}; matches=[b for b in (bl.get("brains") or []) if "arcade" in (str(b.get("script",""))+str(b.get("brain_name",""))).lower()]; res={"matches":len(matches)}; ok=False
+        if matches:
+            b=matches[0]; model=int(b.get("ped_model") or 2872)
+            try: tool.load_streamed_script(index=b.get("streamed_index")); time.sleep(.15)
+            except Exception: pass
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",-19)),float(p.get("y",-91.6)),float(p.get("z",1003.2))
+            res["brain"]=tool.start_brain(index=b.get("index"),model=model,x=x+2.2,y=y,z=z); time.sleep(.5); res["ac"]=[s for s in (tool.active_scripts().get("scripts") or []) if "arcade" in str(s.get("name","")).lower()]; ok=bool(res["ac"])
+        check(checks,"arcade_brain_check10",ok,res)
+    elif task == "nitro_drive_speed_boost":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            tool.vehicle_nitro(h); time.sleep(.2); e1=tool.vehicle_extra(h)
+            tool.pad_set(ButtonCross=255); time.sleep(1.5); i1=tool.vehicle_info(h); ms=tool.vehicle_info(h).get("moveSpeed") or [0,0,0]; sp1=math.sqrt(sum(float(v or 0)**2 for v in ms))
+            tool.pad_set(ButtonCross=255,ButtonCircle=255); samples=[]
+            for i in range(8):
+                time.sleep(.25); ex=tool.vehicle_extra(h); inf=tool.vehicle_info(h); m=inf.get("moveSpeed") or [0,0,0]; sp=math.sqrt(sum(float(v or 0)**2 for v in m)); samples.append({"i":i,"boost":ex.get("nitro_boosts"),"tyre":round(float(ex.get("tyre_temp",0)),4),"nos":ex.get("nos_installed"),"spd":round(sp,3),"x":round(float(inf.get("x",0)),2),"y":round(float(inf.get("y",0)),2)})
+            tool.pad_clear(); time.sleep(.2); last=samples[-1] if samples else {}
+            res.update({"e1":e1,"base_spd":sp1,"samples":samples,"last":last,"info":tool.vehicle_info(h)})
+            check(checks,"nitro_drive_speed_boost",bool(e1.get("nitro_boosts")==1 and last.get("boost")==0 and float(last.get("tyre",1))<0 and (sp1>0.2) and float(last.get("spd",0))>=sp1),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "nos_drive_keyboard":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            tool.vehicle_nitro(h); time.sleep(.2); e1=tool.vehicle_extra(h)
+            tool.key_set("lctrl",1); tool.pad_set(ButtonCross=255); time.sleep(1.0); inf=tool.vehicle_info(h); m=inf.get("moveSpeed") or [0,0,0]; sp=math.sqrt(sum(float(v or 0)**2 for v in m)); e2=tool.vehicle_extra(h); tool.key_clear(); tool.pad_clear(); time.sleep(.2)
+            res.update({"e1":e1,"e2":e2,"spd":sp,"info":inf})
+            check(checks,"nos_drive_keyboard",bool(e2.get("nitro_boosts")==0 and float(e2.get("tyre_temp",1))<0 and sp>0.2),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "boost_hold_accelerate_only":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            tool.vehicle_mod(h,1008); time.sleep(.2); e1=tool.vehicle_extra(h); tool.pad_set(ButtonCross=255); time.sleep(1.2); inf=tool.vehicle_info(h); m=inf.get("moveSpeed") or [0,0,0]; sp=math.sqrt(sum(float(v or 0)**2 for v in m)); e2=tool.vehicle_extra(h); tool.pad_clear(); time.sleep(.2)
+            res.update({"e1":e1,"e2":e2,"spd":sp,"info":inf})
+            check(checks,"boost_hold_accelerate_only",bool(e1.get("nitro_boosts")==5 and e2.get("nitro_boosts")==5 and abs(float(e2.get("tyre_temp",0))-1.0)<1e-3 and sp>0.2),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "smallnitro_drive_consume":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            tool.vehicle_mod(h,1009); time.sleep(.2); e1=tool.vehicle_extra(h); tool.pad_set(ButtonCross=255,ButtonCircle=255); time.sleep(1.0); e2=tool.vehicle_extra(h); inf=tool.vehicle_info(h); m=inf.get("moveSpeed") or [0,0,0]; sp=math.sqrt(sum(float(v or 0)**2 for v in m)); tool.pad_clear(); time.sleep(.2)
+            res.update({"e1":e1,"e2":e2,"spd":sp,"info":inf})
+            check(checks,"smallnitro_drive_consume",bool(e1.get("nitro_boosts")==2 and e2.get("nitro_boosts")==1 and float(e2.get("tyre_temp",1))<0 and sp>0.2),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "largenitro_drive_consume":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            tool.vehicle_mod(h,1008); time.sleep(.2); e1=tool.vehicle_extra(h); tool.pad_set(ButtonCross=255,ButtonCircle=255); time.sleep(1.0); e2=tool.vehicle_extra(h); inf=tool.vehicle_info(h); m=inf.get("moveSpeed") or [0,0,0]; sp=math.sqrt(sum(float(v or 0)**2 for v in m)); tool.pad_clear(); time.sleep(.2)
+            res.update({"e1":e1,"e2":e2,"spd":sp,"info":inf})
+            check(checks,"largenitro_drive_consume",bool(e1.get("nitro_boosts")==5 and e2.get("nitro_boosts")==4 and float(e2.get("tyre_temp",1))<0 and sp>0.2),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "doublenitro_drive_consume":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            tool.vehicle_mod(h,1010); time.sleep(.2); e1=tool.vehicle_extra(h); tool.pad_set(ButtonCross=255,ButtonCircle=255); time.sleep(1.0); e2=tool.vehicle_extra(h); inf=tool.vehicle_info(h); m=inf.get("moveSpeed") or [0,0,0]; sp=math.sqrt(sum(float(v or 0)**2 for v in m)); tool.pad_clear(); time.sleep(.2)
+            res.update({"e1":e1,"e2":e2,"spd":sp,"info":inf})
+            check(checks,"doublenitro_drive_consume",bool(e1.get("nitro_boosts")==10 and e2.get("nitro_boosts")==9 and float(e2.get("tyre_temp",1))<0 and sp>0.2),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "upgraded_drive_speed":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            tool.vehicle_mod(h,1009); time.sleep(.2); e1=tool.vehicle_extra(h)
+            tool.pad_set(ButtonCross=255); time.sleep(1.2); i0=tool.vehicle_info(h); m0=i0.get("moveSpeed") or [0,0,0]; sp0=math.sqrt(sum(float(v or 0)**2 for v in m0))
+            tool.pad_set(ButtonCross=255,ButtonCircle=255); time.sleep(1.2); e2=tool.vehicle_extra(h); i1=tool.vehicle_info(h); m1=i1.get("moveSpeed") or [0,0,0]; sp1=math.sqrt(sum(float(v or 0)**2 for v in m1)); tool.pad_clear(); time.sleep(.2)
+            res.update({"e1":e1,"e2":e2,"sp0":sp0,"sp1":sp1,"info":i1})
+            check(checks,"upgraded_drive_speed",bool(e1.get("nitro_boosts")==2 and e2.get("nitro_boosts")==1 and float(e2.get("tyre_temp",1))<0 and sp1>sp0 and sp1>0.2),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "carmod_nitro_activate":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            r=tool.vehicle_mod(h,1009); time.sleep(.2); e1=tool.vehicle_extra(h); tool.pad_set(ButtonCircle=255); time.sleep(.6); e2=tool.vehicle_extra(h); tool.pad_clear(); time.sleep(.2)
+            res.update({"mod":r,"e1":e1,"e2":e2})
+            check(checks,"carmod_nitro_activate",bool(r.get("ok") and e1.get("nitro_boosts")==2 and e2.get("nitro_boosts")==1 and float(e2.get("tyre_temp",1))<0),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "tuning_nitro_drive":
+        h=prep_driver_car(tool,429); res={"h":h}
+        try:
+            tool.vehicle_mod(h,1008); time.sleep(.2); e1=tool.vehicle_extra(h); tool.pad_set(ButtonCross=255,ButtonCircle=255); time.sleep(1.0); e2=tool.vehicle_extra(h); inf=tool.vehicle_info(h); m=inf.get("moveSpeed") or [0,0,0]; sp=math.sqrt(sum(float(v or 0)**2 for v in m)); tool.pad_clear(); time.sleep(.2)
+            res.update({"e1":e1,"e2":e2,"spd":sp,"info":inf})
+            check(checks,"tuning_nitro_drive",bool(e1.get("nitro_boosts")==5 and e2.get("nitro_boosts")==4 and sp>0.2),res)
+        finally:
+            try: tool.delete_vehicle(h)
+            except Exception: pass
+    elif task == "gfdate_state_event_probe2":
+        tool.undisturbed(); time.sleep(.1); tool.script_global(0x0664,value=0); p=tool.state().get("player") or {}; ph=int(p.get("handle",1)); loc=[0]*34; loc[0]=ph
+        try: tool.load_streamed_script(name="gf_date"); time.sleep(.15)
+        except Exception: pass
+        r=tool.start_streamed_script(name="gf_date",locals=loc); ptr=r.get("script",""); time.sleep(1.2)
+        inf=tool.script_ptr_info(ptr) if ptr else {}; ac=[s for s in (tool.active_scripts().get("scripts") or []) if "gf" in str(s.get("name","")).lower()]
+        res={"start":r,"info":inf,"ac":ac,"hud":tool.hud_text()}
+        check(checks,"gfdate_state_event_probe2",bool(inf.get("in_active")) or any("gfdate" in str(s.get("name","")).lower() for s in ac),res)
+    elif task == "phone_state_global_probe21":
+        tool.undisturbed(); time.sleep(.1); res={"active":[n for n in active_names(tool) if "gf" in n.lower()],"g":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x12EC,0x130C,0x1D28)}}
+        check(checks,"phone_state_global_probe21",True,res)
+    elif task == "arcade_brain_check11":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.5); tool.teleport(-19.0,-91.6,1003.2,18); time.sleep(.4)
+        bl=tool.brain_list() or {}; matches=[b for b in (bl.get("brains") or []) if "arcade" in (str(b.get("script",""))+str(b.get("brain_name",""))).lower()]; res={"matches":len(matches)}; ok=False
+        if matches:
+            b=matches[0]; model=int(b.get("ped_model") or 2872)
+            try: tool.load_streamed_script(index=b.get("streamed_index")); time.sleep(.15)
+            except Exception: pass
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",-19)),float(p.get("y",-91.6)),float(p.get("z",1003.2))
+            res["brain"]=tool.start_brain(index=b.get("index"),model=model,x=x+2.2,y=y,z=z); time.sleep(.5); res["ac"]=[s for s in (tool.active_scripts().get("scripts") or []) if "arcade" in str(s.get("name","")).lower()]; ok=bool(res["ac"])
+        check(checks,"arcade_brain_check11",ok,res)
     else:
         raise ValueError("unknown task " + task)
 

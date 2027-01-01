@@ -727,3 +727,8 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - Native streamed start confirmed: VALET pass (rel0x403A) stays active and streamed NumberOfUsers 0->1->1; GF_DATE failed earlier because local0=0; passing locals[0]=valid ped handle makes gf_date stay active ('gfdate' active PC rel138) and produce date dialogue HUD message; rel0x86 with local0=ped also active.
 - Roulette start with locals0=ped still terminates immediately (slot replaced by pool); asset_missions VALET pass verified, courier pending.
 - Catalog unchanged 97 covered / 11 partial / 2 gap.
+
+## 2027-01-01 batches 87-88: nitro verification
+- vehicle_extra extended with m_fTyreTemp, m_nNitroBoosts, hFlagsLocal, nos_installed; DLL rebuilt 1,866,240 bytes.
+- vehicles.nitro covered (new catalog entry): NitrousControl(1) sets boosts0->1/HF_NOS_INSTALLED; carmod upgrade ids 1009/1008/1010 give boosts2/5/10 with upgrade slots; ButtonCircle and LCTRL activation consume boosts (1->0, 2->1,5->4,10->9) and drive m_fTyreTemp 1.0 -> negative; no input leaves state unchanged; Banshee speed 0.070->0.735 under nitro acceleration.
+- Catalog now 111 entries — 98 covered, 11 partial, 2 gap.
