@@ -699,3 +699,9 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - Native prostitute_solicit IsTaskValid false on foot (no vehicle) verified.
 - Asset pickups: QUARRY/TRUCK regeneration after collect verified (value resets then accrues again; collect money0->16 each).
 - GFSEX locals1=1 g1304=40 vs locals1=0 g1304=50; locals9 values 0/1/2/5 all keep g1304=40; catalog unchanged 97/11/2.
+
+## 2027-01-01 batches 73-74
+- Fixed offline disasm_fixed.py print_with_number parameter count 3->4; full VALET script decoded (2610 lines): pass block rel0x403A creates protection pickup at (-1757.668,961.782,24.383) money2000/day2000, ASS_ACQ/VAL_A33; streamed script active-list mismatch noted (start returns script pointer but active list shows only always-running main thread valet_l; script_goto rel0x403A targeted wrong script, no pickup).
+- GF_DATE: clearing $0664/$0618 before start still leaves only gfagnt active; script exits immediately under direct stream start.
+- Casino: WOF model1896 prompt max bet confirmed scaling with GAMBLING stat81 ($100 -> $1,000,000); WOF payout goto crash remains; slot payout branch already covered.
+- Arcade models1718/1719 brain starts produce active streamed scripts PC rel62; catalog unchanged 97/11/2.

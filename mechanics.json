@@ -80,7 +80,7 @@
   "name": "Crouch/stealth movement and noise",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 56-68: ShockButtonL duck true/false; crouch+stick movement 4-6m; batch68 standing 5.97m vs crouched 6.06m over1.2s (no speed reduction measured); stealth nuance pending.",
+  "evidence": "campaign_mechanics_mix.py batches 56-68: ShockButtonL duck true/false; crouch+stick movement 4-6m; batch68 standing 5.97m vs crouched 6.06m over1.2s (no speed reduction measured); stealth nuance pending. Batch73-74: crouch toggle on/off verified; crouch+movement stays ducked.",
   "notes": "Crouch toggle, movement and source-audited stealth footstep/audio/camera effects verified; gameplay noise-detection threshold test still formal only."
  },
  {
@@ -235,7 +235,7 @@
   "category": "activities",
   "status": "partial",
   "notes": "GF_DATE direct start inactive; natural start from GF agent still pending.",
-  "evidence": "gf_date start_streamed_script returns ok index34 but active list only gfagnt; global12EC0/g1304=0; gf_date exits/not active under direct stream start."
+  "evidence": "gf_date start_streamed_script returns ok index34 name gf_date but active list only gfagnt; batch74 clearing $0664=0/$0618=0 before start still leaves only gfagnt active at .08s and .7s; GFDATE disasm shows many early return paths."
  },
  {
   "id": "activities.casino",
@@ -250,7 +250,7 @@
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 26-68: brain_list exposes 7 arcade brain entries (streamed_index2) with ped_model 2872/2779/2778/2681/2028/1718/1719 range4; start_brain reports ok object handles and active streamed arcade scripts at PC rel62; script local0 holds object handle, prompt DUAL_A observed at correct offset; Triangle clears help but $0B10 remains -1 even with $0664=0/$0618=0 and safe offset; multiples variants also stay -1. Batch69-72: arcade scripts remain at base-relative PC62 with local0 holding object handle; start_brain variants and all handle states consistently show $0B10=-1.",
+  "evidence": "campaign_mechanics_mix.py batches 26-68: brain_list exposes 7 arcade brain entries (streamed_index2) with ped_model 2872/2779/2778/2681/2028/1718/1719 range4; start_brain reports ok object handles and active streamed arcade scripts at PC rel62; script local0 holds object handle, prompt DUAL_A observed at correct offset; Triangle clears help but $0B10 remains -1 even with $0664=0/$0618=0 and safe offset; multiples variants also stay -1. Batch69-72: arcade scripts remain at base-relative PC62 with local0 holding object handle; start_brain variants and all handle states consistently show $0B10=-1. Batch73-74: models1718 and1719 brain starts also produce active streamed arcade scripts at base-relative PC rel62 (base rel 0x??); no minigame transition.",
   "notes": "Arcade brain/script activation still blocked at script PC state; prompt help present."
  },
  {
@@ -711,7 +711,7 @@
   "category": "activities",
   "status": "partial",
   "notes": "Asset pickups, accrual and natural collection verified; valet/courier mission completion pending.",
-  "evidence": "campaign_mechanics_mix.py batches 56-67: TRUCK/QUARRY pass/pickup script_goto; natural QUARRY asset pickup accrued 0->17 and collected money0->16/17 (repeat rounds 0->16->32, value reset0 each; CurrentValue>=10 gate); natural TRUCK pickup at (-82.25,-1135.5,0.5) accrued and collected money0->16; quarry pass +5000; valet script starts active valet_l with BSHOCLNBOCTJ/YLY4WEHO help and globals $1D6C/$1D7C/$1D80/$1D84=1; courier mission still pending. Batch68 quarry rate probe: pickup value 1.05417->6.84583 in 4s with money_per_day2000 (engine accrual rate verified). Batch70-72: QUARRY pickup regenerated value4.34028 after collect away; TRUCK pickup collected money0->16 with regeneration value0; valet_l active with help captured."
+  "evidence": "campaign_mechanics_mix.py batches 56-67: TRUCK/QUARRY pass/pickup script_goto; natural QUARRY asset pickup accrued 0->17 and collected money0->16/17 (repeat rounds 0->16->32, value reset0 each; CurrentValue>=10 gate); natural TRUCK pickup at (-82.25,-1135.5,0.5) accrued and collected money0->16; quarry pass +5000; valet script starts active valet_l with BSHOCLNBOCTJ/YLY4WEHO help and globals $1D6C/$1D7C/$1D80/$1D84=1; courier mission still pending. Batch68 quarry rate probe: pickup value 1.05417->6.84583 in 4s with money_per_day2000 (engine accrual rate verified). Batch70-72: QUARRY pickup regenerated value4.34028 after collect away; TRUCK pickup collected money0->16 with regeneration value0; valet_l active with help captured. Full VALET disasm after fixing print_with_number arg count: pass block at rel0x403A plays MISSION PASSED tune, creates protection pickup at (-1757.668,961.782,24.383) money2000/day2000, prints ASS_ACQ/VAL_A33 and sets $1DE0=8; batch73-74 streamed start/script_goto name valet_l targeted an always-active main thread and did not reach pass block (no pickup); started streamed script absent from active list immediately after start."
  },
  {
   "id": "vehicles.dock_crane",
