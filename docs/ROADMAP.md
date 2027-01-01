@@ -738,3 +738,9 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 
 ## 2027-01-01 batch 90
 - GF_DATE with spawned girlfriend models 190/191 active at PC rel138, date dialogue evolving; local2 6->7 then script terminated normally with girlfriend stats252-257 still0; roulette rel0x12 locals1=1 still terminates/replaced by pool. Catalog unchanged 98 covered / 11 partial / 2 gap.
+
+## 2027-01-01 rational audit after loop complaint
+- Audited 308 worktable batches / 2888 task runs / 1313 normalized families: top repeats cutscene_truth2_skip 26, crouch_stealth_synth 25, gf_date_start 25, casino_slot_payout 24, special_packer_bounce 24, ui_counter_method 21, bicycle_wheelie_pad 21, phone_debt/state probes etc. Reverted uncommitted batch-91 filler code.
+- Added tools/task_gate.py anti-repeat gate against scratch/task_ledger.json (rejects known families/variants; tested rejects ui_counter_method30/cutscene_truth2_skip29/phone_state_global_probe25 and allows new source-derived task names).
+- Created scratch/remaining_audit.json classifying all 11 partials + 2 gaps with exact source/runtime blockers; no live batch may run until restored with genuinely new source-derived hypotheses.
+- Batch91 evidence (before revert): GF_SEX ButtonCircle/Triangle changed dialogue $1344 0->-1->-2 and $1340=6; VALET pass pickup accrued 10.4486 and collected money0->11.
