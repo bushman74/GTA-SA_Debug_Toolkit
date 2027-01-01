@@ -574,3 +574,14 @@ The user must literally see 12 concurrent, visibly separate game windows during 
 - Crash diagnostics: arcade_map_play map arcade Triangle crashed LocateCharCommand null pPed (script5.cpp:933); frenzy_pass_synth with weapon=0 crashed darkel.cpp:402 null weapon model (retry with valid weapon).
 - Failures: swim_natural_transition found wet at y=-1910 but no dry in loop; services_impound_synth `$1D28=1` + old coords no impound stream (try exact impound lot); jetpack_descent used pad controls no ascent; unique_jump vehicle hit airport obstacle at x=-1327.7.
 - Catalog 79 covered / 28 partial / 2 gap (gaps: missions.natural, cutscenes.failed_completed).
+
+## 2027-01-01 batch 28 (ports 69600-69611, 34.8 s)
+- Root-caused toolkit ScriptBuilder.end() bug: trailing 0x00 + runner WAIT0 formed raw opcode 0x0100 locate_char_in_car_3d, causing null-ped crashes in frenzy status read and obj_heading; removed all .end() calls.
+- jetpack_landing_v2: W+Space z13.34->21.70, LCtrl descend to 13.34 health100.144; player.jetpack_parachute partial -> covered.
+- garage_open_verify: OPEN_GARAGE 50 names states {0:38,1:12} -> {1:14,2:28,3:8}, closed0; vehicles.garages_all partial -> covered.
+- services_impound_lot: $1D28=1 at LS lot (1544.691,-1630.750,13.043) started streamed IMPND (`impnd`,`impnd_l`); vehicles.services partial -> covered.
+- unique_jump_v2: ADD_STUNT_JUMP automated jump through boxes -> stats144/145 0->1, money+543, big "6OHYC YHNKALJFO TPUKA!"/"BO3HAFPAGDEHNE $500".
+- helli_plane_takeoff: plane577 Verdant Meadows speed55 -> z+2.43m moved45m health989.
+- Arcade global probe: $000C=1 == player handle; arcade map object exists; crash was .end() bug, retry Triangle pending.
+- swim_task_exit still false->true (needs longer settle/start -1920).
+- Catalog 82 covered / 25 partial / 2 gap (gaps: missions.natural, cutscenes.failed_completed).

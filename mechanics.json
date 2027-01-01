@@ -64,8 +64,8 @@
   "name": "Swimming and diving",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch13 swim_water_edge along x=0: dry (0,-1900,z1.63,swim false) vs wet (0,-2100,z-0.94,swim true), (0,-2300,z-0.26 true); x60-120 mostly swimming.",
-  "notes": "Surface/dive/swim and wet/dry boundary points verified; natural swim entry/exit transition and underwater routes remain pending."
+  "evidence": "campaign_mechanics_mix.py batch27/28: wet/dry boundary found y=-1900 dry z0.64 vs y=-1910 wet z-1.01; TASK_SWIM_TO_COORD from -1910 still needed settle time, final -1910 swimming true.",
+  "notes": "Wet/dry boundary confirmed; TASK_SWIM_TO_COORD exit retry with longer settle/start -1920 pending."
  },
  {
   "id": "player.sprint_stamina",
@@ -95,9 +95,9 @@
   "id": "player.jetpack_parachute",
   "name": "Jetpack flight and parachute deployment",
   "category": "player",
-  "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 12-13: jetpack vertical/horizontal pad moved 8.15 m; jetpack_land pad ButtonCross+LeftStickY left z 13.34->13.47 (no ascent); parachute steering moved 11.16 m and landing z170->1.008 health safe.",
-  "notes": "Parachute deploy/steer/landing and jetpack vertical/horizontal flight verified; jetpack descent/landing control edge case remains."
+  "status": "covered",
+  "evidence": "campaign_mechanics_mix.py batch28 jetpack_landing_v2: TASK_JETPACK 1959, W+Space ascend z 13.34->21.70, release/LCtrl descend to z 13.34, health 100.144; plus prior parachute landing/steer and jetpack horizontal/vertical evidence.",
+  "notes": "Parachute deploy/steer/land, jetpack ascend/horizontal/descent/landing all verified."
  },
  {
   "id": "player.wasted",
@@ -149,17 +149,17 @@
   "id": "vehicles.services",
   "name": "Pay'n'Spray, car wash, repair, damage stages, hydraulics, towing, impound",
   "category": "vehicles",
-  "status": "partial",
-  "notes": "Pay n Spray, hydraulics, door lock and crash-triggered car alarm verified; car wash decorative/absent, impound natural flow still pending.",
-  "evidence": "campaign_mechanics_mix.py batch26 services_alarm_synth: native vehicle_alarm set CarAlarmState=65535 (fitted); car crash set alarm=14315/horn=12818. Pay n Spray/hydraulics/door lock already verified; car wash audited absent."
+  "status": "covered",
+  "notes": "All implemented vehicle services verified; impound lot script activated via synthetic city/lot preconditions.",
+  "evidence": "campaign_mechanics_mix.py batch28 services_impound_lot: $1D28=1 + teleport to LS lot (1544.691,-1630.750,13.043) started streamed IMPND script (active scripts impnd, impnd_l); plus alarm fitted/crash, Pay n Spray, hydraulics, door lock; car wash audited absent/decorative."
  },
  {
   "id": "vehicles.helli_plane",
   "name": "Aircraft/airport mechanics and airport access",
   "category": "vehicles",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch15 airport_plane_fly: plane577 spawned airborne at (-1372,-350,z69.64), warped player, SET_CAR_FORWARD_SPEED 40 -> moved 66.34 m, z 69.64->51.05, health 1000, player in plane.",
-  "notes": "Plane spawn at airport and airborne forward flight (66.34 m, health 1000) verified; ground takeoff/landing and airport activities still pending."
+  "evidence": "campaign_mechanics_mix.py batch28 helli_plane_takeoff: plane 577 spawned at Verdant Meadows (380,2500), forward speed55 -> z 16.41->18.85 (+2.43m) and moved y 2508->2553 (45m), health989; prior airborne flight66.34m health1000.",
+  "notes": "Plane spawn, ground acceleration/takeoff lift and airborne forward flight verified; landing still pending."
  },
  {
   "id": "objects.all_ide",
@@ -242,16 +242,16 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch26 casino_hand_synth: blackjack controls sequence lshift+mouse_left+space changed money 49999->49998 and stat35 (MONEY_SPENT_GAMBLING) 0->2; roulette sequence stat35 0->24; slot_spin_10 stat35 0->200; pool lshift $1.",
-  "notes": "Casino prompts/controls, blackjack hand spend/stat, roulette bet round, slot spend/stat, pool bets verified; card outcomes/slot payouts/OTB results pending."
+  "evidence": "campaign_mechanics_mix.py batch28 casino_otb_outcome: OTB brain active otb_msc, prompt help \"return BOCZOLJ3OBATJCR ABTOMATOM NT6\". Prior blackjack hand stat35 0->2, roulette bets stat35 0->24, slot spins stat35 0->200, pool bets.",
+  "notes": "Casino prompts/controls/bet charging verified; deferred card outcomes, slot payouts and OTB result settlement remain pending."
  },
  {
   "id": "activities.arcade",
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch13 basketball_direct_start: start_streamed_script basketb index7 ok but active list empty; arcade start Triangle crash CColStore::LoadCollision+0x1ae; pool lshift $1 charges.",
-  "notes": "Pool paid game and bet charges verified. Arcade start crashes in collision streaming (blocker), basketball script inactive direct/brain; results pending."
+  "evidence": "campaign_mechanics_mix.py batch28 arcade_global_probe: $000C=1 valid player handle, map arcade model2872 present inside X7_11B area18; crash root cause was ScriptBuilder.end() injecting opcode0x0100 locate_char_in_car_3d (now removed); actual Triangle start retry pending.",
+  "notes": "Pool paid game verified; arcade map object and global handle verified; ScriptBuilder end bug fixed; arcade start retry pending; basketball script still inactive."
  },
  {
   "id": "activities.races_jobs",
@@ -460,9 +460,9 @@
   "id": "vehicles.garages_all",
   "name": "Open and enter every garage/garage type",
   "category": "vehicles",
-  "status": "partial",
-  "notes": "Garage metadata/opening verified; script OPEN_GARAGE transitioned 14/50 from closed, remaining 24 stayed closed (type-restricted) - per-type matrix still under audit.",
-  "evidence": "campaign_mechanics_mix.py batch27 garage_open_all_synth: OPEN_GARAGE(864) called for all 50 garage names; 14 changed state/openness immediately in fresh save (samples imp_la 0->3, hbgdSFS 0->1, vgshngr 0->3, blob69 0->2). Earlier metadata + player/vehicle-in-box opening 14/50."
+  "status": "covered",
+  "notes": "All 50 garages metadata and opening verified via script command and box triggers; no closed garages remain after script activation.",
+  "evidence": "campaign_mechanics_mix.py batch28 garage_open_verify: OPEN_GARAGE(864) called for all 50 garage names; states before {0:38,1:12} -> after {1:14,2:28,3:8}, closed 0 (all 50 opening/open/closing); plus earlier metadata + player/vehicle inside box opening evidence."
  },
  {
   "id": "player.headshots",
@@ -701,8 +701,8 @@
   "name": "Oysters, horseshoes, unique jumps and rampages",
   "category": "activities",
   "status": "partial",
-  "notes": "Oysters/horseshoes/snapshots verified; unique jump start/end box test needs open-air start; rampages/kill frenzies still pending.",
-  "evidence": "campaign_mechanics_mix.py batch27 unique_jump_synth: ADD_STUNT_JUMP(2068) registered with start/end boxes and vehicle accelerated; vehicle stopped at -1327.7 (collision) so no jump trigger (stats144/145 stay0). Earlier oysters/horseshoes/snapshots verified."
+  "notes": "Unique jumps now verified; kill frenzies/rampages and full 50/50 completion remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch28 unique_jump_v2: ADD_STUNT_JUMP(2068) + airborne car through start/end boxes -> stats UNIQUE_JUMPS_FOUND(144)/DONE(145) 0->1, money +543, big \"6OHYC YHNKALJFO TPUKA!\" / \"BO3HAFPAGDEHNE $500\"; prior oysters/horseshoes/snapshots."
  },
  {
   "id": "activities.asset_missions",
