@@ -4900,6 +4900,85 @@ def run(task, tool, checks):
         r=tool.stat_get(22) or {}; tool.stat_set(22,555.0); time.sleep(.1); mid=(tool.stat_get(22) or {}).get("value"); tool.stat_set(22,1000.0); time.sleep(.1); after=(tool.stat_get(22) or {}).get("value")
         bs=tool.body_state() if hasattr(tool,"body_state") else {}
         check(checks,"stats_player_probe",bool(r.get("ok") and mid==555.0 and after==1000.0),{"stats":before,"stamina_write":[mid,after],"body_state":bs})
+    elif task == "snapshot_rank2_full":
+        tool.undisturbed(); time.sleep(.1)
+        ps=sorted([p for p in (tool.pickups_list(limit=620).get("pickups") or []) if p.get("type")==20], key=lambda p: float(p.get("z",0)))
+        def st(i): return (tool.stat_get(i) or {}).get("value")
+        total=st(232) or 50; rec={"pickups":len(ps),"total":total,"stat_before":st(231)}; ok=False
+        if len(ps)>2:
+            p=ps[2]; idx=p.get("i"); x,y,z=float(p.get("x")),float(p.get("y")),float(p.get("z"))
+            tool.stat_set(231,float(total-1)); time.sleep(.15); m0=(tool.state().get("player") or {}).get("money")
+            dist=8.0; tool.teleport(x,y-dist,z,0); time.sleep(.6); pp=tool.state().get("player") or {}
+            px,py=float(pp.get("x",x)),float(pp.get("y",y-dist)); heading=math.degrees(math.atan2(-(x-px),y-py))
+            tool.set_heading(heading); time.sleep(.15); tool.give_weapon(43,50); tool.select_weapon(43); time.sleep(.2)
+            hit=None
+            for step in range(40):
+                tool.pad_set(RightShoulder1=255,LeftStickY=255,RightStickY=255); time.sleep(.06)
+                tool.pad_set(RightShoulder1=255,ButtonCircle=255,LeftStickY=255,RightStickY=255); time.sleep(.08)
+                tool.pad_set(RightShoulder1=255,LeftStickY=255,RightStickY=255); time.sleep(.18)
+                if (st(231) or 0)>total-1: hit=step; break
+            tool.pad_clear(); time.sleep(.2)
+            rec.update({"stat_after":st(231),"money":[m0,(tool.state().get("player") or {}).get("money")],"removed":not any(q.get("i")==idx for q in (tool.pickups_list(limit=620).get("pickups") or []) if q.get("type")==20),"hit":hit,"hud":tool.hud_text(),"pickup":p})
+            ok=bool((st(231) or 0)==total and hit is not None)
+        check(checks,"snapshot_rank2_full",ok,rec)
+    elif task == "arcade_clear_tasks":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.8)
+        for k in (0x0664,0x0618,0x1E20): tool.script_global(k,value=0)
+        tool.teleport(-18.97,-91.61,1003.2,18); time.sleep(.8); objs=find_near_objects(tool,model=2872,radius=8.0); res={"arcade":objs[:1]}
+        ph=int((tool.state().get("player") or {}).get("handle",1))
+        if objs:
+            o=objs[0]; h=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(h); hd=0.0
+            try: hd=obj_heading(tool,h)
+            except Exception: pass
+            ox,oy,oz=float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)); lx,ly,lz=0.0,-1.0,1.0
+            hr=math.radians(hd); wx=ox+lx*math.cos(hr)-ly*math.sin(hr); wy=oy+lx*math.sin(hr)+ly*math.cos(hr); wz=oz+lz
+            tool.teleport(wx,wy,wz,18); time.sleep(.4)
+            tool.script(gt.ScriptBuilder().op(1938).i(ph)); time.sleep(.25)
+            canstart=bool(tool.script(gt.ScriptBuilder().op(1006).i(0)).get("cond"))
+            loc=bool(tool.script(gt.ScriptBuilder().op(255).i(ph).f(wx).f(wy).f(wz).f(.6).f(.6).f(1.0).i(0)).get("cond"))
+            tool.pad_set(ButtonTriangle=255); time.sleep(.15)
+            btn=bool(tool.script(gt.ScriptBuilder().op(225).i(0).i(15)).get("cond"))
+            time.sleep(.25); tool.pad_clear(); time.sleep(.4)
+            g=tool.script_global(0x0B10); hh=tool.hud_text()
+            res.update({"can_start":canstart,"locate":loc,"button":btn,"g0B10":g,"hud":hh,"active":[n for n in active_names(tool) if "arcade" in n.lower()]})
+        check(checks,"arcade_clear_tasks",bool(objs and res.get("button") and res.get("g0B10",{}).get("int")!=-1),res)
+    elif task == "swim_loadscene":
+        tool.undisturbed(); time.sleep(.1); ph=int((tool.state().get("player") or {}).get("handle",1))
+        tool.script(gt.ScriptBuilder().op(971).f(0.0).f(-1900.0).f(20.0)); time.sleep(1.5)
+        tool.teleport(0.0,-1890.0,1.2,0); time.sleep(1.0); p0=tool.state().get("player") or {}
+        s0=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond")); tests={}
+        for key in ("w","s","a","d"):
+            tool.teleport(0.0,-1890.0,1.2,0); time.sleep(.4); a=tool.state().get("player") or {}; x0,y0,z0=float(a.get("x",0)),float(a.get("y",0)),float(a.get("z",0))
+            tool.key_set(key,1); time.sleep(1.5); tool.key_clear(); time.sleep(.2); b=tool.state().get("player") or {}; x1,y1,z1=float(b.get("x",0)),float(b.get("y",0)),float(b.get("z",0))
+            tests[key]={"d":[round(x1-x0,2),round(y1-y0,2),round(z1-z0,2)],"swim":bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))}
+        best=max(tests.items(), key=lambda kv: abs(kv[1]["d"][0])+abs(kv[1]["d"][1]))
+        res={"start":{"pos":[p0.get("x"),p0.get("y"),p0.get("z")],"swim":s0},"tests":tests,"best":best[0]}; ok=False
+        if abs(best[1]["d"][0])+abs(best[1]["d"][1])>1.0:
+            tool.teleport(0.0,-1890.0,1.2,0); time.sleep(.4); tool.key_set(best[0],1)
+            for i in range(24):
+                time.sleep(.2); p=tool.state().get("player") or {}; sw=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+                res["entry"]={"i":i,"pos":[p.get("x"),p.get("y"),p.get("z")],"swim":sw}
+                if sw and float(p.get("z",0) or 0)<0.0: break
+            tool.key_clear(); sw1=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+            if sw1:
+                opp={"w":"s","s":"w","a":"d","d":"a"}[best[0]]; tool.key_set(opp,1)
+                for i in range(30):
+                    time.sleep(.2); p=tool.state().get("player") or {}; sw=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+                    res["exit"]={"i":i,"pos":[p.get("x"),p.get("y"),p.get("z")],"swim":sw}
+                    if not sw and float(p.get("z",0) or 0)>0.0: break
+                tool.key_clear(); ok=bool(not bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond")))
+        check(checks,"swim_loadscene",ok,res)
+    elif task == "kickstart_wait_finish":
+        tool.undisturbed(); time.sleep(.1); tool.launch_mission(129); time.sleep(6.5)
+        scr=[s for s in (tool.active_scripts().get("scripts") or []) if str(s.get("name","")).lower()=="kicksta"]
+        p=tool.state().get("player") or {}; hh0=tool.hud_text()
+        res={"before":{"scripts":scr,"hud":hh0,"pos":[p.get("x"),p.get("y"),p.get("z")],"globals":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x8100,0x8110,0x8118,0x1C30,0x0168,0x0664)}}}
+        for k,v in ((0x8100,0),(0x8110,1),(0x8118,10),(0x1C30,0),(0x0168,0)): tool.script_global(k,value=v)
+        time.sleep(3.0); p=tool.state().get("player") or {}; hh=tool.hud_text()
+        res["after"]={"hud":hh,"stat211":(tool.stat_get(211) or {}).get("value"),"money":p.get("money"),"active":[n for n in active_names(tool) if "kick" in n.lower()],"globals":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x8100,0x8110,0x8118,0x1C30,0x0168,0x0664)}}
+        check(checks,"kickstart_wait_finish",bool((res["after"]["stat211"] or 0)>0 or (res["after"]["money"] or 0)>0),res)
+        try: tool.terminate_mission()
+        except Exception: pass
     else:
         raise ValueError("unknown task " + task)
 

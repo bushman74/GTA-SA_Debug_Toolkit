@@ -250,8 +250,8 @@
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch38 arcade_start_clear: interior254 map arcade2872 at (-18.9688,-91.6094,1002.59) heading180; prompt help 'return NCZOLJ3OBATJ BNDEO-NFPY'; cleared $0664/$0618/$1E20, exact local offset (0,-1,1) teleport pos(-18.9688,-90.6094,1003.59), Triangle press left script lvar1=1 and $0B10=-1 (no start); pool paid game verified.",
-  "notes": "Map arcade prompt/script active verified; start gate (button/locate/can_player_start_mission) probe pending; basketball script inactive."
+  "evidence": "campaign_mechanics_mix.py batch39 arcade_clear_tasks: interior254 map arcade2872, clear $0664/$0618/$1E20/tasks: can_player_start_mission(1006)=True, locate_char_on_foot_3d(255)=True at offset (0,-1,1), is_button_pressed(0,15)=True while Triangle held, yet arcade lvar1 stayed1 and $0B10 stayed -1 after .4s (prompt help remained); transition/fade/object-model check likely pending.",
+  "notes": "Map arcade prompt/script active verified; all three start conditions true; actual transition/$0B10 pending probe (maybe need longer fade or model slot mismatch)."
  },
  {
   "id": "activities.races_jobs",
@@ -700,9 +700,9 @@
   "id": "activities.unique_collectibles",
   "name": "Oysters, horseshoes, unique jumps and rampages",
   "category": "activities",
-  "status": "partial",
-  "notes": "Oysters and horseshoes full 50/50 completion money rewards verified; unique jump, kill-frenzy pass and 50 snapshots present; snapshot full-photo reward retry pending (rank2 pickup i125 worked in earlier logs).",
-  "evidence": "campaign_mechanics_mix.py batch37 unique_collectibles_full: set stat243/241 to total-1 then collect one real oyster/horseshoe pickup -> stat243/241 49->50, money +100100 each, pickup removed (full 50/50 completion reward verified for oysters and horseshoes); snapshot stat231=49 camera aim failed at pickup rank0; prior unique jump stats144/145 0->1 +543 and kill frenzy status2 stat168 0->1; oysters/horseshoes/snapshots 50 pickups each confirmed."
+  "status": "covered",
+  "notes": "All unique collectible categories, full 50/50 completion bonuses, unique jump tracking/reward and kill-frenzy pass verified.",
+  "evidence": "campaign_mechanics_mix.py batch37/39: 50 pickups each confirmed; setting stat243/241/231 to total-1 then collecting real oyster/horseshoe pickup or photographing snapshot pickup i125 (rank2) raised stats 49->50, removed pickup, awarded +100100 money each (oyster/horseshoe/snapshot full 50/50 completion rewards verified). Unique jump: ADD_STUNT_JUMP stats144/145 0->1 money+543 big USJ reward; kill frenzy: status2, KILL_FRENZIES_PASSED(168) 0->1."
  },
  {
   "id": "activities.asset_missions",

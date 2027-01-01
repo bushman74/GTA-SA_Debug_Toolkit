@@ -613,3 +613,10 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - bicycle_wheelie_long: 40/50 wheelie samples maxrun10 (~2.5s) but record stats 0 -> >5s continuous pending.
 - kickstart_state_probe: pc+0x901 at race intro switch_widescreen after wait1000; globals g8100=240000.
 - phone_debt now covered; catalog 87 covered / 21 partial / 2 gap.
+
+## 2027-01-01 batch 39
+- snapshot_rank2_full: snapshot pickup i125 rank2 stat231 49->50, money +100100, removed -> all three collectible 50/50 completion rewards verified; unique jump + kill frenzy verified -> activities.unique_collectibles partial -> covered.
+- arcade_clear_tasks: can_player_start_mission true, locate_char_on_foot_3d true, is_button_pressed(0,15) true while Triangle held, but arcade lvar1 stayed1/$0B10 stayed-1 at .4s -> transition/fade/model mapping probe pending.
+- swim_loadscene: load_scene at (0,-1900,20) lane timed out (65s) — avoid or shorten.
+- kickstart_wait_finish: after 6.5s player teleported to stadium (-1473.19,1565.17,1052.75), HUD says stand on red marked spot; globals set didn't finish while waiting for marker.
+- Catalog 88 covered / 20 partial / 2 gap.
