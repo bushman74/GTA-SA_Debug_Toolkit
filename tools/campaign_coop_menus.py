@@ -1,6 +1,6 @@
 import sys,os,re,time,json,subprocess,traceback
 from pathlib import Path
-root=Path(os.environ.get('GTA_TOOLKIT_WORKSPACE', r'D:\Temp\GTA_SA_Experiments')); game=Path(os.environ.get('GTA_TOOLKIT_COOP_GAME_DIR', str(root/'test_game_x64')))
+root=Path(os.environ.get('GTA_TOOLKIT_WORKSPACE', r'D:\Temp\GTA_SA_Experiments')); game=Path(os.environ.get('GTA_TOOLKIT_COOP_GAME_DIR', str(root/'test_game_x64_v050')))
 injector=Path(os.environ.get('GTA_TOOLKIT_COOP_INJECTOR', str(root/'repos'/'sa_coop'/'dist'/'SA-COOP'/'SA-COOP-x64.exe')))
 coop_dll=Path(os.environ.get('GTA_TOOLKIT_COOP_TEST_DLL', str(game/'coop64_test.dll'))); out=Path(sys.argv[1]) if len(sys.argv)>1 else Path(os.environ.get('GTA_TOOLKIT_RUNTIME', str(root/'gta_toolkit'/'runtime')))/'coop_menus.json'
 sa_ini=Path(os.environ.get('GTA_TOOLKIT_SA_INI', Path.home()/'Documents'/'GTA San Andreas User Files'/'sa.ini'))
@@ -30,7 +30,7 @@ def accept_device_dialog():
     return bool(found)
 
 def find_pids():
- r=subprocess.run(['powershell','-NoProfile','-Command',"Get-CimInstance Win32_Process -Filter \"Name='gta_sa.exe'\" | Where-Object {$_.ExecutablePath -like '*test_game_x64*'} | Select-Object -ExpandProperty ProcessId"],capture_output=True,text=True,timeout=10)
+ r=subprocess.run(['powershell','-NoProfile','-Command',"Get-CimInstance Win32_Process -Filter \"Name='gta_sa.exe'\" | Where-Object {$_.ExecutablePath -like '*test_game_x64_v050*'} | Select-Object -ExpandProperty ProcessId"],capture_output=True,text=True,timeout=10)
  return {int(x) for x in r.stdout.split() if x.strip().isdigit()}
 def kill_all():
  for p in find_pids():
@@ -134,7 +134,7 @@ finally:
  try:
   if sa_bak is not None: sa_ini.write_text(sa_bak,encoding='utf-8')
  except Exception: pass
- subprocess.run(['powershell','-NoProfile','-Command',"Get-CimInstance Win32_Process -Filter \"Name='coop-server.exe'\" | Where-Object {$_.ExecutablePath -like '*test_game_x64*'} | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"],capture_output=True,timeout=10)
+ subprocess.run(['powershell','-NoProfile','-Command',"Get-CimInstance Win32_Process -Filter \"Name='coop-server.exe'\" | Where-Object {$_.ExecutablePath -like '*test_game_x64_v050*'} | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"],capture_output=True,timeout=10)
  time.sleep(.3)
  out.write_text(json.dumps(res,ensure_ascii=False,indent=1),encoding='utf-8')
  print(json.dumps(res.get('checks',res),ensure_ascii=False),flush=True)

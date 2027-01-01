@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 TOOLS = ROOT / "gta_toolkit" / "tools"
-DEFAULT_GAME = Path(os.environ.get("GTA_TOOLKIT_GAME_DIR", str(ROOT / "test_game_x64")))
+DEFAULT_GAME = Path(os.environ.get("GTA_TOOLKIT_GAME_DIR", str(ROOT / "test_game_x64_v050")))
 DEFAULT_DLL = Path(os.environ.get("GTA_TOOLKIT_DLL", str(ROOT / "gta_toolkit" / "build" / "gta_toolkit.dll")))
 DEFAULT_SA = Path(os.environ.get("GTA_TOOLKIT_SA_INI", Path.home() / "Documents" / "GTA San Andreas User Files" / "sa.ini"))
 DEFAULT_RT = Path(os.environ.get("GTA_TOOLKIT_RUNTIME", str(ROOT / "gta_toolkit" / "runtime")))

@@ -4,8 +4,9 @@ An automated debug toolkit for GTA:SA to test all possible game mechanics — he
 reimplementations. It drives the game directly through its script VM, memory and native functions, without PowerShell
 keyboard/mouse emulation, so mechanics can be exercised with timed logs and crash evidence.
 
-The project is standalone and does not modify or depend on SA:COOP or sa_modern. The current target is sa_modern
-x86-64 v0.4.0.
+The project is standalone and does not modify or depend on SA:COOP or sa_modern. The active target is sa_modern x86-64 **v0.5.0** (executable SHA-256
+`0ecdc6be3952128f7128e360977aff49548f51c66819f4da8c81e81e64427433`). v0.4.0 assets and evidence are archived under
+`archive_v0.4.0/` and must not be used for new mechanics work.
 
 ## Current status
 
@@ -114,9 +115,9 @@ x86-64 v0.4.0.
 
 ## Quick start
 
-Requirements: sa_modern x86-64 v0.4.0 game folder, plus metadata files beside `gta_sa.exe`:
+Requirements: sa_modern x86-64 v0.5.0 game folder (workspace active installation `test_game_x64_v050`), plus metadata files beside `gta_sa.exe`:
 `gta_sa.symbols.txt`, `gta_sa.layouts.txt` and optional supplemental symbols (for example `gta_toolkit_symbols.txt`).
-The toolkit accepts metadata overrides through `GTA_TOOLKIT_LAYOUT` and `GTA_TOOLKIT_EXTRA_SYMBOLS`.
+The toolkit defaults to the active v0.5.0 installation `test_game_x64_v050`; override the game, sa.ini and metadata with `GTA_TOOLKIT_GAME_DIR`, `GTA_TOOLKIT_SA_INI`, `GTA_TOOLKIT_LAYOUT` and `GTA_TOOLKIT_EXTRA_SYMBOLS`. The v0.4.0 directory and downloads are archived under `archive_v0.4.0/`; do not point active runs there.
 
 Build and run from this directory:
 

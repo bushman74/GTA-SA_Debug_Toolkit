@@ -1,3 +1,5 @@
+> **Active runtime target: sa_modern v0.5.0 x64** (`test_game_x64_v050`, user dirs `ud_v050_*`). The blockers below are historical v0.4.0 audit findings; re-check them on v0.5.0 before running new probes. v0.4.0 assets are archived under `archive_v0.4.0/`; legacy 32-bit target remains `test_game_legacy`.
+
 # Remaining mechanics audit (post-loop policy)
 
 Policy: no live game batch unless 12 genuinely distinct, source-derived tests exist; run `tools/task_gate.py <tasks...>` against `scratch/task_ledger.json` first. One live attempt per new source hypothesis; record exact blocker instead of retrying.

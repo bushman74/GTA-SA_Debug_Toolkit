@@ -139,8 +139,8 @@ def data(r):
 
 def main():
     root = Path(os.environ.get("GTA_TOOLKIT_WORKSPACE", str(Path(__file__).resolve().parent.parent.parent)))
-    host_dir = Path(os.environ.get("GTA_TOOLKIT_COOP_HOST_DIR", str(root / "test_game_x64")))
-    partner_dir = Path(os.environ.get("GTA_TOOLKIT_COOP_PARTNER_DIR", str(root / "test_game_x64_b")))
+    host_dir = Path(os.environ.get("GTA_TOOLKIT_COOP_HOST_DIR", str(root / "test_game_x64_v050")))
+    partner_dir = Path(os.environ.get("GTA_TOOLKIT_COOP_PARTNER_DIR", str(root / "test_game_x64_v050_b")))
     injector = Path(os.environ.get("GTA_TOOLKIT_COOP_INJECTOR", str(root / "repos" / "sa_coop" / "dist" / "SA-COOP" / "SA-COOP-x64.exe")))
     coop_dll_name = os.environ.get("GTA_TOOLKIT_COOP_TEST_DLL_NAME", "coop64_test.dll")
     sa_ini = Path(os.environ.get("GTA_TOOLKIT_SA_INI", Path.home() / "Documents" / "GTA San Andreas User Files" / "sa.ini"))

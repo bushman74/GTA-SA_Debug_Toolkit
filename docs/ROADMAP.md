@@ -1,3 +1,8 @@
+> **Active runtime target: sa_modern v0.5.0 x64** (`test_game_x64_v050`, SHA-256 `0ecdc6be3952128f7128e360977aff49548f51c66819f4da8c81e81e64427433`).
+> **Legacy 32-bit target:** `test_game_legacy`.
+> **Archived:** sa_modern v0.4.0 installations, downloads and reports moved to `archive_v0.4.0/`; do not run new mechanics work there.
+> **Continuation rule:** the 12 unresolved entries below were audited against v0.4.0; re-verify them on the v0.5.0 environment before extending mechanics evidence, and label any historical v0.4.0 evidence explicitly.
+
 # Roadmap — remaining partials and gaps
 
 This roadmap is the 12 unresolved catalog entries from `mechanics.json` (111 entries: 99 covered, 10 partial, 2 gaps). Covered mechanics are not repeated here. Detailed evidence and blockers live in `docs/REMAINING_AUDIT.md` and `scratch/remaining_audit.json`.

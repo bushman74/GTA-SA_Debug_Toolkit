@@ -12,8 +12,8 @@ import campaign_multiplayer as cm
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DLL = ROOT / "gta_toolkit" / "build" / "gta_toolkit.dll"
-DEFAULT_TEMPLATE = ROOT / "test_game_x64"
-DEFAULT_USER_TEMPLATE = ROOT / "ud_host" / "GTA San Andreas User Files"
+DEFAULT_TEMPLATE = ROOT / "test_game_x64_v050"
+DEFAULT_USER_TEMPLATE = ROOT / "ud_v050_host" / "GTA San Andreas User Files"
 DEFAULT_INJECTOR = ROOT / "repos" / "sa_coop" / "dist" / "SA-COOP" / "SA-COOP-x64.exe"
 DEFAULT_RUNTIME = ROOT / "gta_toolkit" / "runtime"
 
@@ -67,7 +67,7 @@ def prepare(root: Path, template: Path, user_template: Path, injector: Path, too
         shutil.rmtree(root)
     root.mkdir(parents=True)
     host_ini = (template / "coop" / "coop.ini").read_text(encoding="utf-8", errors="ignore")
-    join_ini = (ROOT / "test_game_x64_b" / "coop" / "coop.ini").read_text(encoding="utf-8", errors="ignore")
+    join_ini = (ROOT / "test_game_x64_v050_b" / "coop" / "coop.ini").read_text(encoding="utf-8", errors="ignore")
     clients = []
     for g in range(3):
         server = 7900 + 2 * g

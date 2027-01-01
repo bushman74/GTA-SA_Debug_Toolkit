@@ -1,3 +1,5 @@
+> **Target note:** most evidence below was collected on the archived sa_modern v0.4.0 installation. Active work now targets sa_modern v0.5.0 x64 (`test_game_x64_v050`); v0.4.0 assets are kept only under `archive_v0.4.0/`. Re-verify mechanics on v0.5.0 before treating coverage as current.
+
 # Mechanics coverage matrix
 
 This is the live tracker for the requested "all GTA San Andreas mechanics" automation goal. `[x]` verified in the

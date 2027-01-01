@@ -45,7 +45,7 @@ the TCP server stays asynchronous from the client's perspective.
 
 ## Script VM bridge
 
-`RunScriptBytes` allocates a 16-byte aligned `CRunningScript` buffer sized from the layout (`272` bytes for v0.4.0),
+`RunScriptBytes` allocates a 16-byte aligned `CRunningScript` buffer sized from the layout (`272` bytes for v0.4.0 and v0.5.0),
 calls `CRunningScript::Init`, sets `ScriptName`, `BaseAddressOfThisScript`/`PCPointer`, calls
 `CRunningScript::Process` once with the command followed by a synthetic `WAIT 0`, saves/restores `ScriptParams`, and
 returns condition flag plus the first 32 local variables.
@@ -65,7 +65,7 @@ Python helpers, never keyboard/mouse input.
 ## Limitations of v0.1
 
 - Requires metadata files beside the executable or via environment variables; `coop/` fallbacks are read if present.
-- Targets sa_modern x64 v0.4.0; legacy 32-bit binding is planned (fixed 1.0 US offsets/layout can be added as a target).
+- Targets sa_modern x64 v0.5.0 by default (`test_game_x64_v050`); v0.4.0 assets are archived under `archive_v0.4.0/` for history only. Legacy 32-bit binding is planned (fixed 1.0 US offsets/layout can be added as a target).
 - Script commands are synchronous; some commands queue tasks that finish on later frames, so the runner provides state
   polling and timed logging rather than blocking for gameplay effects.
 - No screenshot/video capture yet; no direct physics/marker modules yet.

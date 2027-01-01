@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """SA:COOP two-client side-mission and mission-marker teleport verification.
 
-External optional test using the test-only coop64_test.dll on host (test_game_x64) and partner
-(test_game_x64_b). Modes:
+External optional test using the test-only coop64_test.dll on host (test_game_x64_v050) and partner
+(test_game_x64_v050_b). Modes:
   side   - host starts Taxi (TAXIODD), offers it to partner, partner accepts and joins; host owns
            the shared side activity and partner is brought into the host's taxi.
   marker - partner stands at a story contact marker; host sees the "waiting at mission marker"
@@ -22,8 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import campaign_coop_voice as cv
 
 ROOT = Path(os.environ.get("GTA_TOOLKIT_WORKSPACE", str(Path(__file__).resolve().parent.parent.parent)))
-HOST_DIR = Path(os.environ.get("GTA_TOOLKIT_COOP_HOST_DIR", str(ROOT / "test_game_x64")))
-PARTNER_DIR = Path(os.environ.get("GTA_TOOLKIT_COOP_PARTNER_DIR", str(ROOT / "test_game_x64_b")))
+HOST_DIR = Path(os.environ.get("GTA_TOOLKIT_COOP_HOST_DIR", str(ROOT / "test_game_x64_v050")))
+PARTNER_DIR = Path(os.environ.get("GTA_TOOLKIT_COOP_PARTNER_DIR", str(ROOT / "test_game_x64_v050_b")))
 INJECTOR = Path(os.environ.get("GTA_TOOLKIT_COOP_INJECTOR", str(ROOT / "repos" / "sa_coop" / "dist" / "SA-COOP" / "SA-COOP-x64.exe")))
 SA_INI = Path(os.environ.get("GTA_TOOLKIT_SA_INI", Path.home() / "Documents" / "GTA San Andreas User Files" / "sa.ini"))
 RUNTIME = Path(os.environ.get("GTA_TOOLKIT_RUNTIME", str(Path(__file__).resolve().parent.parent / "runtime")))

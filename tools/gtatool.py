@@ -290,7 +290,7 @@ def accept_device_selection(title_needle: str = "device selection") -> bool:
     return bool(found)
 
 
-def kill_test_processes(path_needle: str = "test_game_x64") -> int:
+def kill_test_processes(path_needle: str = "test_game_x64_v050") -> int:
     """Terminate only gta_sa.exe processes whose executable path contains path_needle."""
     cmd = ("Get-CimInstance Win32_Process -Filter \"Name='gta_sa.exe'\" | "
            f"Where-Object {{$_.ExecutablePath -like '*{path_needle}*'}} | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force }}")
