@@ -605,3 +605,11 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - Casino slot synthesized bet local0x0E=100 -> money 50000->49900, stat35 100.
 - Bicycle wheelie pad_up op2033 true (wheelies1); 7 s hold wheelies16 but record stats unchanged.
 - Catalog 110 entries: 86 covered, 22 partial, 2 gap (gaps: missions.natural, cutscenes.failed_completed).
+
+## 2027-01-01 batches 37-38
+- phone_debt_synth4/phone_debt_collect: LV outdoor (2020,1800) $1D28=3 money-60000 -> debt script lvar0=3 lvar1=2, 3 creditor goons 181/183/206 spawned ~33m; +100000 repayment terminated debt -> phone.missions_debt partial -> covered.
+- unique_collectibles_full: oysters stat243 49->50 +100100, horseshoes stat241 49->50 +100100 full completion rewards; snapshot rank0 failed; 50 pickups each confirmed.
+- arcade_start_clear: cleared $0618/$1E20, exact offset position, Triangle still left lvar1=1/$0B10=-1; start gate probe pending.
+- bicycle_wheelie_long: 40/50 wheelie samples maxrun10 (~2.5s) but record stats 0 -> >5s continuous pending.
+- kickstart_state_probe: pc+0x901 at race intro switch_widescreen after wait1000; globals g8100=240000.
+- phone_debt now covered; catalog 87 covered / 21 partial / 2 gap.
