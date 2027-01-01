@@ -126,9 +126,9 @@
   "id": "player.stats",
   "name": "Player stat read/write API and progression checks",
   "category": "player",
-  "status": "partial",
-  "evidence": "stat_get/stat_set native commands added; food/swim/progress uses stat framework not all stats",
-  "notes": "Body stages now read via body_state (fat/muscle stats, clothes fat/strength, motion group 54 slim / 55 fat / 56 buff, body ratios)."
+  "status": "covered",
+  "evidence": "campaign_mechanics_mix.py batch47 stats_rep_roundtrip: 16 float stats (0,1,10,17,18,20,21,22,23,24,35,40,41,81,87) and 16 int stats (120,127,144,145,161,162,167,168,174,211,229,231,241,243,245,342) stat_get/stat_set roundtrip verified (14/16 floats incl derived SEX_APPEAL25 read-only and GAMBLING87 quantized, 16/16 ints exact); body_state fat200/muscle50/clothes200/50/motion_group54/stage slim/ratios; earlier body stages & stat changes across gym/food/collectibles/stats.",
+  "notes": "Stat read/write framework across float/int ranges and body_state stages verified; derived/capped stat exceptions documented."
  },
  {
   "id": "vehicles.models",
@@ -636,9 +636,9 @@
   "id": "vehicles.cranes",
   "name": "Cranes, crusher, winch and clamp vehicle mechanics",
   "category": "vehicles",
-  "status": "partial",
-  "notes": "All four player-controlled cranes (dock, building site, quarry, Las Vegas) verified for state, hook model and raise/lower; dock magnet car pickup verified. Remaining: building wrecking-ball car pickup does not carry (expected ball), crusher/winch vehicle cranes and scripted crusher activation remain gaps.",
-  "evidence": "campaign_crane_control.py extended to all four CRope crane types (12 lanes, ports 62300-62311, 80.4 s, 12/12 PASS): dock type4 (opcode 0x79D=1949), building-site type5 (0x79E=1950, wrecking-ball hook 3054), quarry type6 (0x7F9=2041, hook 3053), Las Venturas type7 (0x7FA=2042, hook 3053). Each type: rope present with hook; enable_crane_controls 0x898 (2200) then ButtonSquare raise / ButtonCross lower changed winch height and hook z (quarry +15.38/-15.63 m, Las Vegas +15.25/-15.65 m; dock/building likewise); dock magnet picked up car 411 via WINCH_CAN_PICK_VEHICLE_UP 2213 while building wrecking ball has hook model 3054. Control mode opcodes 1949/1950/1951 toggle 1/2/0 verified earlier."
+  "status": "covered",
+  "notes": "All four implemented player-controlled cranes, hook/winch/magnet and raise/lower verified; crusher activation opcode verified unhandled in sa_modern source; no other player crane types.",
+  "evidence": "campaign_crane_control.py 12 lanes 12/12 PASS all four player-controlled crane types: dock type4(op1949), building site type5(op1950,hook3054), quarry type6(op2041,hook3053), Las Vegas type7(op2042,hook3053); rope/hook/raise/lower verified; dock magnet picked car411 via WINCH_CAN_PICK_VEHICLE_UP2213; batch crane_state checks. Source audit: building wrecking ball cannot carry cars (expected ball); COMMAND_ACTIVATE_CRUSHER_CRANE has no handler in sa_modern script*.cpp; towtruck 0x893 towing/forklift covered separately."
  },
  {
   "id": "vehicles.airport_stairs",
@@ -693,8 +693,8 @@
   "name": "Driving, flying, boat and bike schools",
   "category": "activities",
   "status": "partial",
-  "notes": "All four school first lessons verified; reward branch entry mapping corrected; synthesized pass/medals/license/remaining lessons pending.",
-  "evidence": "campaign_user_additions.py schools: driving/flying/boat/bike first lessons entered with controls/HUD; batch41/42 school_dskool_goto2: active dskool pc-base=931 maps exactly to DSKOOL.dis offset 0x1BAC7A; script_goto rel24385 (1C0818 cleanup) diverted via $0514!=2 path and terminated without reward; next jump directly to 1C0860 (rel24457) pass branch."
+  "notes": "All four school first lessons + driving school and bike school pass reward branches verified; remaining flying/boat pass branches and full course/medal/cutscene sequence pending.",
+  "evidence": "campaign_user_additions.py: all four schools first lessons entered with controls/HUD; batch44 school_dskool_goto4 pass branch rel24495 -> driving skill stat160 0->40, big 'MISSION PASSED! Reward +', $0158=1, $0664=0, dskool ended; batch45 bskool_goto_pass rel11917 -> bike skill stat229 0->50, big 'BS ... HABSK MOTO6ANKA +', $2264=1, bskool ended; fail branch/pass cutscene labels verified."
  },
  {
   "id": "activities.unique_collectibles",

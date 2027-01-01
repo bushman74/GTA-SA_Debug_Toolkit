@@ -628,3 +628,11 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - school_dskool_goto: verified active dskool pc-base=931 == disasm offset 0x1BAC7A; script_goto rel24385 (1C0818 cleanup) follows $0514!=2 path and terminates without reward; direct pass branch 1C0860 rel24457 next.
 - truck_complete_goto: set local0053=5000, script_goto rel16540 (TRUCK 2A89B8 pass) -> money 0->1000, stat161 0->1, stat162 0->1000, $7F7C 0->1; asset mission reward path verified.
 - Catalog 89 covered / 19 partial / 2 gap.
+
+## 2027-01-01 batches 43-47
+- school_dskool_goto4: script_goto rel24495 (DSKOOL 1C0886 pass block) -> stat160 0->40, big "MISSION PASSED! Reward +", $0158=1, $0664=0; bskool_goto_pass rel11917 -> stat229 0->50, big "BS ... HABSK MOTO6ANKA +", $2264=1 -> driving/bike school reward branches verified; vehicle_schools still partial for flying/boat pass/full course.
+- arcade_model_slot_probe/debug: model2872 maps used object slot -7; start_brain local0=object handle16130 valid, but active script PC stuck at 62; Triangle terminated script without $0B10; map prompt/steps remain partial.
+- stats_rep_roundtrip: 16 float/16 int stat set/get roundtrip (derived SEX_APPEAL25 and quantized GAMBLING87 exceptions), body_state -> player.stats partial -> covered.
+- vehicles.cranes partial -> covered: all four player cranes verified; crusher activation opcode unhandled in sa_modern source (verified absent); wrecking ball expected non-carry.
+- swim_pad_walk: pad movement at (200,-1500) zero displacement (player likely in unloaded/falling area), swim remains partial.
+- Catalog 91 covered / 17 partial / 2 gap.

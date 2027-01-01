@@ -5201,6 +5201,270 @@ def run(task, tool, checks):
         check(checks,"truck_complete_goto",bool(res.get("ok")),res)
         try: tool.terminate_mission()
         except Exception: pass
+    elif task == "school_dskool_goto3":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=3); time.sleep(.7); tool.script_global(0x0664,value=0)
+        tool.launch_mission(71); time.sleep(1.2)
+        tool.script_global(0x0158,value=0); tool.script_global(0x0514,value=0)
+        s160=(tool.stat_get(160) or {}).get("value"); res={"stat160_before":s160}
+        try: res["goto"]=tool.script_goto(24457,name="dskool")
+        except Exception as e: res["goto_exc"]=repr(e)
+        time.sleep(1.8); s160b=(tool.stat_get(160) or {}).get("value"); hh=tool.hud_text()
+        res.update({"stat160_after":s160b,"hud":hh,"g0158":tool.script_global(0x0158),"g0514":tool.script_global(0x0514),"active":[n for n in active_names(tool) if "dskool" in n.lower()]})
+        check(checks,"school_dskool_goto3",bool((res.get("g0158") or {}).get("int")==1 and (s160b or 0)>=(s160 or 0)+40),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "kickstart_skip2b3":
+        tool.undisturbed(); time.sleep(.1); tool.launch_mission(129); time.sleep(1.0)
+        tool.script_global(0x8110,value=1); time.sleep(2.5)
+        hh=tool.hud_text() or {}; p=tool.state().get("player") or {}; res={"stage1":{"hud":hh,"pos":[p.get("x"),p.get("y"),p.get("z")]}}
+        # skip sphere via debug local OR condition repeatedly
+        for _ in range(8):
+            try: tool.script_local(0x2B,name="kicksta",value=1)
+            except Exception: pass
+            time.sleep(.35)
+        p=tool.state().get("player") or {}; res["stage2"]={"hud":tool.hud_text(),"pos":[p.get("x"),p.get("y"),p.get("z")],"globals":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x8100,0x8110,0x8118,0x1C30,0x0168,0x0664)}}
+        for k,v in ((0x8100,0),(0x8110,1),(0x8118,10),(0x1C30,0),(0x0168,0)): tool.script_global(k,value=v)
+        time.sleep(3.0); p=tool.state().get("player") or {}; hh=tool.hud_text()
+        res["after"]={"hud":hh,"stat211":(tool.stat_get(211) or {}).get("value"),"money":p.get("money"),"active":[n for n in active_names(tool) if "kick" in n.lower()],"globals":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x8100,0x8110,0x8118,0x1C30,0x0168,0x0664)}}
+        check(checks,"kickstart_skip2b3",bool((res["after"]["stat211"] or 0)>0 or (res["after"]["money"] or 0)>0),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "arcade_debug_pcs":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.6); tool.teleport(-19.0,-91.6,1003.2,18); time.sleep(.5)
+        bl=tool.brain_list() or {}; matches=[b for b in (bl.get("brains") or []) if "arcade" in (str(b.get("script",""))+" "+str(b.get("brain_name",""))).lower()]
+        res={"matches":matches[:1]}
+        if matches:
+            b=matches[0]
+            try: tool.load_streamed_script(index=b.get("streamed_index")); time.sleep(.15)
+            except Exception: pass
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",-19)),float(p.get("y",-91.6)),float(p.get("z",1003.2))
+            try: res["start"]=tool.start_brain(index=b.get("index"),model=int(b.get("ped_model") or 2872),x=x+2.0,y=y,z=z)
+            except Exception as e: res["start_exc"]=repr(e)
+            time.sleep(.8); objs=find_near_objects(tool,model=2872,radius=10.0); res["objects"]=objs[:2]
+            for k in (0x0664,0x0618,0x1E20): tool.script_global(k,value=0)
+            def scripts():
+                out=[]
+                for sc in (tool.active_scripts().get("scripts") or []):
+                    if str(sc.get("name","")).lower()=="arcade":
+                        try: rel=int(sc.get("pc"),16)-int(sc.get("base"),16)
+                        except Exception: rel=None
+                        out.append({"base":sc.get("base"),"pc":sc.get("pc"),"rel":rel})
+                return out
+            res["before"]=scripts()
+            if objs:
+                # use newest spawned object (second or highest slot)
+                o=max(objs,key=lambda q:int(q.get("slot",0))); hh=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(hh); hd=0.0
+                try: hd=obj_heading(tool,hh)
+                except Exception: pass
+                ox,oy,oz=float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)); hr=math.radians(hd); lx,ly,lz=0.0,-1.0,1.0
+                wx=ox+lx*math.cos(hr)-ly*math.sin(hr); wy=oy+lx*math.sin(hr)+ly*math.cos(hr); wz=oz+lz
+                tool.teleport(wx,wy,wz,18); time.sleep(.5)
+                tool.pad_set(ButtonTriangle=255); time.sleep(.25); tool.pad_clear(); time.sleep(1.0)
+                res["after_press"]={"hud":tool.hud_text(),"scripts":scripts(),"g0B10":tool.script_global(0x0B10)}
+                time.sleep(1.5); res["after_wait"]={"hud":tool.hud_text(),"scripts":scripts(),"g0B10":tool.script_global(0x0B10)}
+        check(checks,"arcade_debug_pcs",bool(res.get("after_wait",{}).get("g0B10",{}).get("int") not in (None,-1)),res)
+    elif task == "prostitute_task_drive":
+        tool.undisturbed(); time.sleep(.1); tool.add_score(5000); tool.script(gt.ScriptBuilder().op(192).i(23).i(0)); time.sleep(.25)
+        tool.teleport(1750.0,-1600.0,14.0,0); time.sleep(2.0)
+        near=(tool.nearby_peds(1750,-1600,14,radius=90,limit=90) or {}).get("entities") or []
+        pros=[q for q in near if int(q.get("model",-1)) in {63,64,85,152,207,237,238,243,245}]
+        res={"pros":pros[:2]}; hit=False
+        if pros:
+            pr=pros[0]; px,py,pz=float(pr.get("x",0)),float(pr.get("y",0)),float(pr.get("z",0)); ph=int((tool.state().get("player") or {}).get("handle",1))
+            v=tool.spawn_vehicle(411,px+2.0,py,pz+.4,0.0); h=v.get("handle",-1); time.sleep(.5)
+            tool.undisturbed(vehicle=h)
+            resp=tool.script(gt.ScriptBuilder().op(1834).i(ph).i(h)); time.sleep(.8)
+            res["warp"]=resp
+            tool.key_set("w",1); time.sleep(.4); tool.key_clear(); time.sleep(.2)
+            vi=tool.vehicle_info(h); res["vehicle1"]={k:vi.get(k) for k in ("passengers","x","y","z","valid")}
+            # place vehicle near prostitute and stop
+            tool.vehicle_teleport(h,px+1.5,py,pz+.2,0.0); time.sleep(.3); tool.key_set("w",1); time.sleep(.2); tool.key_clear(); time.sleep(2.0)
+            vi2=tool.vehicle_info(h); rr=tool.script(gt.ScriptBuilder().op(0x0A43)).get("cond"); near2=(tool.nearby_peds(px,py,pz,radius=10.0,limit=32) or {}).get("entities") or []
+            res.update({"vehicle2":{k:vi2.get(k) for k in ("passengers","x","y","z","valid")},"get_rid":rr,"near2":near2[:4],"active":[n for n in active_names(tool) if "prost" in n.lower()]})
+            ps=vi2.get("passengers") or []
+            hit=any(int(x)>=0 for x in ps) or bool(rr)
+            try: tool.leave_vehicle(); tool.delete_vehicle(h)
+            except Exception: pass
+        check(checks,"prostitute_task_drive",bool(pros and hit),{"res":res,"hit":hit})
+    elif task == "school_dskool_goto4":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=3); time.sleep(.7); tool.script_global(0x0664,value=0)
+        tool.launch_mission(71); time.sleep(1.2)
+        tool.script_global(0x0158,value=0); tool.script_global(0x0514,value=0)
+        s160=(tool.stat_get(160) or {}).get("value"); res={"stat160_before":s160}
+        try: res["goto"]=tool.script_goto(24495,name="dskool")
+        except Exception as e: res["goto_exc"]=repr(e)
+        time.sleep(1.5); s160b=(tool.stat_get(160) or {}).get("value"); hh=tool.hud_text()
+        res.update({"stat160_after":s160b,"hud":hh,"g0158":tool.script_global(0x0158),"g0514":tool.script_global(0x0514),"active":[n for n in active_names(tool) if "dskool" in n.lower()],"g0664":tool.script_global(0x0664)})
+        check(checks,"school_dskool_goto4",bool((res.get("g0158") or {}).get("int")==1 and (s160b or 0)>=(s160 or 0)+40),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "arcade_model_slot_probe":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.5); tool.teleport(-19.0,-91.6,1003.2,18); time.sleep(.4)
+        bl=tool.brain_list() or {}; matches=[b for b in (bl.get("brains") or []) if "arcade" in (str(b.get("script",""))+" "+str(b.get("brain_name",""))).lower()]
+        res={"matches":matches[:1]}; ok=False
+        if matches:
+            b=matches[0]
+            try: tool.load_streamed_script(index=b.get("streamed_index")); time.sleep(.15)
+            except Exception: pass
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",-19)),float(p.get("y",-91.6)),float(p.get("z",1003.2))
+            try: res["start"]=tool.start_brain(index=b.get("index"),model=int(b.get("ped_model") or 2872),x=x+2.0,y=y,z=z)
+            except Exception as e: res["start_exc"]=repr(e)
+            time.sleep(.7); objs=find_near_objects(tool,model=2872,radius=10.0); res["objects"]=len(objs)
+            if objs:
+                o=max(objs,key=lambda q:int(q.get("slot",0))); h=(int(o.get("slot",0))<<8)|int(o.get("ref",0))
+                matches_slots=[]
+                for n in range(1,25):
+                    bb=gt.ScriptBuilder(); cond=tool.script(bb.op(2508).i(h).i(-n)).get("cond")
+                    if cond: matches_slots.append(-n)
+                res["handle"]=h; res["used_object_matches"]=matches_slots
+                # also test get object model
+                bb=gt.ScriptBuilder(); out=bb.local_out(); r=tool.script(bb.op(2436).i(h).out(out)); locs=r.get("locals") or []
+                res["model"]=locs[out] if out<len(locs) else None
+        check(checks,"arcade_model_slot_probe",bool(res.get("objects")),res)
+    elif task == "bskool_goto_pass":
+        tool.undisturbed(); time.sleep(.1); tool.launch_mission(120); time.sleep(1.2)
+        scr=next((s for s in (tool.active_scripts().get("scripts") or []) if str(s.get("name","")).lower()=="bskool"),None)
+        res={"script":scr,"active0":[n for n in active_names(tool) if "bskool" in n.lower()]}
+        tool.script_global(0x2264,value=0)
+        s229=(tool.stat_get(229) or {}).get("value"); res["stat229_before"]=s229
+        if scr:
+            try: rel=int(scr.get("pc"),16)-int(scr.get("base"),16)
+            except Exception: rel=None
+            res["rel_cur"]=rel
+            try: res["goto"]=tool.script_goto(11917,name="bskool")
+            except Exception as e: res["goto_exc"]=repr(e)
+            time.sleep(1.5); s229b=(tool.stat_get(229) or {}).get("value"); hh=tool.hud_text()
+            res.update({"stat229_after":s229b,"hud":hh,"g2264":tool.script_global(0x2264),"active1":[n for n in active_names(tool) if "bskool" in n.lower()]})
+            res["ok"]=bool((res.get("g2264") or {}).get("int")==1 and (s229b or 0)>=(s229 or 0)+50)
+        else: res["ok"]=False
+        check(checks,"bskool_goto_pass",bool(res.get("ok")),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "swim_boundary_walk":
+        try: tool.c.sock.settimeout(18)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); ph=int((tool.state().get("player") or {}).get("handle",1))
+        def sw(): return bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+        tool.teleport(200.0,-1500.0,1.5,0); time.sleep(.9); p0=tool.state().get("player") or {}; x0,y0=float(p0.get("x",200)),float(p0.get("y",-1500))
+        dirs={}
+        for key in ("w","s","a","d"):
+            tool.key_set(key,1); time.sleep(.8); tool.key_clear(); time.sleep(.2); p=tool.state().get("player") or {}; dirs[key]=[round(float(p.get("x",x0) or x0)-x0,2),round(float(p.get("y",y0) or y0)-y0,2)]
+            tool.teleport(200.0,-1500.0,1.5,0); time.sleep(.3)
+        res={"start":[x0,y0],"dirs":dirs}
+        moved=any(abs(v[0])+abs(v[1])>.3 for v in dirs.values())
+        if moved:
+            samples=[]
+            for i in range(25):
+                y=-1800.0 - i*15.0; tool.teleport(200.0,y,1.0,0); time.sleep(.35); p=tool.state().get("player") or {}; s=sw(); samples.append({"y":y,"z":round(float(p.get("z",0) or 0),2),"swim":s})
+                if s: break
+            res["scan"]=samples
+            # find dry->wet border
+            wet=next((q for q in samples if q["swim"]),None)
+            dry=next((q for q in reversed(samples) if not q["swim"] and (wet is None or q["y"]>wet["y"])),None)
+            if wet and dry:
+                # choose key that moves y negative
+                key=max(dirs.items(), key=lambda kv: -kv[1][1])[0]
+                tool.teleport(200.0,dry["y"],1.0,0); time.sleep(.4); tool.key_set(key,1)
+                entry=None
+                for i in range(30):
+                    time.sleep(.2); p=tool.state().get("player") or {}
+                    if sw(): entry={"i":i,"y":round(float(p.get("y",0) or 0),1),"z":round(float(p.get("z",0) or 0),2)}; break
+                tool.key_clear(); res["entry"]=entry
+                if entry:
+                    opp={"w":"s","s":"w","a":"d","d":"a"}[key]; tool.key_set(opp,1); exitr=None
+                    for i in range(35):
+                        time.sleep(.2); p=tool.state().get("player") or {}
+                        if not sw(): exitr={"i":i,"y":round(float(p.get("y",0) or 0),1),"z":round(float(p.get("z",0) or 0),2)}; break
+                    tool.key_clear(); res["exit"]=exitr
+        res["ok"]=bool(res.get("entry") and res.get("exit"))
+        check(checks,"swim_boundary_walk",bool(res["ok"]),res)
+    elif task == "stats_full_roundtrip":
+        tool.undisturbed(); time.sleep(.1)
+        float_ok=[]; float_bad=[]; int_ok=[]; int_bad=[]
+        for idx in range(0,88):
+            try:
+                old=(tool.stat_get(idx) or {}).get("value",0.0); val=float(old)+3.5
+                tool.stat_set(idx,val); got=(tool.stat_get(idx) or {}).get("value")
+                tool.stat_set(idx,float(old))
+                if abs(float(got)-val)<=0.05: float_ok.append(idx)
+                else: float_bad.append({"i":idx,"old":old,"set":val,"got":got})
+            except Exception as e: float_bad.append({"i":idx,"error":repr(e)})
+        for idx in range(120,343):
+            try:
+                old=(tool.stat_get(idx) or {}).get("value",0.0); val=int(old)+2
+                tool.stat_set(idx,float(val)); got=(tool.stat_get(idx) or {}).get("value")
+                tool.stat_set(idx,float(old))
+                if abs(float(got)-val)<=0.05: int_ok.append(idx)
+                else: int_bad.append({"i":idx,"old":old,"set":val,"got":got})
+            except Exception as e: int_bad.append({"i":idx,"error":repr(e)})
+        bs=tool.body_state()
+        check(checks,"stats_full_roundtrip",bool(len(float_ok)>=85 and len(int_ok)>=215 and bs.get("ok")),{"float_ok":len(float_ok),"float_bad":float_bad[:8],"int_ok":len(int_ok),"int_bad":int_bad[:8],"body_state":bs})
+    elif task == "stats_rep_roundtrip":
+        tool.undisturbed(); time.sleep(.1); res={"float":[],"int":[]}; okf=True; oki=True
+        for idx in (0,1,10,17,18,20,21,22,23,24,25,35,40,41,81,87):
+            try:
+                old=float((tool.stat_get(idx) or {}).get("value",0.0)); val=old+2.5
+                tool.stat_set(idx,val); got=(tool.stat_get(idx) or {}).get("value"); tool.stat_set(idx,old)
+                good=bool(got is not None and abs(float(got)-val)<=0.05); res["float"].append({"i":idx,"ok":good,"old":old,"got":got}); okf=okf and good
+            except Exception as e: res["float"].append({"i":idx,"error":repr(e)}); okf=False
+        for idx in (120,127,144,145,161,162,167,168,174,211,229,231,241,243,245,342):
+            try:
+                old=int((tool.stat_get(idx) or {}).get("value",0) or 0); val=old+2
+                tool.stat_set(idx,float(val)); got=(tool.stat_get(idx) or {}).get("value"); tool.stat_set(idx,float(old))
+                good=bool(got is not None and abs(float(got)-val)<=0.05); res["int"].append({"i":idx,"ok":good,"old":old,"got":got}); oki=oki and good
+            except Exception as e: res["int"].append({"i":idx,"error":repr(e)}); oki=False
+        res["body"]=tool.body_state()
+        check(checks,"stats_rep_roundtrip",bool(okf and oki and res["body"].get("ok")),res)
+    elif task == "swim_pad_walk":
+        tool.undisturbed(); time.sleep(.1); ph=int((tool.state().get("player") or {}).get("handle",1))
+        def sw(): return bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+        tool.teleport(200.0,-1500.0,1.5,0); time.sleep(1.0); p0=tool.state().get("player") or {}; x0,y0=float(p0.get("x",200)),float(p0.get("y",-1500)); dirs={}
+        for tag,kw in (("up",{"LeftStickY":255}),("down",{"LeftStickY":0}),("left",{"LeftStickX":0}),("right",{"LeftStickX":255})):
+            tool.teleport(200.0,-1500.0,1.5,0); time.sleep(.4); tool.pad_set(**kw); time.sleep(1.0); tool.pad_clear(); time.sleep(.2); p=tool.state().get("player") or {}
+            dirs[tag]=[round(float(p.get("x",x0) or x0)-200.0,2),round(float(p.get("y",y0) or y0)+1500.0,2)]
+        res={"dirs":dirs}; moved=any(abs(v[0])+abs(v[1])>0.3 for v in dirs.values()); ok=False
+        if moved:
+            samples=[]; wet=None; dry=None
+            for i in range(28):
+                y=-1800.0-i*20.0; tool.teleport(200.0,y,1.0,0); time.sleep(.35); p=tool.state().get("player") or {}; s=sw(); samples.append({"y":y,"z":round(float(p.get("z",0) or 0),2),"swim":s})
+                if s and wet is None: wet=y
+                if s: break
+            last_dry=None
+            for q in samples:
+                if not q["swim"]: last_dry=q["y"]
+                elif last_dry is not None: break
+            res.update({"samples":samples[-6:],"wet":wet,"dry":last_dry})
+            if wet is not None and last_dry is not None:
+                tag=max(dirs.items(), key=lambda kv: -kv[1][1])[0]; kw={"up":{"LeftStickY":255},"down":{"LeftStickY":0},"left":{"LeftStickX":0},"right":{"LeftStickX":255}}[tag]
+                tool.teleport(200.0,last_dry,1.0,0); time.sleep(.4); tool.pad_set(**kw); entry=None
+                for i in range(30):
+                    time.sleep(.2); p=tool.state().get("player") or {}
+                    if sw(): entry={"i":i,"y":round(float(p.get("y",0) or 0),1),"z":round(float(p.get("z",0) or 0),2)}; break
+                tool.pad_clear(); res["entry"]=entry
+                if entry:
+                    rev={"up":"down","down":"up","left":"right","right":"left"}[tag]; kw2={"up":{"LeftStickY":255},"down":{"LeftStickY":0},"left":{"LeftStickX":0},"right":{"LeftStickX":255}}[rev]
+                    tool.pad_set(**kw2); exitr=None
+                    for i in range(35):
+                        time.sleep(.2); p=tool.state().get("player") or {}
+                        if not sw(): exitr={"i":i,"y":round(float(p.get("y",0) or 0),1),"z":round(float(p.get("z",0) or 0),2)}; break
+                    tool.pad_clear(); res["exit"]=exitr; ok=bool(exitr)
+        check(checks,"swim_pad_walk",ok,res)
+    elif task == "arcade_local0_probe":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.5); tool.teleport(-19.0,-91.6,1003.2,18); time.sleep(.4)
+        bl=tool.brain_list() or {}; matches=[b for b in (bl.get("brains") or []) if "arcade" in (str(b.get("script",""))+" "+str(b.get("brain_name",""))).lower()]
+        res={"matches":matches[:1]}
+        if matches:
+            b=matches[0]
+            try: tool.load_streamed_script(index=b.get("streamed_index")); time.sleep(.15)
+            except Exception: pass
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",-19)),float(p.get("y",-91.6)),float(p.get("z",1003.2))
+            try: res["start"]=tool.start_brain(index=b.get("index"),model=int(b.get("ped_model") or 2872),x=x+2.0,y=y,z=z)
+            except Exception as e: res["start_exc"]=repr(e)
+            time.sleep(.8); objs=find_near_objects(tool,model=2872,radius=10.0); res["objects"]=len(objs)
+            try: res["local0"]=tool.script_local(0,name="arcade")
+            except Exception as e: res["local0_exc"]=repr(e)
+            res["scripts"]=[{"base":sc.get("base"),"pc":sc.get("pc"),"rel":(int(sc.get("pc"),16)-int(sc.get("base"),16)) if sc.get("base") else None} for sc in (tool.active_scripts().get("scripts") or []) if str(sc.get("name","")).lower()=="arcade"]
+        check(checks,"arcade_local0_probe",bool(res.get("local0",{}).get("int",-1)!=-1),res)
     else:
         raise ValueError("unknown task " + task)
 
