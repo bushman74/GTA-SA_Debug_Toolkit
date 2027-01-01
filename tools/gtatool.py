@@ -551,8 +551,9 @@ class Tool:
 
     def start_brain(self, index: int | None = None, name: str | None = None, attractor: int = 0,
                     model: int | None = None, x: float | None = None, y: float | None = None,
-                    z: float | None = None) -> dict:
+                    z: float | None = None, start_script: int | None = None) -> dict:
         kw = {"attractor": attractor}
+        if start_script is not None: kw["start_script"] = start_script
         if index is not None:
             kw["index"] = index
         else:

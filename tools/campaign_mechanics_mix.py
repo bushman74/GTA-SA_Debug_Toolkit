@@ -9878,6 +9878,66 @@ def run(task, tool, checks):
         try:
             if gh>=0: tool.delete_ped(gh)
         except Exception: pass
+    elif task == "casino_roulette_with_table_object":
+        try: tool.c.sock.settimeout(35)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=293); time.sleep(.8)
+        p=tool.state().get("player") or {}; px=float(p.get("x",0)); py=float(p.get("y",0)); pz=float(p.get("z",0))
+        ob=tool.spawn_object(1896,px+1.4,py+0.2,pz); oh=int(ob.get("handle",-1)); time.sleep(.3)
+        tool.script_global(0x1384,value=0)
+        try: tool.load_streamed_script(name="roulette"); time.sleep(.15)
+        except Exception: pass
+        loc=[0]*34; loc[0]=oh if oh>=0 else 0; loc[1]=0
+        r=tool.start_streamed_script(name="roulette",locals=loc); ptr=r.get("script",""); time.sleep(1.2)
+        inf=tool.script_ptr_info(ptr) if ptr else {}; ac=[x for x in (tool.active_scripts().get("scripts") or []) if "roul" in str(x.get("name","")).lower()]
+        res={"object":ob,"start":r,"info":inf,"active":ac,"g1384":tool.script_global(0x1384),"g93F8":tool.script_global(0x93F8),"g3684":tool.script_global(0x3684),"hud":tool.hud_text()}
+        check(checks,"casino_roulette_with_table_object",bool(inf.get("in_active")) or bool(ac),res)
+        try:
+            if oh>=0: tool.delete_object(oh)
+        except Exception: pass
+    elif task == "casino_roulette_brain_object_nostart":
+        try: tool.c.sock.settimeout(35)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=293); time.sleep(.8)
+        p=tool.state().get("player") or {}; px=float(p.get("x",0)); py=float(p.get("y",0)); pz=float(p.get("z",0))
+        bl=tool.brain_list() or {}; cand=[b for b in (bl.get("brains") or []) if int(b.get("type",-1))==1 and int(b.get("streamed_index",-1))>=0 and float(b.get("range",0))>=5.0]
+        brain=cand[0] if cand else None; br=None; oh=-1
+        if brain:
+            br=tool.start_brain(index=int(brain["index"]),model=1978,x=px+1.5,y=py+.1,z=pz,start_script=0); oh=int(br.get("object_handle",-1)); time.sleep(.4)
+        tool.script_global(0x1384,value=0)
+        try: tool.load_streamed_script(name="roulette"); time.sleep(.15)
+        except Exception: pass
+        loc=[0]*34; loc[0]=oh if oh>=0 else 0; loc[1]=0
+        r=tool.start_streamed_script(name="roulette",locals=loc); ptr=r.get("script",""); time.sleep(1.5)
+        inf=tool.script_ptr_info(ptr) if ptr else {}; ac=[x for x in (tool.active_scripts().get("scripts") or []) if "roul" in str(x.get("name","")).lower()]
+        res={"brain_choice":brain,"brain_start":br,"start":r,"info":inf,"active":ac,"hud":tool.hud_text()}
+        check(checks,"casino_roulette_brain_object_nostart",bool(inf.get("in_active")) or bool(ac),res)
+    elif task == "casino_roulette_payout_branch":
+        try: tool.c.sock.settimeout(35)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); tool.add_score(50000); tool.enter_interior(index=293); time.sleep(.8)
+        p=tool.state().get("player") or {}; px=float(p.get("x",0)); py=float(p.get("y",0)); pz=float(p.get("z",0))
+        bl=tool.brain_list() or {}; cand=[b for b in (bl.get("brains") or []) if int(b.get("type",-1))==1 and int(b.get("streamed_index",-1))>=0 and float(b.get("range",0))>=5.0]
+        brain=cand[0] if cand else None; br=None; oh=-1
+        if brain:
+            br=tool.start_brain(index=int(brain["index"]),model=1978,x=px+1.5,y=py+.1,z=pz,start_script=0); oh=int(br.get("object_handle",-1)); time.sleep(.4)
+        tool.script_global(0x1384,value=0)
+        try: tool.load_streamed_script(name="roulette"); time.sleep(.15)
+        except Exception: pass
+        loc=[0]*34; loc[0]=oh if oh>=0 else 0; loc[1]=0
+        r=tool.start_streamed_script(name="roulette",locals=loc); ptr=r.get("script",""); time.sleep(.8)
+        m0=int((tool.state().get("player") or {}).get("money",0)); s37_0=int((tool.stat_get(37) or {}).get("value",0)); s38_0=int((tool.stat_get(38) or {}).get("value",0))
+        tool.script_global(0x8598,value=500); tool.script_global(0x859C,value=100); tool.script_global(0x3510,value=500); tool.script_global(0x91B4,value=0); tool.script_global(0x3684,value=0)
+        tool.pad_set(ButtonCross=255); time.sleep(.12)
+        try: gp=tool.script_goto_ptr(ptr,0x13B6)
+        except Exception as e: gp={"exc":repr(e)}
+        time.sleep(1.1); tool.pad_clear(); time.sleep(.25)
+        inf=tool.script_ptr_info(ptr) if ptr else {}; m1=int((tool.state().get("player") or {}).get("money",0)); s37_1=int((tool.stat_get(37) or {}).get("value",0)); s38_1=int((tool.stat_get(38) or {}).get("value",0))
+        res={"brain":br,"start":r,"goto":gp,"money0":m0,"money1":m1,"stat37_0":s37_0,"stat37_1":s37_1,"stat38_0":s38_0,"stat38_1":s38_1,"info":inf,"hud":tool.hud_text()}
+        check(checks,"casino_roulette_payout_branch",bool(m1>=m0+500 and s37_1>=s37_0+500 and s38_1>=500),res)
+        try:
+            if oh>=0: tool.delete_object(oh)
+        except Exception: pass
     else:
         raise ValueError("unknown task " + task)
 
