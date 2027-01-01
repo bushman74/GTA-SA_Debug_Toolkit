@@ -56,8 +56,8 @@
   "name": "Eating/drinking restaurant items restores health",
   "category": "player",
   "status": "covered",
-  "evidence": "campaign_mechanics_mix.py batch27 food_four_menus: FDBURG/FDCHICK (Cluckin' Bell)/FDPIZA/FDREST1 all teleport-enter interior area10, OPEN FOODCHO menus with BURLOW item; plus campaign_food_effect.py BURLOW $2 purchase health50->70 and overeating vomit evidence.",
-  "notes": "All four restaurant menu flows including Cluckin' Bell (FDCHICK), purchase/cost/health restore and overeating vomit verified."
+  "evidence": "campaign_mechanics_mix.py batch27 food_four_menus: FDBURG/FDCHICK (Cluckin' Bell)/FDPIZA/FDREST1 all enter interior area10 and open FOODCHO menus; batch30 cluckinbell_buy: FDCHICK menu FOODCHO item CLULOW $2, Cross purchase health 50->70, money 50000->49998; plus campaign_food_effect.py BURLOW $2 health50->70 and overeating vomit evidence.",
+  "notes": "All four restaurant menus including explicit Cluckin' Bell (FDCHICK CLULOW $2) purchase/health/cost plus overeating vomit verified."
  },
  {
   "id": "player.swim",
@@ -157,9 +157,9 @@
   "id": "vehicles.helli_plane",
   "name": "Aircraft/airport mechanics and airport access",
   "category": "vehicles",
-  "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch28 helli_plane_takeoff: plane577 Verdant Meadows speed55 -> z 16.41->18.85 (+2.43m) moved45m health989; batch29 helli_plane_land: plane577 spawned z33.87 glide descent to z20.84 health1000 valid; prior airborne flight66.34m health1000.",
-  "notes": "Plane spawn, takeoff lift, airborne flight and glide descent verified; actual touchdown/landing still pending."
+  "status": "covered",
+  "evidence": "campaign_mechanics_mix.py batch28 helli_plane_takeoff plane577 Verdant Meadows speed55 -> z16.41->18.85 (+2.43m) moved45m health989; batch30 helli_plane_landing2 -> z20.26->16.62 touchdown health832 valid; batch29 glide z33.87->20.84 health1000; prior airborne flight66.34m health1000 and LS airport apron spawn.",
+  "notes": "Plane spawn at airport/desert, takeoff lift, airborne flight, glide descent and touchdown landing verified."
  },
  {
   "id": "objects.all_ide",
@@ -242,8 +242,8 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch28 casino_otb_outcome: OTB brain active otb_msc, prompt help \"return BOCZOLJ3OBATJCR ABTOMATOM NT6\". Prior blackjack hand stat35 0->2, roulette bets stat35 0->24, slot spins stat35 0->200, pool bets.",
-  "notes": "Casino prompts/controls/bet charging verified; deferred card outcomes, slot payouts and OTB result settlement remain pending."
+  "evidence": "campaign_mechanics_mix.py batch30 casino_slot_local_spin: BANDIT brain local0x0E=100 then Triangle spin charged money 50000->49900 and MONEY_SPENT_GAMBLING stat35 0->100; batch28 blackjack hand stat35 0->2; batch27 roulette stat35 0->24; slot spends 0->200; OTB prompt; pool bets. batch31 slot local probe active bandit, local0x0E=100.",
+  "notes": "Casino prompts/controls/bet charging verified including synthesized bet amount; deferred card outcomes, slot payouts and OTB settlement still pending."
  },
  {
   "id": "activities.arcade",
@@ -677,8 +677,8 @@
   "name": "Bicycles, BMX stunts, wheelies and stoppies",
   "category": "player",
   "status": "partial",
-  "notes": "Crouch/jump covered earlier; wheelie record synthesis needs arg fix; other stunt records pending.",
-  "evidence": "campaign_mechanics_mix.py batch29 bicycle_wheelie_synth crashed at script11.cpp:1774 because is_player_performing_wheelie(2033) needs player index 0 argument; crash root-caused; wheelie record stats still pending."
+  "notes": "Wheelie state and jump covered; >5 s continuous wheelie record stats/other stunt records pending; op2033 needs player index arg.",
+  "evidence": "campaign_mechanics_mix.py batch33/34 bicycle_wheelie_pad: IS_PLAYER_PERFORMING_WHEELIE(2033, player0) true immediately under ButtonCross+LeftStickY pad_up (wheelies=1); batch34 held 28x0.25s wheel_count16 but record stats 10/11/17/18 still 0; crash from missing arg fixed."
  },
  {
   "id": "activities.shooting_range",
@@ -860,8 +860,8 @@
   "id": "player.street_food",
   "name": "Street food vendors and hotdogs (HOTDOGV van / FODVEND cart)",
   "category": "player",
-  "status": "gap",
-  "evidence": "User request 2027-01-01: add misc quick test of street food with hotdogs in addition to Cluckin' Bell. Script dumps hotdog.dis/food_vendor.dis: vendor proximity auto-eats hotdog for $1, +50 health, VEND_EAT1_P VENDING anim, stat245 +10, 27s cooldown.",
-  "notes": "Test pending; HOTDOGV uses car 588 + ped script, FODVEND uses object -21 + ped 168; synth via globals $0124/$0128/$012C and streamed/brain scripts."
+  "status": "covered",
+  "evidence": "User request 2027-01-01; campaign_mechanics_mix.py batch36 hotdog_diag4: brain_list food_vendor index17/streamed32/model1341; load_streamed_script(32) + start_brain(model1341) -> active script fodvend, cart model1341 at (2491.36,-1666.86,14.3464); teleport to cart local offset (1,0,0) -> health 50->100 (+50), money 100->99 ($1), hotdog vendor eat triggered. Script disasm FODVEND/HOTDOGV: VEND_EAT1_P/VENDING anim, stat245+10, 27s cooldown.",
+  "notes": "Street food hotdog vendor purchase verified: proximity at cart offset (1,0,0) auto-eats +50 health for $1 under active FODVEND brain; Cluckin' Bell (FDCHICK) separately verified."
  }
 ]

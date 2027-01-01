@@ -536,11 +536,15 @@ class Tool:
     def delete_vehicle(self, handle: int) -> dict:
         return self.c.request("delete_vehicle", handle=handle)
 
-    def nearby_peds(self, x: float, y: float, z: float, radius: float = 50.0, limit: int = 64) -> dict:
-        return self.c.request("nearby_peds", x=x, y=y, z=z, radius=radius, limit=limit)
+    def nearby_peds(self, x: float, y: float, z: float, radius: float = 50.0, limit: int = 64, model: int | None = None) -> dict:
+        kw = {"x": x, "y": y, "z": z, "radius": radius, "limit": limit}
+        if model is not None: kw["model"] = model
+        return self.c.request("nearby_peds", **kw)
 
-    def nearby_vehicles(self, x: float, y: float, z: float, radius: float = 50.0, limit: int = 64) -> dict:
-        return self.c.request("nearby_vehicles", x=x, y=y, z=z, radius=radius, limit=limit)
+    def nearby_vehicles(self, x: float, y: float, z: float, radius: float = 50.0, limit: int = 64, model: int | None = None) -> dict:
+        kw = {"x": x, "y": y, "z": z, "radius": radius, "limit": limit}
+        if model is not None: kw["model"] = model
+        return self.c.request("nearby_vehicles", **kw)
 
     def brain_list(self) -> dict:
         return self.c.request("brain_list")
@@ -713,8 +717,10 @@ class Tool:
     def spawn_object(self, model: int, x: float, y: float, z: float) -> dict:
         return self.c.request("spawn_object", model=model, x=x, y=y, z=z)
 
-    def nearby_objects(self, x: float, y: float, z: float, radius: float = 100.0, limit: int = 64) -> dict:
-        return self.c.request("nearby_objects", x=x, y=y, z=z, radius=radius, limit=limit)
+    def nearby_objects(self, x: float, y: float, z: float, radius: float = 100.0, limit: int = 64, model: int | None = None) -> dict:
+        kw = {"x": x, "y": y, "z": z, "radius": radius, "limit": limit}
+        if model is not None: kw["model"] = model
+        return self.c.request("nearby_objects", **kw)
 
     def crane_state(self) -> dict:
         return self.c.request("crane_state")
@@ -907,6 +913,40 @@ class Tool:
         kw = {"handle": handle}
         if state is not None: kw["state"] = state
         return self.c.request("vehicle_alarm", **kw)
+
+    def undisturbed(self, vehicle: int | None = None) -> dict:
+        """Harden the player (and optional vehicle) for tests that must not be disturbed.
+
+        Applies all five ped proofs, high health, no drowning, never-tired,
+        bulletproof vest, zero/max-zero wanted level, full stamina and, when a
+        vehicle handle is passed, all vehicle proofs/no visible damage/no tyre
+        burst/upside-down immunity. SA has no hunger meter; high health/proofs
+        cover starvation-like damage sources.
+        """
+        p = self.state().get("player") or {}
+        ph = int(p.get("handle", 1))
+        b = ScriptBuilder()
+        b.op(683).i(ph).i(1).i(1).i(1).i(1).i(1)      # SET_CHAR_PROOFS
+        b.op(1240).i(ph).i(0)                          # SET_CHAR_DROWNS_IN_WATER false
+        b.op(2363).i(ph).i(1)                          # SET_CHAR_BULLETPROOF_VEST
+        b.op(2223).i(ph).i(1000)                       # SET_CHAR_MAX_HEALTH
+        b.op(547).i(ph).i(1000)                        # SET_CHAR_HEALTH
+        b.op(816).i(0).i(1)                            # SET_PLAYER_NEVER_GETS_TIRED
+        b.op(272).i(0)                                 # CLEAR_WANTED_LEVEL
+        b.op(496).i(0)                                 # SET_MAX_WANTED_LEVEL 0
+        if vehicle is not None:
+            vh = int(vehicle)
+            b.op(684).i(vh).i(1).i(1).i(1).i(1).i(1)  # SET_CAR_PROOFS
+            b.op(1005).i(vh).i(1)                      # SET_UPSIDEDOWN_CAR_NOT_DAMAGED
+            b.op(1013).i(vh).i(0)                      # SET_CAR_CAN_BE_DAMAGED false
+            b.op(1343).i(vh).i(0)                      # SET_CAN_BURST_CAR_TYRES false
+            b.op(2130).i(vh).i(0)                      # SET_CAR_CAN_BE_VISIBLY_DAMAGED false
+        r = self.script(b)
+        try:
+            self.stat_set(22, 1000.0)                  # STAMINA
+        except Exception:
+            pass
+        return {"ok": bool(r.get("ok")), "script": r, "player": ph, "vehicle": vehicle}
 
     def window_rect(self) -> dict:
         return self.c.request("window_rect")

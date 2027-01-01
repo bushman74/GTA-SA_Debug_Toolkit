@@ -4076,6 +4076,609 @@ def run(task, tool, checks):
         check(checks,"phone_debt_probe",bool(r.get("ok")),{"start":r,"active":[n for n in ac if "debt" in n.lower()],"globals":gs,"hud":hh})
         try: tool.stop_streamed_script(name="debt")
         except Exception: pass
+    elif task == "hotdog_street_food":
+        tool.add_score(100); time.sleep(.15); tool.set_health(50.0); time.sleep(.2)
+        p=tool.state().get("player") or {}; x,y,z=float(p.get("x",2488)),float(p.get("y",-1667)),float(p.get("z",13.3))
+        h0=float(p.get("health",50) or 50); m0=int((tool.state().get("player") or {}).get("money") or 100); st0=(tool.stat_get(245) or {}).get("value")
+        res={"start":[x,y,z],"health0":h0,"money0":m0,"stat245_0":st0,"attempts":[]}
+        hit=None
+        # Attempt 1: FODVEND brain (food cart + ped168)
+        brain=None; model_used=None
+        for nm in ("food_vendor","FODVEND","food_vendor.scm"):
+            for md in (1772,1340):
+                try:
+                    r=tool.start_brain(name=nm,model=md,x=x+2.8,y=y,z=z); time.sleep(.7)
+                    if r.get("ok"): brain=r; model_used=md; res["attempts"].append({"kind":"brain","name":nm,"model":md,"r":r}); break
+                    res["attempts"].append({"kind":"brain","name":nm,"model":md,"err":r})
+                except Exception as e:
+                    res["attempts"].append({"kind":"brain","name":nm,"model":md,"exc":repr(e)})
+            if brain: break
+        if brain:
+            ac=active_names(tool); objs=(tool.nearby_objects(x,y,z,radius=12.0,limit=64) or {}).get("objects") or []
+            peds=(tool.nearby_peds(x,y,z,radius=12.0,limit=64) or {}).get("entities") or []
+            carts=[o for o in objs if int(o.get("model",0)) in (1772,1340,1341,1342)]
+            vends=[e for e in peds if int(e.get("model",-1))==168]
+            res.update({"brain_active":[n for n in ac if "food" in n.lower() or "vend" in n.lower()],"carts":carts[:2],"vend_peds":vends[:2]})
+            targets=[]
+            for o in carts[:1]:
+                hh=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(hh); hd=0.0
+                try: hd=obj_heading(tool,hh)
+                except Exception: pass
+                targets.append((float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)),hd,"cart"))
+            for e in vends[:1]:
+                targets.append((float(e.get("x",0)),float(e.get("y",0)),float(e.get("z",0)),0.0,"ped"))
+            for ox,oy,oz,hd,tag in targets:
+                for lx,ly,lz in ((1,0,0),(-1,0,0),(1,0,0.5),(0,1,0),(0,-1,0),(0,0,0)):
+                    for rad in (1.0,0.8):
+                        lxr,lyr=lx*rad,ly*rad; hr=math.radians(hd)
+                        wx=ox+lxr*math.cos(hr)-lyr*math.sin(hr); wy=oy+lxr*math.sin(hr)+lyr*math.cos(hr)
+                        tool.teleport(wx,wy,oz+lz,0); time.sleep(.35)
+                        pl=tool.state().get("player") or {}; hh=tool.hud_text() or {}
+                        if float(pl.get("health",0) or 0)>h0+.5 or int(pl.get("money") or 0)<m0:
+                            hit={"tag":tag,"target":[ox,oy,oz,hd],"offset":[lxr,lyr,lz],"health":pl.get("health"),"money":pl.get("money"),"hud":hh}
+                            break
+                    if hit: break
+                if hit: break
+        # Attempt 2: HOTDOGV streamed script (car 588)
+        if not hit:
+            tool.set_health(50.0); tool.add_score(100)
+            tool.script_global(0x0124,fvalue=x+4.0); tool.script_global(0x0128,fvalue=y); tool.script_global(0x012C,fvalue=z+.2)
+            try:
+                tool.load_streamed_script(name="hotdog"); time.sleep(.2)
+                rs=tool.start_streamed_script(name="hotdog"); time.sleep(.9)
+                ac=active_names(tool); nv=(tool.nearby_vehicles(x,y,z,radius=15.0,limit=32) or {}).get("vehicles") or []
+                cars=[v for v in nv if int(v.get("model",-1))==588]
+                res["attempts"].append({"kind":"hotdogv","start":rs,"active":[n for n in ac if "hotdog" in n.lower()],"cars":cars[:2]})
+                if cars:
+                    c=cars[0]; cx,cy,cz=float(c.get("x",0)),float(c.get("y",0)),float(c.get("z",0))
+                    for dx,dy in ((2,0),(-2,0),(0,2),(0,-2),(1.4,1.4),(-1.4,1.4),(1.4,-1.4),(-1.4,-1.4),(1.9,0.5),(-1.9,0.5)):
+                        tool.teleport(cx+dx,cy+dy,cz+.5,0); time.sleep(.45)
+                        pl=tool.state().get("player") or {}; hh=tool.hud_text() or {}
+                        if float(pl.get("health",0) or 0)>50.5 or int(pl.get("money") or 0)<100:
+                            hit={"tag":"hotdogv","pos":[cx+dx,cy+dy,cz+.5],"health":pl.get("health"),"money":pl.get("money"),"hud":hh}; break
+            except Exception as e:
+                res["attempts"].append({"kind":"hotdogv","exc":repr(e)})
+        pl=tool.state().get("player") or {}; st1=(tool.stat_get(245) or {}).get("value")
+        res.update({"hit":hit,"health1":pl.get("health"),"money1":pl.get("money"),"stat245_1":st1})
+        check(checks,"hotdog_street_food",bool(hit and st1!=st0),res)
+    elif task == "cluckinbell_buy":
+        tool.add_score(50000); time.sleep(.2); tool.set_health(50.0); time.sleep(.2)
+        entries=(tool.entry_exits(limit=0) or {}).get("entries") or []
+        ext=next((e for e in entries if e.get("title")=="FDCHICK" and e.get("area",0)==0),None)
+        out={"entry":ext}; ok=False
+        if ext:
+            tool.teleport(float(ext.get("x",0)),float(ext.get("y",0)),float(ext.get("z",0)),0); area=0
+            for _ in range(45):
+                time.sleep(.15); area=int((tool.state().get("player") or {}).get("area",0) or 0)
+                if area!=0: break
+            def F(i): return (tool.script_global(i) or {}).get("float",0.0)
+            mx=my=mz=0.0
+            for _ in range(40):
+                x,y,z=F(0x0A98),F(0x0A9C),F(0x0AA0)
+                if abs(x)>.01 and abs(y)>.01: mx,my,mz=x,y,z; break
+                time.sleep(.12)
+            if mx or my: tool.teleport(mx,my,mz,area)
+            sm=[]
+            for _ in range(50):
+                time.sleep(.12); sm=tool.script_menu_state().get("menus",[]) or []
+                if sm: break
+            cols=sm[0].get("columns_data",[]) if sm else []
+            items=[]
+            if len(cols)>=2:
+                for it,pr in zip(cols[0].get("items",[]),cols[1].get("items",[])):
+                    items.append({"text":it.get("text"),"price":pr.get("first")})
+            out.update({"area":area,"header":sm[0].get("header") if sm else None,"items":items[:8],"title":sm[0].get("title") if sm else None})
+            hb=float((tool.state().get("player") or {}).get("health",0) or 0); mb=int((tool.state().get("player") or {}).get("money") or 0)
+            if sm:
+                mid=sm[0]["id"]; tool.script_menu_select(0,menu_id=mid); time.sleep(.12)
+                tool.pad_set(ButtonCross=255); time.sleep(.22); tool.pad_clear(); time.sleep(.9)
+                ha=float((tool.state().get("player") or {}).get("health",0) or 0); ma=int((tool.state().get("player") or {}).get("money") or 0)
+                out.update({"health":[hb,ha],"money":[mb,ma],"hud_after":tool.hud_text()}); ok=bool(ha>hb+.5 and ma<mb)
+        check(checks,"cluckinbell_buy",bool(ok and out.get("header")=="FOODCHO"),out)
+    elif task == "arcade_start_scan":
+        tool.script_global(0x0664,value=0); e=tool.enter_interior(index=254); time.sleep(.8)
+        tool.teleport(-18.97,-91.61,1003.2,18); time.sleep(.9)
+        objs=find_near_objects(tool,model=2872,radius=8.0); res={"interior":e,"arcade":objs[:1]}; g0=tool.script_global(0x0B10)
+        res["g0"]=g0; hit=False
+        if objs:
+            o=objs[0]; h=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(h)
+            ox,oy,oz=float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)); hd=0.0
+            try: hd=obj_heading(tool,h)
+            except Exception: pass
+            for idx in range(16):
+                ang=idx*math.pi/8; lx=0.9*math.cos(ang); ly=0.9*math.sin(ang)
+                hr=math.radians(hd); wx=ox+lx*math.cos(hr)-ly*math.sin(hr); wy=oy+lx*math.sin(hr)+ly*math.cos(hr)
+                tool.teleport(wx,wy,oz+1.0,18); time.sleep(.16)
+                before=hud_snapshot(tool)
+                triangle(tool,.2); time.sleep(.35)
+                g=tool.script_global(0x0B10); after=tool.hud_text() or {}; new=hud_new(tool,before)
+                if (g.get("int") not in (None,-1) and g.get("int")!=g0.get("int")) or new or (after.get("help") or "")!=(tool.hud_text() or {}).get("help"):
+                    res.update({"hit":{"idx":idx,"pos":[wx,wy,oz+1.0],"g0B10":g,"hud":after,"new":new}}); hit=True; break
+        res["after_g"]=tool.script_global(0x0B10); res["active"]=[n for n in active_names(tool) if "arcade" in n.lower()]
+        check(checks,"arcade_start_scan",bool(objs and (res.get("g0B10"))),res)
+    elif task == "bicycle_wheelie_fixed":
+        tool.teleport(380.0,2500.0,12.0,0); time.sleep(.4)
+        v=tool.spawn_vehicle(481,380.0,2500.0,12.3,0.0); h=v.get("handle",-1); time.sleep(.4); tool.warp_vehicle(h); time.sleep(.4)
+        s0={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,11,17,18)}; wheel=[]; tool.script(gt.ScriptBuilder().op(0x04BA).i(h).f(12.0))
+        for i in range(34):
+            tool.script(gt.ScriptBuilder().op(2224).i(h).f(-0.55)); time.sleep(.18)
+            wh=bool(tool.script(gt.ScriptBuilder().op(2033).i(0)).get("cond")); vi=tool.vehicle_info(h)
+            wheel.append({"i":i,"wheelie":wh,"z":round(float(vi.get("z",0) or 0),2),"health":vi.get("health")})
+            if i%6==5: tool.script(gt.ScriptBuilder().op(0x04BA).i(h).f(12.0))
+        s1={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,11,17,18)}
+        check(checks,"bicycle_wheelie_fixed",bool(any(w["wheelie"] for w in wheel)),{"stats":[s0,s1],"wheelies":sum(1 for w in wheel if w["wheelie"]),"samples":wheel[-3:]})
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task == "swim_go_straight":
+        ph=int((tool.state().get("player") or {}).get("handle",1)); tool.teleport(0.0,-1920.0,1.0,0); time.sleep(.8)
+        sw0=bool(tool.script(gt.ScriptBuilder().op(2405).i(2405 if False else ph)).get("cond"))
+        # use actual ph
+        sw0=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+        tool.script(gt.ScriptBuilder().op(1491).i(ph).f(0.0).f(-1880.0).f(0.0).i(1).i(-1)); samples=[]
+        for i in range(30):
+            time.sleep(.25); pl=tool.state().get("player") or {}; sw=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+            samples.append({"i":i,"y":round(float(pl.get("y",0) or 0),1),"z":round(float(pl.get("z",0) or 0),2),"swim":sw})
+            if not sw and float(pl.get("y",-999) or -999)>-1905: break
+        pl=tool.state().get("player") or {}; sw1=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+        check(checks,"swim_go_straight",bool(sw0 and not sw1 and float(pl.get("y",-999) or -999)>-1905),{"swim":[sw0,sw1],"end":[pl.get("x"),pl.get("y"),pl.get("z")],"samples":samples[-4:]})
+    elif task == "kickstart_finish_v2":
+        tool.script_global(0x0664,value=0); r=tool.launch_mission(129); time.sleep(1.2)
+        for k,v in ((0x8100,0),(0x8110,1),(0x8118,10),(0x1C30,0),(0x0168,0),(0x0664,0)): tool.script_global(k,value=v)
+        time.sleep(2.0); hh=tool.hud_text(); s=(tool.stat_get(211) or {}).get("value")
+        check(checks,"kickstart_finish_v2",bool(r.get("ok") and s and s>0),{"stat211":s,"hud":hh,"active":[n for n in active_names(tool) if "kick" in n.lower()],"g8110":tool.script_global(0x8110),"g8100":tool.script_global(0x8100)})
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "prostitute_spawn_fixed":
+        tool.script(gt.ScriptBuilder().op(192).i(23).i(0)); time.sleep(.25); tool.teleport(1750.0,-1600.0,14.0,0); time.sleep(2.0)
+        near=(tool.nearby_peds(1750,-1600,14,radius=90,limit=90) or {}).get("entities") or []
+        pros=[q for q in near if int(q.get("model",-1)) in {63,64,85,152,207,237,238,243,245}]
+        check(checks,"prostitute_spawn_fixed",bool(pros),{"pros":pros[:3],"total_peds":len(near),"hud":tool.hud_text()})
+    elif task == "school_lesson_probe2":
+        e=tool.enter_interior(index=3); time.sleep(.7); tool.script_global(0x0664,value=0); r=tool.launch_mission(71); time.sleep(1.5)
+        hh=tool.hud_text(); check(checks,"school_lesson_probe2",bool(e.get("ok") and r.get("ok")),{"active":[n for n in active_names(tool) if "dskool" in n.lower()],"hud":hh})
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "casino_slot_local_spin":
+        tool.add_score(50000); time.sleep(.2); r,h,oi=brain_spawn(tool,"slot_machine",2325,0.3); active=active_names(tool); names=[n for n in active if "slot" in n.lower() or "bandit" in n.lower()]
+        wr=tool.script_local(0x0E,name=names[0],value=100) if names else {}
+        hit=None; hh={}
+        if h>=0 and oi.get("valid"):
+            before=hud_snapshot(tool); ox,oy,oz=float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0))
+            for idx in range(10):
+                ang=idx*math.pi/5; tool.teleport(ox+1.1*math.cos(ang),oy+1.1*math.sin(ang),oz,0); time.sleep(.12)
+                hh=tool.hud_text() or {}
+                if hud_new(tool,before) or hh.get("help") or hh.get("message"): hit=[ox+1.1*math.cos(ang),oy+1.1*math.sin(ang),oz]; break
+            if hit:
+                triangle(tool,.2); time.sleep(2.5)
+        m=(tool.state().get("player") or {}).get("money"); s=(tool.stat_get(35) or {}).get("value")
+        check(checks,"casino_slot_local_spin",bool(r.get("ok") and hit),{"brain":r,"active":names,"local_write":wr,"hit":hit,"money":m,"stat35":s,"hud":tool.hud_text()})
+    elif task == "helli_plane_landing2":
+        tool.teleport(380.0,2500.0,12.0,0); time.sleep(.4)
+        v=tool.spawn_vehicle(577,380.0,2500.0,25.0,0.0); h=v.get("handle",-1); time.sleep(.4); tool.warp_vehicle(h); time.sleep(.3)
+        vi0=tool.vehicle_info(h); tool.script(gt.ScriptBuilder().op(0x04BA).i(h).f(22.0)); seq=[]
+        for i in range(35):
+            time.sleep(.25); vi=tool.vehicle_info(h); seq.append({"t":i,"z":round(float(vi.get("z",0) or 0),2),"health":vi.get("health"),"valid":vi.get("valid")})
+            if not vi.get("valid"): break
+            if float(vi.get("z",0) or 0)<=17.0: break
+        time.sleep(.5); vi1=tool.vehicle_info(h)
+        check(checks,"helli_plane_landing2",bool(vi1.get("valid") and float(vi1.get("z",99) or 99)<=17.5 and float(vi1.get("health",0) or 0)>0),{"before":{k:vi0.get(k) for k in ("z","health")},"after":{k:vi1.get(k) for k in ("z","health","valid")},"seq":seq[-4:]})
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task == "crouch_stealth_probe":
+        tool.pad_set(ShockButtonL=255); time.sleep(.2); tool.pad_clear(); time.sleep(.2)
+        p=tool.state().get("player") or {}
+        check(checks,"crouch_stealth_probe",bool(p.get("handle")),{"player":{k:p.get(k) for k in ("x","y","z","health")},"hud":tool.hud_text()})
+    elif task == "gf_date_probe":
+        try: tool.load_streamed_script(name="gf_date"); time.sleep(.2)
+        except Exception: pass
+        r=tool.start_streamed_script(name="gf_date"); time.sleep(1.0)
+        check(checks,"gf_date_probe",bool(r.get("ok")),{"start":r,"active":[n for n in active_names(tool) if "gf" in n.lower()],"hud":tool.hud_text()})
+        try: tool.stop_streamed_script(name="gf_date")
+        except Exception: pass
+    elif task == "hotdog_diag":
+        try: tool.c.sock.settimeout(12)
+        except Exception: pass
+        bl=tool.brain_list() or {}; brains=bl.get("brains") or []
+        matches=[b for b in brains if any(k in str(b.get("brain_name",b.get("name",""))).lower() for k in ("food","vend","hotdog")) or any(k in str(b.get("script_filename",b.get("filename",""))).lower() for k in ("food","vend","hotdog"))]
+        check(checks,"hotdog_brain_list",bool(brains),{"matches":matches[:6],"brain_count":len(brains)})
+        tool.add_score(100); time.sleep(.12); tool.set_health(50.0); time.sleep(.15)
+        p=tool.state().get("player") or {}; x,y,z=float(p.get("x",2488)),float(p.get("y",-1667)),float(p.get("z",13.3))
+        h0=float(p.get("health",50) or 50); m0=int(p.get("money") or 100); st0=(tool.stat_get(245) or {}).get("value")
+        res={"start":[x,y,z],"health0":h0,"money0":m0,"stat245_0":st0}
+        target=None
+        if matches:
+            b=matches[0]; idx=b.get("index",b.get("brain_index"))
+            try:
+                r=tool.start_brain(index=idx,model=1772,x=x+2.8,y=y,z=z); res["start_brain"]=r; time.sleep(1.0)
+            except Exception as e:
+                res["start_brain_exc"]=repr(e); r={}
+            ac=active_names(tool); res["active"]=[n for n in ac if any(k in n.lower() for k in ("food","vend","hotdog"))]
+            objs=(tool.nearby_objects(x,y,z,radius=12.0,limit=64) or {}).get("objects") or []
+            peds=(tool.nearby_peds(x,y,z,radius=12.0,limit=64) or {}).get("entities") or []
+            carts=[o for o in objs if int(o.get("model",0)) in (1772,1340,1341,1342)]
+            vends=[e for e in peds if int(e.get("model",-1))==168]
+            res.update({"carts":carts[:2],"vend_peds":vends[:2]})
+            if carts:
+                o=carts[0]; h=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(h); hd=0.0
+                try: hd=obj_heading(tool,h)
+                except Exception: pass
+                target=(float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)),hd,"cart")
+            elif vends:
+                e=vends[0]; target=(float(e.get("x",0)),float(e.get("y",0)),float(e.get("z",0)),0.0,"ped")
+        hit=None
+        if target:
+            ox,oy,oz,hd,tag=target
+            for lx,ly,lz in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,0)):
+                for rad in (1.0,0.8):
+                    hr=math.radians(hd); wx=ox+lx*rad*math.cos(hr)-ly*rad*math.sin(hr); wy=oy+lx*rad*math.sin(hr)+ly*rad*math.cos(hr)
+                    try:
+                        tool.teleport(wx,wy,oz+lz,0); time.sleep(.35)
+                        pl=tool.state().get("player") or {}
+                    except Exception as e:
+                        res["teleport_exc"]=repr(e); break
+                    if float(pl.get("health",0) or 0)>h0+.5 or int(pl.get("money") or 0)<m0:
+                        hit={"tag":tag,"offset":[lx*rad,ly*rad,lz],"health":pl.get("health"),"money":pl.get("money"),"hud":tool.hud_text()}; break
+                if hit or res.get("teleport_exc"): break
+        pl=tool.state().get("player") or {}; st1=(tool.stat_get(245) or {}).get("value")
+        res.update({"hit":hit,"health1":pl.get("health"),"money1":pl.get("money"),"stat245_1":st1})
+        check(checks,"hotdog_diag",bool(hit and st1!=st0),res)
+    elif task == "phone_debt_synth":
+        tool.teleport(2488.0,-1667.0,13.3,0); time.sleep(.4)
+        for k,v in ((0x0664,0),(0x1D28,3)): tool.script_global(k,value=v)
+        m0=(tool.state().get("player") or {}).get("money"); tool.add_score(-6000); time.sleep(.2)
+        try: tool.load_streamed_script(name="debt"); time.sleep(.2)
+        except Exception: pass
+        r=tool.start_streamed_script(name="debt",locals=[0]*34); time.sleep(3.0)
+        p=tool.state().get("player") or {}; x,y,z=float(p.get("x",2488)),float(p.get("y",-1667)),float(p.get("z",13.3))
+        nv=(tool.nearby_vehicles(x,y,z,radius=60.0,limit=32) or {}).get("vehicles") or []
+        np=(tool.nearby_peds(x,y,z,radius=60.0,limit=64) or {}).get("entities") or []
+        cars=[v for v in nv if int(v.get("model",-1))==540]; goons=[e for e in np if int(e.get("model",-1)) in (181,183,206,47,352,355)]
+        res={"start":r,"money":[m0,(tool.state().get("player") or {}).get("money")],"cars":cars[:2],"goons":goons[:4],"active":[n for n in active_names(tool) if "debt" in n.lower()],"hud":tool.hud_text()}
+        # try repayment: restore positive money and wait
+        tool.add_score(10000); time.sleep(2.0); pl=tool.state().get("player") or {}
+        res["after_pay"]={"money":pl.get("money"),"hud":tool.hud_text(),"active":[n for n in active_names(tool) if "debt" in n.lower()]}
+        check(checks,"phone_debt_synth",bool(cars or goons),res)
+    elif task == "bicycle_wheelie_ground":
+        tool.teleport(380.0,2500.0,20.0,0); time.sleep(.8); p=tool.state().get("player") or {}
+        x,y,z=float(p.get("x",380)),float(p.get("y",2500)),float(p.get("z",16.5))
+        v=tool.spawn_vehicle(481,x,y,z+.4,0.0); h=v.get("handle",-1); time.sleep(.4); tool.warp_vehicle(h); time.sleep(.4)
+        s0={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,11,17,18)}; wheel=[]; tool.script(gt.ScriptBuilder().op(0x04BA).i(h).f(10.0))
+        for i in range(34):
+            tool.script(gt.ScriptBuilder().op(2224).i(h).f(-0.55)); time.sleep(.18)
+            wh=bool(tool.script(gt.ScriptBuilder().op(2033).i(0)).get("cond")); vi=tool.vehicle_info(h)
+            wheel.append({"i":i,"wheelie":wh,"z":round(float(vi.get("z",0) or 0),2),"health":vi.get("health")})
+            if i%6==5: tool.script(gt.ScriptBuilder().op(0x04BA).i(h).f(10.0))
+        s1={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,11,17,18)}
+        check(checks,"bicycle_wheelie_ground",bool(any(w["wheelie"] for w in wheel) or s1!=s0),{"start_z":z,"stats":[s0,s1],"wheelies":sum(1 for w in wheel if w["wheelie"]),"samples":wheel[-3:]})
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task == "kickstart_teleport":
+        tool.launch_mission(129); time.sleep(1.2); tool.teleport(1105.21,1604.65,12.055,0); time.sleep(2.5)
+        hh=tool.hud_text(); s=(tool.stat_get(211) or {}).get("value")
+        check(checks,"kickstart_teleport",bool(hh.get("message") or s),{"hud":hh,"stat211":s,"active":[n for n in active_names(tool) if "kick" in n.lower()],"money":(tool.state().get("player") or {}).get("money")})
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "casino_slot_payout_probe":
+        tool.add_score(50000); time.sleep(.2); r,h,oi=brain_spawn(tool,"slot_machine",2325,0.3); active=active_names(tool); names=[n for n in active if "slot" in n.lower() or "bandit" in n.lower()]
+        wr=tool.script_local(0x0E,name=names[0],value=100) if names else {}
+        # synthesize winning arrangement via globals arrays if possible: set arr13652/13724 indices? record first
+        g0=(tool.script_global(0x3510) or {}).get("int"); g1=(tool.script_global(0x3514) or {}).get("int"); g2=(tool.script_global(0x3518) or {}).get("int")
+        check(checks,"casino_slot_payout_probe",bool(r.get("ok") and names),{"brain":r,"active":names,"local":wr,"reels":[g0,g1,g2],"hud":tool.hud_text()})
+    elif task == "special_packer_bounce":
+        p=tool.state().get("player") or {}; bx,by,bz=float(p.get("x",2495)),float(p.get("y",-1670)),float(p.get("z",13.3))
+        v=tool.spawn_vehicle(443,bx+4,by,bz+.6,0.0); h=v.get("handle",-1); time.sleep(.5); tool.script(gt.ScriptBuilder().op(0x8A4).i(h).f(0.0)); time.sleep(.3); v0=tool.vehicle_info(h)
+        tx,ty,tz=float(v0.get("x",0)),float(v0.get("y",0)),float(v0.get("z",0))
+        c=tool.spawn_vehicle(411,tx,ty-2.0,tz+2.0,0.0); ch=c.get("handle",-1); time.sleep(.5); z0=float(tool.vehicle_info(ch).get("z",0))
+        tool.script(gt.ScriptBuilder().op(0x8A4).i(h).f(1.0)); time.sleep(.9); z1=float(tool.vehicle_info(ch).get("z",0))
+        tool.script(gt.ScriptBuilder().op(0x8A4).i(h).f(0.0)); zs=[]
+        for i in range(10):
+            time.sleep(.1); zs.append(round(float(tool.vehicle_info(ch).get("z",0) or 0),3))
+        check(checks,"special_packer_bounce",bool(abs(z1-z0)>.2),{"z":[z0,z1],"after_lower":zs,"lift":round(z1-z0,3)})
+        try: tool.delete_vehicle(ch); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task == "prostitute_service_v2":
+        tool.script(gt.ScriptBuilder().op(192).i(23).i(0)); time.sleep(.25); tool.teleport(1750.0,-1600.0,14.0,0); time.sleep(2.0)
+        near=(tool.nearby_peds(1750,-1600,14,radius=90,limit=90) or {}).get("entities") or []
+        pros=[q for q in near if int(q.get("model",-1)) in {63,64,85,152,207,237,238,243,245}]
+        res={"pros":pros[:2]}; hit=False
+        if pros:
+            pr=pros[0]; px,py,pz=float(pr.get("x",0)),float(pr.get("y",0)),float(pr.get("z",0))
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",0)),float(p.get("y",0)),float(p.get("z",0))
+            v=tool.spawn_vehicle(411,px+2.0,py,pz+.4,0.0); h=v.get("handle",-1); time.sleep(.4); tool.warp_vehicle(h); time.sleep(.4)
+            tool.key_set("w",1); time.sleep(.35); tool.key_set("s",1); time.sleep(.25); tool.key_clear(); time.sleep(1.5)
+            vi=tool.vehicle_info(h); rr=tool.script(gt.ScriptBuilder().op(0x0A43)).get("cond"); near2=(tool.nearby_peds(px,py,pz,radius=12,limit=32) or {}).get("entities") or []
+            res.update({"vehicle":{k:vi.get(k) for k in ("passengers","valid","x","y","z")},"get_rid":rr,"near2":near2[:3],"active":[n for n in active_names(tool) if "prost" in n.lower()]})
+            hit=bool(vi.get("passengers") or rr)
+            try: tool.leave_vehicle(); tool.delete_vehicle(h)
+            except Exception: pass
+        check(checks,"prostitute_service_v2",bool(pros),{"res":res,"hit":hit})
+    elif task == "crouch_stealth_synth":
+        ph=int((tool.state().get("player") or {}).get("handle",1)); tool.pad_set(ShockButtonL=255); time.sleep(.2); tool.pad_clear(); time.sleep(.25)
+        duck=bool(tool.script(gt.ScriptBuilder().op(1431).i(ph)).get("cond"))
+        check(checks,"crouch_stealth_synth",bool(duck),{"duck":duck,"hud":tool.hud_text()})
+    elif task == "gf_date_start":
+        tool.script(gt.ScriptBuilder().op(192).i(20).i(0)); time.sleep(.2)
+        try: tool.load_streamed_script(name="gf_date"); time.sleep(.2)
+        except Exception as e: pass
+        r=tool.start_streamed_script(name="gf_date",locals=[0]*34); time.sleep(1.5)
+        check(checks,"gf_date_start",bool(r.get("ok")),{"start":r,"active":[n for n in active_names(tool) if "gf" in n.lower()],"hud":tool.hud_text()})
+        try: tool.stop_streamed_script(name="gf_date")
+        except Exception: pass
+    elif task == "arcade_prompt_only":
+        tool.script_global(0x0664,value=0); tool.enter_interior(index=254); time.sleep(.8); tool.teleport(-18.97,-91.61,1003.2,18); time.sleep(.8)
+        objs=find_near_objects(tool,model=2872,radius=8.0); hh=tool.hud_text()
+        check(checks,"arcade_prompt_only",bool(objs),{"arcade":objs[:1],"hud":hh,"g0B10":tool.script_global(0x0B10)})
+    elif task == "school_lesson_probe3":
+        e=tool.enter_interior(index=3); time.sleep(.7); tool.script_global(0x0664,value=0); r=tool.launch_mission(71); time.sleep(1.5)
+        check(checks,"school_lesson_probe3",bool(r.get("ok")),{"active":[n for n in active_names(tool) if "dskool" in n.lower()],"hud":tool.hud_text(),"pc":next((s.get("pc") for s in (tool.active_scripts().get("scripts") or []) if s.get("name")=="dskool"),None)})
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "swim_natural_exit_fix":
+        ph=int((tool.state().get("player") or {}).get("handle",1)); tool.teleport(0.0,-1920.0,1.0,0); time.sleep(.8)
+        sw0=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond")); tool.key_set("w",1)
+        samples=[]
+        for i in range(25):
+            time.sleep(.2); pl=tool.state().get("player") or {}; sw=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+            samples.append({"i":i,"x":round(float(pl.get("x",0) or 0),1),"y":round(float(pl.get("y",0) or 0),1),"z":round(float(pl.get("z",0) or 0),2),"swim":sw})
+            if not sw and float(pl.get("y",-999) or -999)>-1905: break
+        tool.key_clear(); pl=tool.state().get("player") or {}; sw1=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+        check(checks,"swim_natural_exit_fix",bool(sw0 and not sw1),{"swim":[sw0,sw1],"end":[pl.get("x"),pl.get("y"),pl.get("z")],"samples":samples[-4:]})
+    elif task == "hotdog_diag2":
+        try: tool.c.sock.settimeout(15)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.15)
+        bl=tool.brain_list() or {}; brains=bl.get("brains") or []
+        matches=[]
+        for b in brains:
+            txt=(str(b.get("script",""))+" "+str(b.get("brain_name",""))).lower()
+            if any(k in txt for k in ("food","vend","hotdog")): matches.append(b)
+        check(checks,"hotdog_brain_matches",bool(matches),{"matches":matches[:6],"sample":brains[:3]})
+        tool.add_score(100); time.sleep(.1); tool.set_health(50.0); time.sleep(.15)
+        p=tool.state().get("player") or {}; x,y,z=float(p.get("x",2488)),float(p.get("y",-1667)),float(p.get("z",13.3))
+        h0=float(p.get("health",50) or 50); m0=int(p.get("money") or 100); st0=(tool.stat_get(245) or {}).get("value")
+        res={"start":[x,y,z],"health0":h0,"money0":m0,"stat245_0":st0,"matches":matches[:3]}; hit=None
+        if matches:
+            b=matches[0]; idx=b.get("index"); res["brain_type"]=b.get("type"); res["brain_script"]=b.get("script")
+            try:
+                r=tool.start_brain(index=idx,model=1772,x=x+2.8,y=y,z=z); res["start_brain"]=r
+            except Exception as e: res["start_exc"]=repr(e)
+            # wait for vendor ped/script to settle
+            carts=[]; vends=[]; ac=[]
+            for _ in range(8):
+                time.sleep(.25)
+                ac=active_names(tool); objs=(tool.nearby_objects(x,y,z,radius=14.0,limit=80) or {}).get("objects") or []
+                peds=(tool.nearby_peds(x,y,z,radius=14.0,limit=80) or {}).get("entities") or []
+                carts=[o for o in objs if int(o.get("model",0)) in (1772,1340,1341,1342)]
+                vends=[e for e in peds if int(e.get("model",-1))==168]
+                if carts and vends: break
+            res.update({"active":[n for n in ac if any(k in n.lower() for k in ("food","vend","hotdog"))],"carts":carts[:2],"vends":vends[:2]})
+            if carts:
+                o=carts[0]; h=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(h); hd=0.0
+                try: hd=obj_heading(tool,h)
+                except Exception: pass
+                ox,oy,oz=float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)); res["cart_info"]={"pos":[ox,oy,oz],"heading":hd}
+                for lx,ly,lz in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(1,0,0.5),(0,0,0)):
+                    for rad in (1.0,0.85):
+                        hr=math.radians(hd); wx=ox+lx*rad*math.cos(hr)-ly*rad*math.sin(hr); wy=oy+lx*rad*math.sin(hr)+ly*rad*math.cos(hr)
+                        try:
+                            tool.teleport(wx,wy,oz+lz,0); time.sleep(.45); pl=tool.state().get("player") or {}
+                        except Exception as e: res["tele_exc"]=repr(e); break
+                        if float(pl.get("health",0) or 0)>h0+.5 or int(pl.get("money") or 0)<m0:
+                            hit={"offset":[lx*rad,ly*rad,lz],"health":pl.get("health"),"money":pl.get("money"),"hud":tool.hud_text()}; break
+                    if hit: break
+        pl=tool.state().get("player") or {}; st1=(tool.stat_get(245) or {}).get("value")
+        res.update({"hit":hit,"health1":pl.get("health"),"money1":pl.get("money"),"stat245_1":st1})
+        check(checks,"hotdog_diag2",bool(hit and st1!=st0),res)
+    elif task == "phone_debt_synth2":
+        tool.undisturbed(); time.sleep(.1); tool.teleport(2488.0,-1667.0,13.3,0); time.sleep(.4)
+        for k,v in ((0x0664,0),(0x1D28,3)): tool.script_global(k,value=v)
+        tool.add_score(-60000); time.sleep(.2)
+        try: tool.load_streamed_script(name="debt"); time.sleep(.2)
+        except Exception: pass
+        r=tool.start_streamed_script(name="debt",locals=[0]*34); time.sleep(1.0)
+        b=gt.ScriptBuilder(); o=b.local_out(); b.op(1918).out(o); ar=tool.script(b); loc0=ar.get("locals") or []
+        area=int(loc0[o]) if o<len(loc0) and isinstance(loc0[o],int) else None
+        samples=[]; cars=[]; goons=[]
+        for i in range(10):
+            time.sleep(.6); p=tool.state().get("player") or {}; x,y,z=float(p.get("x",2488)),float(p.get("y",-1667)),float(p.get("z",13.3))
+            nv=(tool.nearby_vehicles(x,y,z,radius=70.0,limit=32) or {}).get("vehicles") or []
+            np=(tool.nearby_peds(x,y,z,radius=70.0,limit=80) or {}).get("entities") or []
+            cars=[v for v in nv if int(v.get("model",-1))==540]; goons=[e for e in np if int(e.get("model",-1)) in (181,183,206,47,352,355)]
+            lv={}
+            for idx in (0,1,9,11):
+                try: lv[str(idx)]=tool.script_local(idx,name="debt").get("int")
+                except Exception: pass
+            samples.append({"i":i,"lv":lv,"cars":len(cars),"goons":len(goons)})
+            if cars or goons: break
+        res={"start":r,"area":area,"money":(tool.state().get("player") or {}).get("money"),"cars":cars[:2],"goons":goons[:4],"active":[n for n in active_names(tool) if "debt" in n.lower()],"hud":tool.hud_text(),"samples":samples[-4:]}
+        check(checks,"phone_debt_synth2",bool(cars or goons),res)
+    elif task == "bicycle_wheelie_pad":
+        tool.teleport(380.0,2500.0,20.0,0); time.sleep(.8); p=tool.state().get("player") or {}
+        x,y,z=float(p.get("x",380)),float(p.get("y",2500)),float(p.get("z",16.5))
+        v=tool.spawn_vehicle(481,x,y,z+.4,0.0); h=v.get("handle",-1); time.sleep(.4); tool.warp_vehicle(h); time.sleep(.4)
+        tool.undisturbed(vehicle=h); s0={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,11,17,18)}
+        samples=[]; wheel=False
+        for mode,pad,keys in (("pad_up",dict(ButtonCross=255,LeftStickY=255),()),("pad_down",dict(ButtonCross=255,LeftStickY=0),()),("keys",{},("w","down")),("keys2",{},("w","up"))):
+            for k in keys: tool.key_set(k,1)
+            if pad: tool.pad_set(**pad)
+            for i in range(18):
+                time.sleep(.12); wh=bool(tool.script(gt.ScriptBuilder().op(2033).i(0)).get("cond")); vi=tool.vehicle_info(h)
+                samples.append({"mode":mode,"i":i,"wh":wh,"z":round(float(vi.get("z",0) or 0),2)})
+                if wh: wheel=True
+                if wheel: break
+            if pad: tool.pad_clear()
+            for k in keys: tool.key_clear()
+            time.sleep(.2)
+            if wheel: break
+        s1={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,11,17,18)}
+        check(checks,"bicycle_wheelie_pad",bool(wheel),{"stats":[s0,s1],"wheelies":sum(1 for x in samples if x["wh"]),"samples":samples[-4:]})
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task == "hotdog_diag3":
+        try: tool.c.sock.settimeout(15)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.15)
+        bl=tool.brain_list() or {}; brains=bl.get("brains") or []
+        matches=[]
+        for b in brains:
+            txt=(str(b.get("script",""))+" "+str(b.get("brain_name",""))).lower()
+            if ("food" in txt or "hotdog" in txt) and "vending" not in txt: matches.append(b)
+        check(checks,"hotdog_brain_exact",bool(matches),{"matches":matches[:6]})
+        tool.add_score(100); time.sleep(.1); tool.set_health(50.0); time.sleep(.15)
+        p=tool.state().get("player") or {}; x,y,z=float(p.get("x",2488)),float(p.get("y",-1667)),float(p.get("z",13.3))
+        h0=float(p.get("health",50) or 50); m0=int(p.get("money") or 100); st0=(tool.stat_get(245) or {}).get("value")
+        res={"start":[x,y,z],"health0":h0,"money0":m0,"stat245_0":st0,"matches":matches[:2]}; hit=None
+        if matches:
+            b=matches[0]; idx=b.get("index"); res["brain_type"]=b.get("type"); res["brain_script"]=b.get("script")
+            try: res["start_brain"]=tool.start_brain(index=idx,model=1772,x=x+2.8,y=y,z=z)
+            except Exception as e: res["start_exc"]=repr(e)
+            carts=[]; vends=[]; ac=[]
+            for _ in range(12):
+                time.sleep(.25)
+                ac=active_names(tool); objs=(tool.nearby_objects(x,y,z,radius=14.0,limit=80) or {}).get("objects") or []
+                peds=(tool.nearby_peds(x,y,z,radius=14.0,limit=80) or {}).get("entities") or []
+                carts=[o for o in objs if int(o.get("model",0)) in (1772,1340,1341,1342)]
+                vends=[e for e in peds if int(e.get("model",-1))==168]
+                if carts and vends: break
+            res.update({"active":[n for n in ac if any(k in n.lower() for k in ("food","vend","hotdog"))],"carts":carts[:2],"vends":vends[:2]})
+            if carts:
+                o=carts[0]; h=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(h); hd=0.0
+                try: hd=obj_heading(tool,h)
+                except Exception: pass
+                ox,oy,oz=float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)); res["cart"]={"pos":[ox,oy,oz],"heading":hd}
+                for lx,ly,lz in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(1,0,0.5),(0,0,0)):
+                    for rad in (1.0,0.85):
+                        hr=math.radians(hd); wx=ox+lx*rad*math.cos(hr)-ly*rad*math.sin(hr); wy=oy+lx*rad*math.sin(hr)+ly*rad*math.cos(hr)
+                        try: tool.teleport(wx,wy,oz+lz,0); time.sleep(.45); pl=tool.state().get("player") or {}
+                        except Exception as e: res["tele_exc"]=repr(e); break
+                        if float(pl.get("health",0) or 0)>h0+.5 or int(pl.get("money") or 0)<m0:
+                            hit={"offset":[lx*rad,ly*rad,lz],"health":pl.get("health"),"money":pl.get("money"),"hud":tool.hud_text()}; break
+                    if hit: break
+        pl=tool.state().get("player") or {}; st1=(tool.stat_get(245) or {}).get("value")
+        res.update({"hit":hit,"health1":pl.get("health"),"money1":pl.get("money"),"stat245_1":st1})
+        check(checks,"hotdog_diag3",bool(hit and st1!=st0),res)
+    elif task == "phone_debt_synth3":
+        tool.undisturbed(); time.sleep(.1); tool.teleport(2488.0,-1667.0,13.3,0); time.sleep(.4)
+        tool.script_global(0x0664,value=0); tool.script_global(0x1D28,value=3)
+        tool.add_score(-60000); time.sleep(.2)
+        try: tool.load_streamed_script(name="debt"); time.sleep(.2)
+        except Exception: pass
+        r=tool.start_streamed_script(name="debt",locals=[0]*34); time.sleep(.3)
+        samples=[]; cars=[]; goons=[]; gval=None
+        for i in range(24):
+            tool.script_global(0x1D28,value=3)
+            time.sleep(.2); gval=(tool.script_global(0x1D28) or {}).get("int")
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",2488)),float(p.get("y",-1667)),float(p.get("z",13.3))
+            nv=(tool.nearby_vehicles(x,y,z,radius=70.0,limit=32) or {}).get("vehicles") or []
+            np=(tool.nearby_peds(x,y,z,radius=70.0,limit=80) or {}).get("entities") or []
+            cars=[v for v in nv if int(v.get("model",-1))==540]; goons=[e for e in np if int(e.get("model",-1)) in (181,183,206,47,352,355)]
+            lv={}
+            for idx in (0,1,9,11):
+                try: lv[str(idx)]=tool.script_local(idx,name="debt").get("int")
+                except Exception: pass
+            if i%3==0 or cars or goons or (lv.get("0") or 0)>0: samples.append({"i":i,"g1D28":gval,"lv":lv,"cars":len(cars),"goons":len(goons)})
+            if cars or goons or (lv.get("0") or 0)>0: break
+        res={"start":r,"g1D28":gval,"money":(tool.state().get("player") or {}).get("money"),"cars":cars[:2],"goons":goons[:4],"active":[n for n in active_names(tool) if "debt" in n.lower()],"hud":tool.hud_text(),"samples":samples[-5:]}
+        check(checks,"phone_debt_synth3",bool(cars or goons or any((s.get("lv",{}).get("0") or 0)>0 for s in samples)),res)
+    elif task == "bicycle_wheelie_record":
+        tool.teleport(380.0,2500.0,20.0,0); time.sleep(.8); p=tool.state().get("player") or {}
+        x,y,z=float(p.get("x",380)),float(p.get("y",2500)),float(p.get("z",16.5))
+        v=tool.spawn_vehicle(481,x,y,z+.4,0.0); h=v.get("handle",-1); time.sleep(.4); tool.warp_vehicle(h); time.sleep(.4)
+        tool.undisturbed(vehicle=h); s0={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,11,17,18)}
+        tool.pad_set(ButtonCross=255,LeftStickY=255); samples=[]; wheel_count=0
+        for i in range(28):
+            time.sleep(.25); wh=bool(tool.script(gt.ScriptBuilder().op(2033).i(0)).get("cond")); vi=tool.vehicle_info(h); wheel_count+=1 if wh else 0
+            samples.append({"i":i,"wh":wh,"z":round(float(vi.get("z",0) or 0),2),"health":vi.get("health")})
+            if i%6==5: tool.script(gt.ScriptBuilder().op(0x04BA).i(h).f(15.0))
+            if i==10: tool.script(gt.ScriptBuilder().op(0x04BA).i(h).f(15.0))
+        tool.pad_clear(); time.sleep(.2); s1={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,11,17,18)}
+        check(checks,"bicycle_wheelie_record",bool(wheel_count>0 and s1!=s0),{"stats":[s0,s1],"wheel_count":wheel_count,"samples":samples[-4:]})
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task == "hotdog_find_vendor":
+        try: tool.c.sock.settimeout(20)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.15); tool.add_score(100); time.sleep(.1); tool.set_health(50.0); time.sleep(.15)
+        p=tool.state().get("player") or {}; px,py,pz=float(p.get("x",2488)),float(p.get("y",-1667)),float(p.get("z",13.3))
+        carts=[]
+        for md in (1340,1341,1342):
+            r=tool.nearby_objects(0.0,0.0,0.0,radius=6000.0,limit=20,model=md) or {}
+            for o in (r.get("objects") or []):
+                o=dict(o); o["kind"]="cart"; carts.append(o)
+        vr=tool.nearby_peds(0.0,0.0,0.0,radius=6000.0,limit=20,model=168) or {}
+        vends=[dict(e,kind="ped168") for e in (vr.get("entities") or [])]
+        res={"carts_found":len(carts),"vend_peds_found":len(vends),"carts_sample":carts[:3],"peds_sample":vends[:2]}; hit=None
+        target=next((c for c in carts if int(c.get("model",0)) in (1340,1341,1342)), None) or (vends[0] if vends else None)
+        if target:
+            ox,oy,oz=float(target.get("x",0)),float(target.get("y",0)),float(target.get("z",0))
+            # move near target to stream area/brain
+            tool.teleport(ox+1.0,oy,oz+.5,0); time.sleep(1.2)
+            # ensure vendor ped exists nearby (FODVEND creates ped168)
+            peds=(tool.nearby_peds(ox,oy,oz,radius=12.0,limit=64) or {}).get("entities") or []
+            vp=[e for e in peds if int(e.get("model",-1))==168]
+            objs=(tool.nearby_objects(ox,oy,oz,radius=12.0,limit=64) or {}).get("objects") or []
+            local_carts=[o for o in objs if int(o.get("model",0)) in (1340,1341,1342)]
+            res.update({"local_carts":local_carts[:2],"local_vend":vp[:2],"active":[n for n in active_names(tool) if "food" in n.lower() or "hotdog" in n.lower()]})
+            # determine interact anchor: cart if any
+            if local_carts:
+                o=local_carts[0]; hh=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(hh); hd=0.0
+                try: hd=obj_heading(tool,hh)
+                except Exception: pass
+                ax,ay,az=float(oi.get("x",ox)),float(oi.get("y",oy)),float(oi.get("z",oz)); res["anchor"]={"pos":[ax,ay,az],"heading":hd}
+                h0=float((tool.state().get("player") or {}).get("health",50) or 50); m0=int((tool.state().get("player") or {}).get("money") or 100); st0=(tool.stat_get(245) or {}).get("value")
+                for lx,ly,lz in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(1,0,0.5),(0,0,0)):
+                    for rad in (1.0,0.85):
+                        hr=math.radians(hd); wx=ax+lx*rad*math.cos(hr)-ly*rad*math.sin(hr); wy=ay+lx*rad*math.sin(hr)+ly*rad*math.cos(hr)
+                        tool.teleport(wx,wy,az+lz,0); time.sleep(.55); pl=tool.state().get("player") or {}
+                        if float(pl.get("health",0) or 0)>h0+.5 or int(pl.get("money") or 0)<m0:
+                            st1=(tool.stat_get(245) or {}).get("value")
+                            hit={"offset":[lx*rad,ly*rad,lz],"health":pl.get("health"),"money":pl.get("money"),"stat245":[st0,st1],"hud":tool.hud_text()}; break
+                    if hit: break
+        check(checks,"hotdog_find_vendor",bool(hit and hit.get("stat245",[0,0])[0]!=hit.get("stat245",[0,0])[1]),{"res":res,"hit":hit})
+    elif task == "hotdog_diag4":
+        try: tool.c.sock.settimeout(20)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.15)
+        bl=tool.brain_list() or {}; brains=bl.get("brains") or []
+        matches=[b for b in brains if "food_vendor" in (str(b.get("script",""))+" "+str(b.get("brain_name",""))).lower()]
+        check(checks,"hotdog_food_brain",bool(matches),{"matches":matches[:3]})
+        tool.add_score(100); time.sleep(.1); tool.set_health(50.0); time.sleep(.15)
+        p=tool.state().get("player") or {}; x,y,z=float(p.get("x",2488)),float(p.get("y",-1667)),float(p.get("z",13.3))
+        h0=float(p.get("health",50) or 50); m0=int(p.get("money") or 100); st0=(tool.stat_get(245) or {}).get("value")
+        res={"start":[x,y,z],"health0":h0,"money0":m0,"stat245_0":st0}; hit=None
+        if matches:
+            b=matches[0]; idx=b.get("index"); model=int(b.get("ped_model") or 1341); sidx=b.get("streamed_index")
+            res.update({"brain":b,"model":model,"streamed_index":sidx})
+            try:
+                lr=tool.load_streamed_script(index=sidx); res["load"]=lr; time.sleep(.2)
+            except Exception as e: res["load_exc"]=repr(e)
+            try: res["start_brain"]=tool.start_brain(index=idx,model=model,x=x+2.8,y=y,z=z)
+            except Exception as e: res["start_exc"]=repr(e)
+            carts=[]; vends=[]; ac=[]
+            for _ in range(14):
+                time.sleep(.25); ac=active_names(tool)
+                objs=(tool.nearby_objects(x,y,z,radius=14.0,limit=80) or {}).get("objects") or []
+                peds=(tool.nearby_peds(x,y,z,radius=14.0,limit=80) or {}).get("entities") or []
+                carts=[o for o in objs if int(o.get("model",0)) in (1772,1340,1341,1342)]
+                vends=[e for e in peds if int(e.get("model",-1))==168]
+                if carts and vends: break
+            res.update({"active":[n for n in ac if any(k in n.lower() for k in ("food","vend","hotdog"))],"carts":carts[:2],"vends":vends[:2]})
+            if carts:
+                o=carts[0]; h=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(h); hd=0.0
+                try: hd=obj_heading(tool,h)
+                except Exception: pass
+                ox,oy,oz=float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)); res["cart"]={"pos":[ox,oy,oz],"heading":hd}
+                for lx,ly,lz in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(1,0,0.5),(0,0,0)):
+                    for rad in (1.0,0.85):
+                        hr=math.radians(hd); wx=ox+lx*rad*math.cos(hr)-ly*rad*math.sin(hr); wy=oy+lx*rad*math.sin(hr)+ly*rad*math.cos(hr)
+                        tool.teleport(wx,wy,oz+lz,0); time.sleep(.5); pl=tool.state().get("player") or {}
+                        if float(pl.get("health",0) or 0)>h0+.5 or int(pl.get("money") or 0)<m0:
+                            st1=(tool.stat_get(245) or {}).get("value")
+                            hit={"offset":[lx*rad,ly*rad,lz],"health":pl.get("health"),"money":pl.get("money"),"stat245":[st0,st1],"hud":tool.hud_text()}; break
+                    if hit: break
+        pl=tool.state().get("player") or {}; st1=(tool.stat_get(245) or {}).get("value")
+        res.update({"hit":hit,"health1":pl.get("health"),"money1":pl.get("money"),"stat245_1":st1})
+        check(checks,"hotdog_diag4",bool(hit and st1!=st0),res)
     else:
         raise ValueError("unknown task " + task)
 

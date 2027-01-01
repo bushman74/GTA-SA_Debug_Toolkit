@@ -786,7 +786,7 @@ struct NearbyEntity {
 template <class F>
 std::string NearbyPoolJson(const char* poolSym1, const char* poolSym2, const char* strideClass, int strideFallback,
                            const char* healthClass, const char* healthField, int healthFallback,
-                           float cx, float cy, float cz, float radius, int limit, F&& isLocal) {
+                           float cx, float cy, float cz, float radius, int limit, int filterModel, F&& isLocal) {
     uintptr_t poolSym = SymRelocated(poolSym1);
     if (!poolSym) poolSym = SymRelocated(poolSym2);
     uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
@@ -803,6 +803,7 @@ std::string NearbyPoolJson(const char* poolSym1, const char* poolSym2, const cha
         uintptr_t e = objects + (uintptr_t)slot * (uintptr_t)stride;
         int model = ReadAt<int32_t>(e + (uintptr_t)FieldOffset("CEntity", "m_nModelIndex", 46)) & 0xFFFF;
         if (model < 0 || model > 30000) continue;
+        if (filterModel >= 0 && model != filterModel) continue;
         float x = 0, y = 0, z = 0;
         GetEntityPos((void*)e, x, y, z, nullptr);
         if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) continue;
@@ -3026,14 +3027,14 @@ std::string HandleCommand(const std::string& request) {
         float cx = gf("x"), cy = gf("y"), cz = gf("z");
         return NearbyPoolJson(
             "?ms_pPedPool@CPools@@2PEAV?$CPool@VCPed@@VCCopPed@@@@EA", "CPools::ms_pPedPool",
-            "CCopPed", 2504, "CPed", "m_nHealth", 1700, cx, cy, cz, gf("radius", 50.0f), gi("limit", 64),
+            "CCopPed", 2504, "CPed", "m_nHealth", 1700, cx, cy, cz, gf("radius", 50.0f), gi("limit", 64), gi("model", -1),
             [&](uintptr_t e) { return local && (uintptr_t)local == e; });
     }
     if (cmd == "nearby_vehicles") {
         float cx = gf("x"), cy = gf("y"), cz = gf("z");
         return NearbyPoolJson(
             "?ms_pVehiclePool@CPools@@2PEAV?$CPool@VCVehicle@@$$BY0MEA@D@@EA", "CPools::ms_pVehiclePool",
-            "CPlane", 3136, "CVehicle", "m_nHealth", 1572, cx, cy, cz, gf("radius", 50.0f), gi("limit", 64),
+            "CPlane", 3136, "CVehicle", "m_nHealth", 1572, cx, cy, cz, gf("radius", 50.0f), gi("limit", 64), gi("model", -1),
             [](uintptr_t) { return false; });
     }
     if (cmd == "new_game") {
@@ -4220,6 +4221,7 @@ std::string HandleCommand(const std::string& request) {
             uintptr_t e = objects + (uintptr_t)slot * (uintptr_t)stride;
             int model = FieldInt((void*)e, "CEntity", "m_nModelIndex", 46) & 0xFFFF;
             if (model <= 0 || model > 30000) continue;
+            if (gi("model", -1) >= 0 && model != gi("model", -1)) continue;
             float x, y, z; GetEntityPos((void*)e, x, y, z, nullptr);
             float dx = x - cx, dy = y - cy, dz = z - cz;
             float d = std::sqrt(dx * dx + dy * dy + dz * dz);

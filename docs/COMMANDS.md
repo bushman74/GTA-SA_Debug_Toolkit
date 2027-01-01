@@ -268,3 +268,7 @@ ranges (pistol + live ammo consumption), and Packer/Dumper bed/platform car inte
   `get_player_group` output local into `set_group_member` for crew recruitment. `out(local_index)` remains the
   output-variable form; `.l()` is for reading/using a local value in a following command.
 - `window_rect`: returns current game window outer rect and whether a target rect is locked.
+
+
+## Standing rule (2027-01-01): undisturbed characters/vehicles
+When a test needs characters (player/NPCs) to be undisturbed, make them never wanted, unkillable, never tired/hungry, etc. and make their vehicles indestructible under any circumstances before the test runs. Use `Tool.undisturbed(vehicle=...)` (all 5 ped proofs incl. melee, high health, no drowning, bulletproof vest, never-tired, clear+max-zero wanted, stamina 1000, optional all vehicle proofs/no visible damage/no tyre burst/upside-down immunity). SA has no hunger meter; high health/proofs cover all damage/starvation-like sources. Never apply this to tests whose object is damage/explosion/rollover.

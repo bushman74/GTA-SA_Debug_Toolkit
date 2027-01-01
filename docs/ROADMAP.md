@@ -591,3 +591,17 @@ The user must literally see 12 concurrent, visibly separate game windows during 
 - batch29 results: arcade_map_start prompt help "return NCZOLJ3OBATJ BNDEO-NFPY" active arcade; frenzy_pass_v3 status2 + KILL_FRENZIES_PASSED 0->1; rollover_batch models400/401/405/410 health1000->249; plane glide descent z33.87->20.84 health1000; kickstart globals did not finish; swim task_swim_to_coord stationary; school/phone/debt probes; bicycle crash caused missing player index arg to opcode2033.
 - Closed vehicles.rollover_explosion (6 models burn, 462 non-burn) and objects.all_ide (full IDE audit 14,259 unique IDs accounted).
 - Catalog 110 entries: 84 covered, 23 partial, 3 gap (gaps: missions.natural, cutscenes.failed_completed, player.street_food).
+
+
+## Standing rule (2027-01-01): undisturbed characters/vehicles
+When a test needs characters (player/NPCs) to be undisturbed, make them never wanted, unkillable, never tired/hungry, etc. and make their vehicles indestructible under any circumstances before the test runs. Use `Tool.undisturbed(vehicle=...)` (all 5 ped proofs incl. melee, high health, no drowning, bulletproof vest, never-tired, clear+max-zero wanted, stamina 1000, optional all vehicle proofs/no visible damage/no tyre burst/upside-down immunity). SA has no hunger meter; high health/proofs cover all damage/starvation-like sources. Never apply this to tests whose object is damage/explosion/rollover.
+
+## 2027-01-01 user additions + undisturbed rule (batches 30-36)
+- Standing rule added across AGENTS/CLAUDE/WORKFLOW/PARALLEL_RULES/ROADMAP/README: when tests need characters undisturbed, make them never wanted, unkillable, never tired/hungry, and vehicles indestructible; implemented Tool.undisturbed(vehicle=...) using all 5 ped proofs, no drowning, bulletproof vest (op2363), max health1000/health1000, never-tired(816), clear wanted(272)/max wanted(496), stamina1000, optional car proofs(684)/upside-down immunity(1005)/can't be damaged(1013)/tyres don't burst(1343)/no visible damage(2130). Fixed wrong opcodes 1643/955.
+- Added native nearby_objects/nearby_peds/nearby_vehicles optional model filter.
+- Cluckin' Bell explicit: cluckinbell_buy FDCHICK menu FOODCHO item CLULOW $2, health 50->70, money 50000->49998 (batch30) -> player.food confirmed.
+- Street food hotdogs: hotdog_diag4 load food_vendor brain stream32 index17 model1341; active fodvend; teleport cart offset(1,0,0) -> health 50->100, money 100->99; player.street_food gap -> covered.
+- vehicles.helli_plane touchdown landing batch30 z20.26->16.62 health832 valid -> covered.
+- Casino slot synthesized bet local0x0E=100 -> money 50000->49900, stat35 100.
+- Bicycle wheelie pad_up op2033 true (wheelies1); 7 s hold wheelies16 but record stats unchanged.
+- Catalog 110 entries: 86 covered, 22 partial, 2 gap (gaps: missions.natural, cutscenes.failed_completed).
