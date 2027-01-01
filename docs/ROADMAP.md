@@ -45,3 +45,10 @@ No item is closed by repeated probes, prompt-only checks, or filler lanes.
 
 ## Resolved latest
 - `phone.gf_dates` progress 2027-01-01: GFDATE relationship subroutine rel0x6910 verified via script_call_ptr with live-index-safe array fill; stat252 0→100, cell capped, script active. Remaining: meal/dance/gift/plaque outcomes.
+
+
+## Resolved latest — SA:COOP x64 port to sa_modern v0.5.0
+- 2027-01-01: SA:COOP `modern/integration` ported to sa_modern v0.5.0 Windows x64 (SHA-256 `0ecdc6be3952128f7128e360977aff49548f51c66819f4da8c81e81e64427433`).
+- Main repo commits: `82188c5` (layout/symbol/catalog port), `56e0aae` (CStreamingInfo stride/status + x64 test harness), `915030d` (MissionCleanUp 256 slots, ProcObjectMan layout, docs), `1d3021f` (model/resource/UsedObject bounds + parallel lanes).
+- Evidence: `repos/sa_coop/docs/MODERN_V0.5.md`; PR https://github.com/Karimov-Akbar/sa-coop/pull/254#issuecomment-8290527140.
+- Verification: client/client64/client_test/client64_test/server/loader/launcher/injector64/dist BUILD OK; fsd/i18n ok; modern audit 0 errors (717/717 catalog, 1414 macros, 127 named refs); modern offline 0 errors/warnings; launcher test ok; all x64 runtime scenarios plus legacy smoke/features and cross-target passed; four concurrent windowed isolates (2x2 grid) passed; zero stale processes.
