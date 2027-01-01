@@ -65,7 +65,7 @@
   "category": "player",
   "status": "partial",
   "evidence": "campaign_mechanics_mix.py batches 56-68: water points (2700,-2300)/(2700,-2260)/(3000,-2200) swim true after >1.6s fall; dry point (2700,-2250,z13.55) 10m north; dropping from z20 after .95s is still airborne (z~8 false), so coarse east-shore grid needs longer wait; TASK_SWIM_TO_COORD is pad-only for player; LeftStickY=-255 moves ~3.6m/s along +x; camera_set Front override did not rotate movement; natural exit pending. Batch75: new in-process mouse_set(dx,dy) override + camera_dir native rotated camera; camera front (0.989,-0.139) gave heading -1.71 and movement along front; feedback turned heading to ~0 and moved from (2700,-2260) to (2556,-2209); is_char_swimming became false at z-0.22 in shallow water but not dry land (ground dry points nearby z13.55); natural dry exit still pending. Batch76 swim_exit_west_shore with camera feedback toward dry point (2500,-2200) produced no result within batch timeout (no crash; game stopped responding while swimming loop).",
-  "notes": "Swimming flag/wet state verified; natural exit/movement control still unresolved."
+  "notes": "[blocked] TASK_SWIM_TO_COORD is pad-only for player (TaskPlayer.cpp ProcessControlInput); camera steering works via mouse_set(dx,dy)+camera_dir, but known wet/dry boundary points are steep (dry z13.55). Previous feedback loop timed out. Need a non-repeating source-derived swim exit (CWaterLevel/beach slope) before another live attempt."
  },
  {
   "id": "player.sprint_stamina",
@@ -81,7 +81,7 @@
   "category": "player",
   "status": "partial",
   "evidence": "campaign_mechanics_mix.py batches 56-68: ShockButtonL duck true/false; crouch+stick movement 4-6m; batch68 standing 5.97m vs crouched 6.06m over1.2s (no speed reduction measured); stealth nuance pending. Batch73-74: crouch toggle on/off verified; crouch+movement stays ducked.",
-  "notes": "Crouch toggle, movement and source-audited stealth footstep/audio/camera effects verified; gameplay noise-detection threshold test still formal only."
+  "notes": "[source-audited/blocked] Ducking sets bIsDucking, -18 dB footsteps, camera height/aim differences, prevents some weapon knockdown (Events.cpp/Ped.cpp). Runtime duck toggle+movement verified; remaining noise-detection threshold has no clean script-visible assertion without new AI-event introspection."
  },
  {
   "id": "player.melee_styles",
@@ -234,7 +234,7 @@
   "name": "Girlfriend gf_date/gf_meeting/gf_sex progression and six girlfriends",
   "category": "activities",
   "status": "partial",
-  "notes": "GF_DATE starts active when local0 is a valid ped handle; date dialogue message produced; full date events (meal/dance/gift/plaques) remain pending.",
+  "notes": "[active/blocked-outcomes] gf_date stays active with local0=valid ped (models190/191), PC rel138, evolving dialogue and local2 cycling 0/1/2/6->7; normal exit observed. Full meal/dance/gift/plaque outcomes require entry-exit/date-state gates (disasm gf_date 0x4e57/0x5062/0x68d1) not yet synthesized; do not repeat start-only probes.",
   "evidence": "gf_date start_streamed_script with locals[0]=valid ped handle (player handle) (batch86) stays active name gfdate, base/PC active; HUD message date dialogue \"4TO OHA NMEET B BNDY...\" shown; earlier starts with locals0=0 caused cleanup subroutine to terminate script/replace slot. Direct rel0x86 with local0=ped also active at PC rel138. Natural GF agent pass still pending. Batch89: spawned girlfriend ped model190 pedtype5 and passed local0=3585; gfdate active at PC rel138 with locals1=3,2=6,3=10551810 and HUD dialogue; forcing local1 values 0/1/2/4/5 yields changing date dialogue messages (\"O 6OGE, KAGETCR...\"). Full meal/dance/gift/plaque outcomes still pending. Batch90: GF_DATE with spawned model190/191 girl peds stays active at PC rel138 with evolving date dialogue (\"TE6E HYGHO ZPORBNTJ CTNLJ 4TO6S YDNBNTJ, 4YBAK!\"/\"ZPNBET KAPL!\"); local2 advanced 6->7 and script then terminated normally (no crash); girlfriend stats252-257 remained0. Roulette start with locals1=1 rel0x12 still terminates immediately. Batch91 long wait: gfdate active 4.8s PC rel138, local2 cycled 2->2->0->1->2 with changing dialogue; stats252-257 still0."
  },
  {
@@ -243,7 +243,7 @@
   "category": "activities",
   "status": "partial",
   "evidence": "campaign_mechanics_mix.py batches 1-72: slot local0x0E bet100 spent money50000->49900/stat35+100; model1896 active script wof prompt NFPATJ B KOLECO VOPTYHS/max $100 (Wheel of Fortune, corrected from earlier roulette label); wof table lshift/mouse/space round spent 50000->49988; blackjack high-skill payout money49999->50002 (+3) stat35 1000->1002 locals0x21=2 globals8FA0=2/8FA8=-1/8FB0=1; synthetic slot payout branch script_goto rel0x0A8D in active bandit with $351C=500 -> money50000->50500, stat37 MONEY_WON_GAMBLING 0->500, stat38 BIGGEST_GAMBLING_WIN 0->500; roulette script start_streamed_script name roulette ok index63 but inactive; WOF payout script_goto crashed script.cpp:4011; roulette/OTB/WOF actual settlement pending. Batch85-86: roulette start with locals0=ped still exits/terminates immediately. Batch90 roulette start rel0x12 locals1=1 also exited/replaced by pool.",
-  "notes": "Blackjack payout, slot payout branch, table skill gates, slot charges and WOF table prompts/bets verified; actual WOF/roulette/OTB settlement pending."
+  "notes": "[partial/blocked-settlement] Blackjack payout verified (money+3/stat35+2), slot payout branch verified via rel0x0A8D (+500 money/stat37/stat38), WOF prompt maxbet scales with stat81; roulette start terminates immediately even locals1=1 rel0x12; WOF payout goto crashed script.cpp:4011. Do not recheck prompts/slot."
  },
  {
   "id": "activities.arcade",
@@ -251,14 +251,14 @@
   "category": "activities",
   "status": "partial",
   "evidence": "campaign_mechanics_mix.py batches 26-68: brain_list exposes 7 arcade brain entries (streamed_index2) with ped_model 2872/2779/2778/2681/2028/1718/1719 range4; start_brain reports ok object handles and active streamed arcade scripts at PC rel62; script local0 holds object handle, prompt DUAL_A observed at correct offset; Triangle clears help but $0B10 remains -1 even with $0664=0/$0618=0 and safe offset; multiples variants also stay -1. Batch69-72: arcade scripts remain at base-relative PC62 with local0 holding object handle; start_brain variants and all handle states consistently show $0B10=-1. Batch73-74: models1718 and1719 brain starts also produce active streamed arcade scripts at base-relative PC rel62 (base rel 0x??); no minigame transition. Batch75 models1718/2028 starts also active streamed arcade scripts at PC rel62. Batch76 model2681 brain start also active streamed arcade PC rel62.",
-  "notes": "Arcade brain/script activation still blocked at script PC state; prompt help present."
+  "notes": "[blocked] brain_list 7 entries models...; start_brain creates anchor/local0 object and active arcade scripts, but PC stays at rel0x3E (and_or after wait) and $0B10=-1; repeated prompt/Triangle probes exhausted. Need source audit of why streamed brain script PC is not advancing or object model/UsedObjectArray mapping."
  },
  {
   "id": "activities.races_jobs",
   "name": "Races, tournaments and side missions (taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry, blood bowl)",
   "category": "activities",
   "status": "partial",
-  "notes": "Valet/Pimping job starts visible; Kickstart stage transition/remaining job completions pending.",
+  "notes": "[blocked] valet/pimp/kickstart starts seen; completion reward branches require script-specific objective synthesis (KICKSTA etc). No new source hypothesis queued.",
   "evidence": "Batch57-58: valet streamed script index73 starts active valet_l; side_pimp_start mission127 HUD big '0 N3 10 CBODOK YDA4HS!'; kickstart stage attempts timed out or stayed at intro/red-spot HUD with stats0."
  },
  {
@@ -313,7 +313,8 @@
   "name": "Natural mission triggers/phone mission calls/cutscenes/rewards/teardown",
   "category": "missions",
   "status": "gap",
-  "evidence": "forced launch verified; natural progression and teardown crashes unresolved"
+  "evidence": "forced launch verified; natural progression and teardown crashes unresolved",
+  "notes": "[gap-blocked] Forced mission launch verified; natural story/phone trigger progression requires main.scm flow/openup/save-state synthesis not yet mapped. No more blind launch/terminate probes."
  },
  {
   "id": "cutscenes.anim",
@@ -351,7 +352,7 @@
   "name": "Voice-strip volume actually affects peer audio",
   "category": "coop",
   "status": "partial",
-  "notes": "Targets and applied percentages 75/50 verified; actual voice-packet audio mixing not driven",
+  "notes": "[blocked-external] Voice strip pct state verified (75/50); actual voice-packet audio mixing requires two-client SA:COOP audio harness, not a single-player script/state check.",
   "evidence": "campaign_coop_voice verifies players_voice_pct 75 host / 50 partner while strip open"
  },
  {
@@ -542,7 +543,7 @@
   "name": "Failed/completed mission cutscenes and fat/rejection/call branches",
   "category": "cutscenes",
   "status": "gap",
-  "notes": "Mission failure WASTED/hospital flow and property-purchase mission134 completion sequence captured; Truth fat rejection, Big Smoke weight call and full story cutscene branches pending.",
+  "notes": "[gap-blocked] Truth fat rejection/Big Smoke weight call and full mission fail/complete cutscene branches require specific mission/trigger state; TRUTH1/TRUTH2 skip repeated 52x without closing. Do not repeat skip probes.",
   "evidence": "campaign_mechanics_mix.py batches 18-24: WASTED big ZOTPA4EHO + hospital respawn + mission termination; BUYPRO1 completion captured active mission134, big CO6CTBEHHOCTJ KYZLEHA! and passed tune/cleanup."
  },
  {
@@ -566,7 +567,7 @@
   "name": "All side missions standalone and in SA:COOP",
   "category": "activities",
   "status": "partial",
-  "notes": "Starts and COOP Taxi join verified for many jobs; full objectives/completion/rewards for all side jobs and COOP other jobs remain partial.",
+  "notes": "[blocked] Starts and big completion strings captured; full objectives/rewards require multi-step mission script synthesis; no new gate located.",
   "evidence": "campaign_side_missions.py 10 lanes: taxi 420, paramedic 416, fire 407, vigilante 596-599/Hunter 425, pimping 575, burglary 609 start from R3 and change HUD/globals; campaign_side_jobs_more.py 12 lanes adds TRUCK/QUARRY/BLOOD/FREIGHT/KICKSTA/POOL2/LOWR active mission scripts and VALET streamed initialization; campaign_coop_missions.py --mode side verifies SA:COOP host Taxi invite/accept/join."
  },
  {
@@ -574,7 +575,7 @@
   "name": "Mission UI bars (noise indicator) and arrow indicators (dance/hydraulics)",
   "category": "activities",
   "status": "partial",
-  "notes": "Onscreen bars/timers/counters and live value updates verified; visual arrow prompts and mission noise bar remain pending.",
+  "notes": "[blocked-visual] DNC_001 counters/timers live updates verified; visual arrow prompts/noise bar need rendering/capture assertion rather than repeated counter-value writes.",
   "evidence": "campaign_mechanics_mix.py batches 12-67: DNC_001 live counter updates sequences 3/6/9,4/7/11,6/9/13,5/8/12,7/10/14,2/5/8; timer 02:02->02:01; BURGJB BURG52 timer + BURG51 counter; visual arrow prompts/noise bar pending. Batch76 counter sequence 16/19/22 gave first sample None then 19/22 (update timing)."
  },
  {
@@ -590,7 +591,7 @@
   "name": "Girlfriend situation branches: rejection, enjoy, jealousy seeing another girlfriend",
   "category": "phone",
   "status": "partial",
-  "notes": "GFSEX state active; branch outcomes pending.",
+  "notes": "[active/blocked-outcomes] GF_SEX active with locals; local1>0 sets $1304=40 else50 and $1308=1; input test: ButtonCircle sets $1344 0->-1 and Control mood $1340=6; ButtonTriangle sets $1344 -1->-2. Rejection/jealousy/enjoy outcome branch final state not yet identified; do not repeat local1 only probes.",
   "evidence": "campaign_mechanics_mix.py batches 56-68: gfsex script starts active with locals; local1=1 gives g1304=40, local1=0 gives g1304=50; g1308=1/g130C=1 across 4.2s timeline; gfagnt active; rejection/enjoy/jealousy outcome branches still pending. Batch91: GF_SEX input buttons change state: ButtonCircle sets dialogue $1344 0->-1 and $1340=6; ButtonTriangle sets $1344 -1->-2; $1304 stays40/$1308=1 while active. Final rejection/enjoy/jealousy branch still pending."
  },
  {
@@ -710,7 +711,7 @@
   "name": "Asset missions (courier, quarry, valet, trucking) and property income",
   "category": "activities",
   "status": "partial",
-  "notes": "TRUCK/QUARRY/VALET pass branches, pickups, accrual/collection/regeneration verified; courier asset mission completion pending.",
+  "notes": "[partial-courier] TRUCK/QUARRY/VALET pass + natural revenue pickups verified; VALET pass rel0x403A creates pickup (-1757.62,961.75,24.375) type16 MI1274 money/day2000, accrues value10.4486 then collects money0->11. Courier mission completion remains pending; no courier script identified yet.",
   "evidence": "campaign_mechanics_mix.py batches 56-67: TRUCK/QUARRY pass/pickup script_goto; natural QUARRY asset pickup accrued 0->17 and collected money0->16/17 (repeat rounds 0->16->32, value reset0 each; CurrentValue>=10 gate); natural TRUCK pickup at (-82.25,-1135.5,0.5) accrued and collected money0->16; quarry pass +5000; valet script starts active valet_l with BSHOCLNBOCTJ/YLY4WEHO help and globals $1D6C/$1D7C/$1D80/$1D84=1; courier mission still pending. Batch68 quarry rate probe: pickup value 1.05417->6.84583 in 4s with money_per_day2000 (engine accrual rate verified). Batch70-72: QUARRY pickup regenerated value4.34028 after collect away; TRUCK pickup collected money0->16 with regeneration value0; valet_l active with help captured. Full VALET disasm after fixing print_with_number arg count: pass block at rel0x403A plays MISSION PASSED tune, creates protection pickup at (-1757.668,961.782,24.383) money2000/day2000, prints ASS_ACQ/VAL_A33 and sets $1DE0=8; batch73-74 streamed start/script_goto name valet_l targeted an always-active main thread and did not reach pass block (no pickup); started streamed script absent from active list immediately after start. Batch75 valet start_streamed_script locals[8]=99 still shows only always-active main thread valet_l; streamed VALET pass block not directly reachable via active name lookup. Batch83-84 native start_streamed_script fixed: direct CTheScripts::StartNewScript with BaseAddress=streamed memory, bIsThisAStreamedScript=1, NumberOfUsers increment, SetMissionDoesntRequireModel, optional rel; VALET pass block entered via start_streamed_script rel0x403A: $1DB0 0->1, protection pickup type16 MI1274 created at (-1757.62,961.75,24.375) money2000/day2000, big message ...NMYWECTBO ZOLY4EHO! (ASS_ACQ/property acquired), script stayed active through fade/waits. Courier mission still pending. Batch91: VALET pass pickup accrued CurrentValue 0->10.4486 and collection gave money0->11; valet pickup lifecycle complete, courier pending."
  },
  {
