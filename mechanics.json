@@ -166,7 +166,7 @@
   "name": "All IDE object-like models (objs + tobj + anim) spawn+delete",
   "category": "world",
   "status": "covered",
-  "evidence": "offline audit 2027-01-01: test_game_x64/data IDE parse = 14,052 objs lines (14,045 unique) +160 tobj +54 anim = 14,259 unique IDs; campaign_objects.py logs 14,019 objs +19 roadsign +160 tobj +54 anim passed, 4 engine-dependent skipped (1373,1382,1385,16329) and 3 collisionless skipped, total 14,259 accounted.",
+  "evidence": "offline audit 2027-01-01: archive_v0.4.0/test_game_x64/data IDE parse = 14,052 objs lines (14,045 unique) +160 tobj +54 anim = 14,259 unique IDs; campaign_objects.py logs 14,019 objs +19 roadsign +160 tobj +54 anim passed, 4 engine-dependent skipped (1373,1382,1385,16329) and 3 collisionless skipped, total 14,259 accounted.",
   "notes": "All 14,259 IDE model definitions audited and accounted for; remaining non-IDE/cutscene/MLO IDs are not object IDE definitions."
  },
  {
