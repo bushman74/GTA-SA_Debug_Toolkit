@@ -585,3 +585,9 @@ The user must literally see 12 concurrent, visibly separate game windows during 
 - Arcade global probe: $000C=1 == player handle; arcade map object exists; crash was .end() bug, retry Triangle pending.
 - swim_task_exit still false->true (needs longer settle/start -1920).
 - Catalog 82 covered / 25 partial / 2 gap (gaps: missions.natural, cutscenes.failed_completed).
+
+## 2027-01-01 batch 29 + user addition: street food hotdogs
+- User addition: in addition to Cluckin' Bell (FDCHICK), add misc quick test of street food hotdogs; new catalog gap player.street_food (HOTDOGV car588 / FODVEND object -21 vendor scripts: proximity auto-eat $1, +50 health, VEND_EAT1_P anim, stat245 +10, 27s cooldown).
+- batch29 results: arcade_map_start prompt help "return NCZOLJ3OBATJ BNDEO-NFPY" active arcade; frenzy_pass_v3 status2 + KILL_FRENZIES_PASSED 0->1; rollover_batch models400/401/405/410 health1000->249; plane glide descent z33.87->20.84 health1000; kickstart globals did not finish; swim task_swim_to_coord stationary; school/phone/debt probes; bicycle crash caused missing player index arg to opcode2033.
+- Closed vehicles.rollover_explosion (6 models burn, 462 non-burn) and objects.all_ide (full IDE audit 14,259 unique IDs accounted).
+- Catalog 110 entries: 84 covered, 23 partial, 3 gap (gaps: missions.natural, cutscenes.failed_completed, player.street_food).
