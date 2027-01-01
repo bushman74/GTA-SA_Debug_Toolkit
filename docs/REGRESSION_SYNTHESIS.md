@@ -87,3 +87,29 @@ scans active x64 hooks for aggregate-return and by-value-struct catalog symbols 
 its normal gameplay path (not a script/teleport shortcut); verify struct-return and value-parameter conventions
 against the actual x64 disassembly/PDB and record reviewed hooks in `abi_audit.py`; test that critical state
 before/after the call is unchanged, not only that the process survives.
+
+## Additional generalized native-defect classes (2027-01-02 deep audit)
+
+The deep audit in sa_coop `tools/modern/deep_audit.py` covers more than hand-picked layout fields:
+
+- **Direct vtable hook ABI**: `SwapVTableKey` hooks must use the raw x64 member ABI on Windows x64
+  (this in RCX, first explicit argument in RDX); the legacy `__fastcall` dummy-`edx` convention is
+  only for the x86 target / `HookFnShift`. The scanner resolves the actual vtable slot from the PE
+  image and PDB symbols and compares signatures. This caught `HookObjectDelete` (flags read from R8
+  instead of RDX) and `HookSetInDriver/Passenger/Out` (`CPed*` read from R8 instead of RDX).
+- **Wrong overload bindings**: legacy catalogue addresses can name an overload that is not emitted
+  in sa_modern. Check both arity and return category against the real symbol; if the emitted symbol
+  has a different arity (e.g. legacy two-arg `CKeyGen::GetKey(const char*, int)` vs emitted one-arg
+  `GetKey(const char*)`), implement the missing semantics locally and add a runtime test.
+- **Raw calls omit C++ default arguments**: a raw `Call<key>` with fewer arguments than the target
+  symbol does not get defaulted arguments; every parameter must be supplied. (Found for
+  `CCoronas::RegisterCorona`'s trailing `bFogDims`.)
+- **Return-value propagation**: hook detours must match non-void target returns (enum/bool/uint8_t/
+  pointer) and return the original result; discarding a return value is an ABI defect even when
+  current callers happen to ignore it.
+- **C API signatures**: RenderWare/Vorbis/Direct3D functions without MSVC-decorated names are checked
+  from `tools/modern/c_api_signatures.json` (header-derived).
+- **Whole-tree checks**: class-sized fixed literal memcpy/memset/memmove, raw Field/+0x, ScriptSpace
+  accesses, unbounded string calls across all src trees, and required semantic regression checks/
+  TestBot commands are part of `deep_audit.py`. A zero-error deep audit is required alongside
+  `audit.py`, `abi_audit.py`, `offline.py` and the 45-class/109-field layout contract.
