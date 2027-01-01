@@ -3570,6 +3570,28 @@ std::string HandleCommand(const std::string& request) {
           << ",\"base\":\"0x" << std::hex << (unsigned long long)base << "\",\"pc\":\"0x" << (unsigned long long)pc << "\"}";
         return o.str();
     }
+    if (cmd == "script_call_ptr") {
+        std::string ps = arg("ptr", "");
+        if (ps.empty()) return ErrJson("script_call_ptr needs ptr");
+        uintptr_t target = (uintptr_t)strtoull(ps.c_str(), nullptr, 0);
+        if (!target) return ErrJson("bad ptr");
+        int offBase = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+        int offPC = FieldOffset("CRunningScript", "PCPointer", 32);
+        int offStack = FieldOffset("CRunningScript", "PCStack", 40);
+        int offDepth = FieldOffset("CRunningScript", "StackDepth", 104);
+        uintptr_t base = ReadAt<uintptr_t>(target + (uintptr_t)offBase);
+        if (!base) return ErrJson("script has no base");
+        int rel = gi("rel", 0), retRel = gi("return_rel", 0);
+        int depth = (int)ReadAt<uint16_t>(target + (uintptr_t)offDepth);
+        if (depth < 0 || depth >= 8) return ErrJson("script stack full");
+        WriteAt<uintptr_t>(target + (uintptr_t)offStack + (uintptr_t)depth * sizeof(uintptr_t), base + (uintptr_t)(intptr_t)retRel);
+        WriteAt<uint16_t>(target + (uintptr_t)offDepth, (uint16_t)(depth + 1));
+        WriteAt<uintptr_t>(target + (uintptr_t)offPC, base + (uintptr_t)(intptr_t)rel);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"ptr\":\"0x" << std::hex << (unsigned long long)target << "\",\"rel\":" << std::dec << rel
+          << ",\"return_rel\":" << retRel << ",\"depth\":" << (depth+1) << "}";
+        return o.str();
+    }
     if (cmd == "script_goto") {
         uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
         void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;

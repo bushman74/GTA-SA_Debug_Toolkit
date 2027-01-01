@@ -1037,6 +1037,9 @@ class Tool:
     def script_goto_ptr(self, ptr, rel: int) -> dict:
         return self.c.request("script_goto_ptr", ptr=hex(int(ptr, 16)) if isinstance(ptr, str) else hex(int(ptr)), rel=int(rel))
 
+    def script_call_ptr(self, ptr, rel: int, return_rel: int) -> dict:
+        return self.c.request("script_call_ptr", ptr=hex(int(ptr, 16)) if isinstance(ptr, str) else hex(int(ptr)), rel=int(rel), return_rel=int(return_rel))
+
     def streamed_info(self, name: str | None = None, index: int | None = None) -> dict:
         kw = {}
         if name is not None: kw["name"] = name

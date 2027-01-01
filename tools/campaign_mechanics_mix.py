@@ -9860,6 +9860,24 @@ def run(task, tool, checks):
             if c and (tool.script_global(0x1F20) or {}).get("int")==1: break
         res.update({"found":found,"samples":samples[-6:],"hud_end":tool.hud_text(),"g1F20":tool.script_global(0x1F20),"g1F30":tool.script_global(0x1F30)})
         check(checks,"asset_bike_courier_pass_rel_fix",bool(found and (tool.script_global(0x1F20) or {}).get("int")==1),res)
+    elif task == "gfdate_relationship_stat_all_elems":
+        try: tool.c.sock.settimeout(35)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); tool.script_global(0x0664,value=0)
+        p=tool.state().get("player") or {}; px=float(p.get("x",0)); py=float(p.get("y",0)); pz=float(p.get("z",0)); pr=tool.spawn_ped(5,190,px+2.0,py,pz+.3); gh=int(pr.get("handle",-1))
+        loc=[0]*34; loc[0]=gh if gh>=0 else int(p.get("handle",1))
+        try: tool.load_streamed_script(name="gf_date"); time.sleep(.15)
+        except Exception: pass
+        r=tool.start_streamed_script(name="gf_date",locals=loc); ptr=r.get("script",""); time.sleep(.25)
+        for i in range(6): tool.script_global(0x59C+4*i,value=200)
+        s0=(tool.stat_get(252) or {}).get("value"); res={"ped":pr,"start":r,"stat_before":s0,"cells":{str(0x59C+4*i):(tool.script_global(0x59C+4*i) or {}).get("int") for i in range(6)},"info0":tool.script_ptr_info(ptr) if ptr else {}}
+        try: res["call"]=tool.script_call_ptr(ptr,0x6910,0x86)
+        except Exception as e: res["call_exc"]=repr(e)
+        time.sleep(.4); inf=tool.script_ptr_info(ptr) if ptr else {}; res.update({"info":inf,"stat252":tool.stat_get(252),"cells_after":{str(0x59C+4*i):(tool.script_global(0x59C+4*i) or {}).get("int") for i in range(6)},"g614_after":tool.script_global(0x0614),"hud":tool.hud_text()})
+        check(checks,"gfdate_relationship_stat_all_elems",bool((tool.stat_get(252) or {}).get("value")==100 and inf.get("in_active")),res)
+        try:
+            if gh>=0: tool.delete_ped(gh)
+        except Exception: pass
     else:
         raise ValueError("unknown task " + task)
 

@@ -42,3 +42,6 @@ No item is closed by repeated probes, prompt-only checks, or filler lanes.
 
 ## Resolved latest
 - `activities.asset_missions` closed 2027-01-01: BCOUR mission 131 pass rel0x3CCC synthesis verified after fixing `launch_mission` start_rel; pickup at (1345.75,-1757.38,13), $1F20=1, ASS_ACQ.
+
+## Resolved latest
+- `phone.gf_dates` progress 2027-01-01: GFDATE relationship subroutine rel0x6910 verified via script_call_ptr with live-index-safe array fill; stat252 0→100, cell capped, script active. Remaining: meal/dance/gift/plaque outcomes.
