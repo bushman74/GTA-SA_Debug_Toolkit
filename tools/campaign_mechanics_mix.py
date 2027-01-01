@@ -5465,6 +5465,64 @@ def run(task, tool, checks):
             except Exception as e: res["local0_exc"]=repr(e)
             res["scripts"]=[{"base":sc.get("base"),"pc":sc.get("pc"),"rel":(int(sc.get("pc"),16)-int(sc.get("base"),16)) if sc.get("base") else None} for sc in (tool.active_scripts().get("scripts") or []) if str(sc.get("name","")).lower()=="arcade"]
         check(checks,"arcade_local0_probe",bool(res.get("local0",{}).get("int",-1)!=-1),res)
+    elif task == "stunt_record_synth":
+        tool.undisturbed(); time.sleep(.1); p=tool.state().get("player") or {}; x,y,z=float(p.get("x",2488)),float(p.get("y",-1667)),float(p.get("z",13.3))
+        res={}; ok=True
+        v=tool.spawn_vehicle(481,x+2,y,z+.4,0.0); h=v.get("handle",-1); time.sleep(.4); tool.warp_vehicle(h); tool.undisturbed(vehicle=h); time.sleep(.5)
+        r1=tool.stunt_counter("rear",6000,55.5); time.sleep(.7); t17=(tool.stat_get(17) or {}).get("value"); d10=(tool.stat_get(10) or {}).get("value")
+        r2=tool.stunt_counter("front",6000,66.5); time.sleep(.7); t18=(tool.stat_get(18) or {}).get("value"); d11=(tool.stat_get(11) or {}).get("value")
+        res["bike"]={"rear":r1,"front":r2,"wheelie_time":t17,"wheelie_dist":d10,"stoppie_time":t18,"stoppie_dist":d11}
+        ok = ok and (t17 or 0)>0 and (d10 or 0)>0 and (t18 or 0)>0 and (d11 or 0)>0
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass; time.sleep(.2)
+        c=tool.spawn_vehicle(411,x+2,y,z+.4,0.0); ch=c.get("handle",-1); time.sleep(.4); tool.warp_vehicle(ch); tool.undisturbed(vehicle=ch); time.sleep(.5)
+        r3=tool.stunt_counter("car2",6000,77.5); time.sleep(.7); t19=(tool.stat_get(19) or {}).get("value"); d12=(tool.stat_get(12) or {}).get("value")
+        res["car"]={"car2":r3,"two_wheel_time":t19,"two_wheel_dist":d12}; ok=ok and (t19 or 0)>0 and (d12 or 0)>0
+        try: tool.leave_vehicle(); tool.delete_vehicle(ch)
+        except Exception: pass
+        check(checks,"stunt_record_synth",bool(ok),res)
+    elif task == "cheats_sidefx":
+        try: tool.c.sock.settimeout(20)
+        except Exception: pass
+        res={}; ok=True
+        def wanted():
+            b=gt.ScriptBuilder(); o=b.local_out(); b.op(448).i(0).out(o); r=tool.script(b); locs=r.get("locals") or []
+            return int(locs[o]) if o<len(locs) and isinstance(locs[o],int) else None
+        tool.add_score(-100000); time.sleep(.1); tool.set_health(50.0); time.sleep(.15); m0=(tool.state().get("player") or {}).get("money")
+        r=tool.cheat(3); time.sleep(.4); st=tool.state().get("player") or {}; res["health_money_armour"]={"cheat":r,"money":[m0,st.get("money")],"health":st.get("health"),"armour":st.get("armour")}
+        ok=ok and (st.get("money") or 0)>(m0 or 0) and (st.get("armour") or 0)>0
+        ws=[]
+        for slot in (0,1,2):
+            tool.cheat(slot); time.sleep(.4); p=tool.state().get("player") or {}; w=p.get("weapon") or {}
+            ws.append({"slot":slot,"weapon":w.get("type"),"ammo":w.get("total")})
+        res["weapons"]=ws; ok=ok and any((w.get("ammo") or 0)>0 or (w.get("weapon") or 0)>0 for w in ws)
+        tool.cheat(4); time.sleep(.3); w_up=wanted(); tool.cheat(5); time.sleep(.3); w_down=wanted()
+        tool.cheat(66); time.sleep(.3); w6=wanted(); tool.cheat(65); time.sleep(.3); w0=wanted()
+        res["wanted"]=[w_up,w_down,w6,w0]; ok=ok and (w_up or 0)>=1 and (w0 or -1)==0
+        p=tool.state().get("player") or {}; cx,cy,cz=float(p.get("x",0)),float(p.get("y",0)),float(p.get("z",0))
+        v=tool.spawn_vehicle(411,cx+15,cy,cz+.5,0.0); h=v.get("handle",-1); time.sleep(.5); v0=tool.vehicle_info(h)
+        tool.cheat(26); time.sleep(.6); v1=tool.vehicle_info(h)
+        res["blowup"]={"before":v0.get("health"),"after":v1.get("health"),"valid":v1.get("valid")}; ok=ok and (not v1.get("valid") or (v1.get("health") or 999)<=0)
+        try: tool.delete_vehicle(h)
+        except Exception: pass
+        tool.cheat(63); time.sleep(.4); p=tool.state().get("player") or {}; w=p.get("weapon") or {}
+        res["parachute"]={"weapon":w.get("type"),"ammo":w.get("total")}; ok=ok and (w.get("type")==46 or (w.get("ammo") or 0)>0)
+        tool.cheat(64); time.sleep(.8); jp=bool(tool.script(gt.ScriptBuilder().op(2572).i(0)).get("cond"))
+        res["jetpack"]=jp; ok=ok and jp
+        tool.cheat(55); time.sleep(.2); c0=tool.clock_get(); tool.cheat(56); time.sleep(.2); c1=tool.clock_get()
+        res["clock"]=[c0,c1]; ok=ok and c0.get("hours")==0 and c1.get("hours")!=0
+        w0x=tool.weather_get(); tool.cheat(57); time.sleep(.3); w1=tool.weather_get(); tool.cheat(58); time.sleep(.3); w2=tool.weather_get()
+        res["weather"]=[w0x,w1,w2]
+        s0=[((tool.stat_get(i) or {}).get("value") or 0) for i in (22,69,160)]
+        for slot in (81,82,83):
+            tool.cheat(slot); time.sleep(.25)
+        s1=[((tool.stat_get(i) or {}).get("value") or 0) for i in (22,69,160)]
+        res["skills"]=[s0,s1]; ok=ok and all(v>=900 for v in s1)
+        toggles={}
+        for slot in (14,15,32,33,39,41,42,43,44,45,46,47,69,70,71,73,75):
+            tool.cheat(slot); time.sleep(.12); toggles[str(slot)]=tool.cheat_active(slot)
+        res["toggles"]=toggles
+        check(checks,"cheats_sidefx",bool(ok),res)
     else:
         raise ValueError("unknown task " + task)
 

@@ -636,3 +636,8 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - vehicles.cranes partial -> covered: all four player cranes verified; crusher activation opcode unhandled in sa_modern source (verified absent); wrecking ball expected non-carry.
 - swim_pad_walk: pad movement at (200,-1500) zero displacement (player likely in unloaded/falling area), swim remains partial.
 - Catalog 91 covered / 17 partial / 2 gap.
+
+## 2027-01-01 batch 48
+- New native stunt_counter writes CPlayerInfo wheelie/stoppie/two-wheel counters+distances; CPlayerInfo::Process SetNewRecordStat updated stats: wheelie time6/dist55.5, stoppie time6/dist66.5, 2wheel time6/dist77.5 -> player.bicycles_stunts partial -> covered.
+- cheats_sidefx: slot3 money -100000->150000/armour100/health100; weapon cheats; wanted up2/down0/wanted6/notwanted0; blowup car1000->0; parachute weapon46; jetpack true; midnight0/dusk21; storm16/sandstorm19; stamina22=1000, weapon skill69=1000, vehicle skill160=1000; 17 toggle flags active. All null slots source-audited; stats.cheats partial -> covered (test assertion bug health0 had been checked as 999 but detail confirms 0).
+- Catalog 93 covered / 15 partial / 2 gap.

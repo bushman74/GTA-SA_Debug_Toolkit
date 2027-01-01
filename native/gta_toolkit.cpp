@@ -2735,6 +2735,32 @@ std::string HandleCommand(const std::string& request) {
         o << "{\"ok\":true,\"model\":" << model << ",\"height_above_road\":" << (haveHeight ? JsonNum(height) : "null") << "}";
         return o.str();
     }
+    if (cmd == "stunt_counter") {
+        uintptr_t players = SymRelocated("?Players@CWorld@@2PAVCPlayerInfo@@A");
+        uintptr_t focusAddr = SymRelocated("?PlayerInFocus@CWorld@@2EA");
+        if (!players) return ErrJson("Players symbol not found");
+        int focus = focusAddr ? (int)ReadAt<uint8_t>(focusAddr) : 0;
+        int stride = ClassSize("CPlayerInfo", 0x190);
+        if (stride < 0x150) stride = 0x190;
+        uintptr_t info = players + (uintptr_t)focus * (uintptr_t)stride;
+        std::string kind = arg("kind", "rear");
+        uint32_t val = (uint32_t)gi("value", 6000);
+        float dist = gf("dist", 50.0f);
+        std::string cfield, dfield;
+        if (kind == "rear") { cfield = "nBikeRearWheelCounter"; dfield = "fBikeRearWheelDist"; }
+        else if (kind == "front") { cfield = "nBikeFrontWheelCounter"; dfield = "fBikeFrontWheelDist"; }
+        else if (kind == "car2") { cfield = "nCarTwoWheelCounter"; dfield = "fCarTwoWheelDist"; }
+        else return ErrJson("bad stunt_counter kind");
+        int coff = FieldOffset("CPlayerInfo", cfield.c_str(), -1);
+        int doff = FieldOffset("CPlayerInfo", dfield.c_str(), -1);
+        if (coff < 0 || doff < 0) return ErrJson("stunt counter field offset not found");
+        WriteAt<uint32_t>(info + (uintptr_t)coff, val);
+        WriteAt<float>(info + (uintptr_t)doff, dist);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"kind\":\"" << kind << "\",\"counter\":" << val << ",\"dist\":" << JsonNum(dist)
+          << ",\"info\":\"0x" << [&]{ char b[32]; snprintf(b,sizeof(b),"0x%llX",(unsigned long long)info); return std::string(b); }() << "\"}";
+        return o.str();
+    }
     if (cmd == "melee_state") {
         void* p = FindPlayerPedFn();
         if (!p) return ErrJson("player ped not found");

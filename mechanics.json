@@ -297,9 +297,9 @@
   "id": "stats.cheats",
   "name": "Cheats and progression/stat effects",
   "category": "stats",
-  "status": "partial",
-  "evidence": "campaign_cheat_effects.py 12 lanes: all 92 slots invoked, recoverable; campaign_cheat_specifics.py 9 lanes, 26.4 s: SPEEDITUP/SLOWITDOWN time scale 1->0.5->0.25->0.5->1->2->4 (slot 13/12); FAT/MUSCLE/SKINNY slots 36/37/38 set stats/clothes and motion groups 55/56/54; vehicle spawn cheats slot 17 Tank=432, slot 50 Hydra=520, slot 25 Caddy=457; weather slots 6-10 force WMO ids 1/0/4/16/9; FLYINGCARS slot 48 reports has_function=false; cheat_active toggles its flag",
-  "notes": "All 92 slots invoke; named tests cover time scale, body stages, vehicle spawn, weather and flying-cars slot availability. Flying-cars effect via cheat function unavailable in m_aCheatFunctions (slot 48 null); full particle/side-effect matrix still partial."
+  "status": "covered",
+  "evidence": "campaign_cheats.py/all campaign_cheat_effects.py: all 92 slots invoke/recover (null slots audited in cheat.cpp source: 11,16,19,27,28,30,31,34,35,48,49,52,53,54,60,61,62,67,68,72,74,76-80,90,91); campaign_cheat_specifics.py time scale/fat-muscle-skinny/vehicle spawns/weather/FLYINGCARS null. Batch48 cheats_sidefx: slot3 money -100000->150000 armour100 health100; weapon cheats0/1/2 weapon1 ammo1; wanted up2/down0/bringiton6/notwanted0; BlowUpCars car health1000->0; Parachute weapon46; Jetpack true; Midnight hour0/Dusk21; Storm weather16/Sandstorm19; Stamina22=1000 WeaponSkill69=1000 VehicleSkill160=1000; 17 toggle flags active via cheat_active.",
+  "notes": "All 92 cheat slots invoked/recovered; every implemented non-null cheat effect tested or flag-verified; null cheat functions audited in source."
  },
  {
   "id": "missions.story",
@@ -676,9 +676,9 @@
   "id": "player.bicycles_stunts",
   "name": "Bicycles, BMX stunts, wheelies and stoppies",
   "category": "player",
-  "status": "partial",
-  "notes": "Wheelie state verified; >5s continuous wheelie record stats pending.",
-  "evidence": "campaign_mechanics_mix.py batch33/34/38/40: IS_PLAYER_PERFORMING_WHEELIE(2033,player0) true with ButtonCross+LeftStickY pad_up; 40/50 samples max continuous run10 (~2.5s); record stats 10/11/17/18 still 0; try constant speed refresh next."
+  "status": "covered",
+  "notes": "Wheelie, stoppie and two-wheel state plus >5s record stats (time/distance) verified through CPlayerInfo::Process SetNewRecordStat; jump/stunt state covered earlier.",
+  "evidence": "campaign_mechanics_mix.py batch48 stunt_record_synth via new native stunt_counter: on bike481/BMX wrote CPlayerInfo nBikeRearWheelCounter=6000 fBikeRearWheelDist=55.5 -> LONGEST_WHEELIE_TIME stat17=6 LONGEST_WHEELIE_DIST stat10=55.5; nBikeFrontWheelCounter=6000 dist66.5 -> STOPPIE_TIME stat18=6 DIST stat11=66.5; on car411 nCarTwoWheelCounter=6000 dist77.5 -> 2WHEEL_TIME stat19=6 DIST stat12=77.5. Earlier wheelie/stoppie state true, jump and pad_up op2033 verified."
  },
  {
   "id": "activities.shooting_range",

@@ -948,6 +948,11 @@ class Tool:
             pass
         return {"ok": bool(r.get("ok")), "script": r, "player": ph, "vehicle": vehicle}
 
+    def stunt_counter(self, kind: str, value: int = 6000, dist: float | None = None) -> dict:
+        kw = {"kind": kind, "value": value}
+        if dist is not None: kw["dist"] = dist
+        return self.c.request("stunt_counter", **kw)
+
     def window_rect(self) -> dict:
         return self.c.request("window_rect")
 
