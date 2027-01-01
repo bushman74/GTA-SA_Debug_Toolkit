@@ -948,8 +948,10 @@ class Tool:
             pass
         return {"ok": bool(r.get("ok")), "script": r, "player": ph, "vehicle": vehicle}
 
-    def prostitute_solicit(self, handle: int) -> dict:
-        return self.c.request("prostitute_solicit", handle=handle)
+    def prostitute_solicit(self, handle: int, dry_run: int | None = None) -> dict:
+        kw = {"handle": handle}
+        if dry_run is not None: kw["dry_run"] = dry_run
+        return self.c.request("prostitute_solicit", **kw)
 
     def task_info(self, handle: int | None = None) -> dict:
         kw = {}

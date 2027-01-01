@@ -176,3 +176,4 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Batches 49-52 2027-01-01 | [x/partial] | vehicle_schools covered (4 pass branches + first lessons + fail branch); boat/flying reward; quarry completion +5000; catalog 94/14/2. |
 | 2027-01-01 PR #6182 | [x] | sa_modern.fixes covered: upstream PR merged 2026-12-31T10:45:15Z head 6a161ef5e; STORE_CAR_CHAR_IS_IN/NO_SAVE null guards runtime verified; catalog 95/13/2. |
 | Batch 56 2027-01-01 | [x/partial] | properties.income_assets covered (natural TRUCK/QUARRY type16 MI1274 assets + purchase/debt); blackjack controls; crouch 4m; dance counter0->7; catalog 96/12/2. |
+| Batches 57-58 2027-01-01 | [partial] | prostitute task valid+attached but no entry; asset pickup accrual 6.59 no collect; blackjack state locals; gfsex active; valet/pimp/kickstart started; catalog 96/12/2. |

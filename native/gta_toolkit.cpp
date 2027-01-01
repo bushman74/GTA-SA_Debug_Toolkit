@@ -2756,6 +2756,7 @@ std::string HandleCommand(const std::string& request) {
         if (!validFn || !newFn || !ctorFn || !addPrimary) return ErrJson("prostitute symbols not found");
         bool valid = validFn((void*)pro, player);
         if (!valid) return "{\"ok\":true,\"valid\":false}";
+        if (gi("dry_run", 0)) return "{\"ok\":true,\"valid\":true,\"dry_run\":true}";
         void* mem = newFn((size_t)ClassSize("CTaskComplexProstituteSolicit", 64));
         if (!mem) return ErrJson("task allocation failed");
         ctorFn(mem, player);

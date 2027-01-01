@@ -662,3 +662,11 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - gfsex_script_branch_probe: gfsex active g1304=40 g130c=1; gfdate exits; phone_gf_meeting start crashed.
 - arcade_alt_model_probe model2779 brain started but active scripts empty g0B10=-1.
 - Catalog 96 covered / 12 partial / 2 gap.
+
+## 2027-01-01 batches 57-58 (fresh new task names only)
+- phone_prostitute_native: task_info confirms player simplest active task is CTaskSimpleCarDrive; prostitute_solicit dry_run valid=true, applied CTaskComplexProstituteSolicit; 18s later passengers stayed -1/money unchanged (phone_prostitute_service_long).
+- asset_pickup_natural_collect: QUARRY rel19058 pickup value accrued 0->6.58889 money_per_day2000 but direct teleports did not collect/remove (player z11.30 vs pickup10.75).
+- casino_blackjack_play2: locals observed 1D=100,1E=1, globals 8FA0=1,8FA8=-1,8FB8=1; stat35 0->1; payout pending.
+- gfsex_full_start active g1304=40/g1308=1/g130C=1; gfdate start inactive (gfagnt only); cutscene_truth2_start launches mission47 truth2 after skipping cutscene.
+- valet_start_probe active valet_l; side_pimp_start big '0 N3 10 CBODOK YDA4HS!'; crouch_stealth_walk2 duck true/false moved; ui DNC counter 0->9; arcade script_goto returns PC to62.
+- Catalog unchanged 96 covered / 12 partial / 2 gap.

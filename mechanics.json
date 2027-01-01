@@ -64,8 +64,8 @@
   "name": "Swimming and diving",
   "category": "player",
   "status": "partial",
-  "evidence": "Gradual teleport loads beach area: pad movement works on land at x370 (right moved 5m); arrived water x0,-1850 is_char_swimming=true; TASK_SWIM_TO_COORD (2017) to (0,-1600) leaves position unchanged y=-1850, swim true; dry/wet scan at x0 y-1450..-1975 dry z1.17 when teleporting with z2.",
-  "notes": "Swimming state and loaded-land movement verified; task-driven/natural exit transition still pending."
+  "evidence": "Batch56-58: gradual travel to (0,-1850) gives is_char_swimming=true; TASK_SWIM_TO_COORD to (0,-1600,2) leaves y=-1850 swim=true; batch58 swim_water_pad_exit2 water pad dirs up moved dy=-.01 dz=-1.87, other dirs only dz+.85; no horizontal exit.",
+  "notes": "Swimming flag/wet state verified; natural exit/movement control still unresolved."
  },
  {
   "id": "player.sprint_stamina",
@@ -234,32 +234,32 @@
   "name": "Girlfriend gf_date/gf_meeting/gf_sex progression and six girlfriends",
   "category": "activities",
   "status": "partial",
-  "notes": "GF scripts initialization verified; natural date progression/branches still pending.",
-  "evidence": "gf_date script start index34 OK but script exits/waits without active gfdate (active only gfagnt); gfsex script starts active with lvar1=1 -> g1304=40,g130c=1."
+  "notes": "GF_DATE direct start inactive; natural start from GF agent still pending.",
+  "evidence": "gf_date start_streamed_script returns ok index34 but active list only gfagnt; global12EC0/g1304=0; gf_date exits/not active under direct stream start."
  },
  {
   "id": "activities.casino",
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch56 casino_blackjack_cheat_hand: table prompt + Triangle controls, lshift bet/mouse deal/space, CARD_CHEAT $9178=1 $9030=1; money49999 stat35 0->1, controls HUD. Prior slot local bet100 -> money49900 stat35 100; roulette bets stat35 0->24.",
-  "notes": "Casino prompts/controls/bet charging verified; blackjack/slot/roulette/OTB outcome payout tests still pending."
+  "evidence": "Batch56/57: blackjack table Triangle controls HUD 'lmb deal / lshift bet / space ... / return exit'; locals lvar0=15106,lvar1=1282,lvar2=4,lvar0x1d=100,lvar0x1e=1; globals 8FA0=1,8FA8=-1,8FB4=0,8FB8=1, stat35 0->1, money unchanged; roulette table model1896 not found in that lane.",
+  "notes": "Blackjack bet/deal state variables observed; outcomes/payout settlement still pending."
  },
  {
   "id": "activities.arcade",
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch41/42 arcade_brain_start2: loaded streamed script index2, started brain index3 model2872; BOOL list shows brain entries arcade2872/2779/2778; first press without clearing globals gave BUSY message; clearing $0664/$0618/$1E20 removed message but $0B10 stayed-1 with two active arcade scripts; next probe record both script PCs/lvars.",
-  "notes": "Arcade map prompt verified; brain start responds with BUSY before clearing globals; after clearing no transition yet; pool game verified."
+  "evidence": "Batch57 arcade_script_goto_probe: start_brain model2872 reports ok, active list contains two same-base arcade scripts at PC rel62; script_goto rel0x42 sets PC66 then returns to62 within .25s; $0B10 stays -1; batch56 alt model2779 leaves active list empty.",
+  "notes": "Arcade brain/script activation still blocked at script PC state; prompt help present."
  },
  {
   "id": "activities.races_jobs",
   "name": "Races, tournaments and side missions (taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry, blood bowl)",
   "category": "activities",
   "status": "partial",
-  "notes": "Kickstart stage progression probed; job completions remain pending for races/side jobs.",
-  "evidence": "Kickstart mission129: script banner/race instructions; setting $8110=1 advances to red-spot marker HUD; local002B==1 is OR debug skip but script resets/stage timing; still no completion reward. Trucking/Quarry completion rewards verified separately."
+  "notes": "Valet/Pimping job starts visible; Kickstart stage transition/remaining job completions pending.",
+  "evidence": "Batch57-58: valet streamed script index73 starts active valet_l; side_pimp_start mission127 HUD big '0 N3 10 CBODOK YDA4HS!'; kickstart stage attempts timed out or stayed at intro/red-spot HUD with stats0."
  },
  {
   "id": "activities.burglary",
@@ -582,16 +582,16 @@
   "name": "Prostitute mechanics and interactions",
   "category": "phone",
   "status": "partial",
-  "notes": "Natural spawn verified; actual car drive task setup and conversation-agree tuning needed; passenger entry/service still pending.",
-  "evidence": "campaign_mechanics_mix.py batch20: natural LS prostitute model63, car at pro, warp + ButtonCross 0.7 s + brake 0.8 s, waited 13 s and pressed y/DPadRight/mouse up to 6 times; passengers stayed 0; model63 approach 19.96 m initial; drive attempts still no entry."
+  "notes": "All IsTaskValid preconditions verified and prostitute solicit task successfully attached; passenger entry/service behavior still pending.",
+  "evidence": "campaign_mechanics_mix.py batch57/58: player active simplest task vtable matches CTaskSimpleCarDrive (is_car_drive true); spawned pedtype22 model243, native prostitute_solicit dry_run returned valid=true then applied CTaskComplexProstituteSolicit (task ptr created) with car411 stopped 2m away; 18s observation passengers all -1, money/health unchanged."
  },
  {
   "id": "phone.gf_situations",
   "name": "Girlfriend situation branches: rejection, enjoy, jealousy seeing another girlfriend",
   "category": "phone",
   "status": "partial",
-  "notes": "GFSEX active state verified; branch outcomes pending.",
-  "evidence": "gf_sex streamed script starts active with locals1=1 (g1304=40,g130c=1), gf_meeting start crashed connection (likely script assumptions); rejection/enjoy/jealousy branches still pending."
+  "notes": "GFSEX state active; branch outcomes pending.",
+  "evidence": "gf_sex start active (gfsex+gfagnt), globals g1304=40,g1308=1,g130C=1; rejection/enjoy/jealousy branches not yet driven."
  },
  {
   "id": "weapons.dual_wield",
@@ -710,8 +710,8 @@
   "name": "Asset missions (courier, quarry, valet, trucking) and property income",
   "category": "activities",
   "status": "partial",
-  "notes": "Trucking and Quarry asset mission completion/rewards and income pickup creation verified; valet/courier asset missions pending.",
-  "evidence": "TRUCK/QUARRY mission117/118 launches + truck515/trailer450; batch42 truck_complete_goto local0053=5000 rel16540 -> money+1000, stat161 0->1, stat162 0->1000, $7F7C 0->1; batch49 quarry_pass_goto rel27041 -> money 0->5000 big MNCCNR BSZOLHEHA $5000; batch56 script goto rel2651/rel19058 creates type16 MI1274 asset protection pickups at both asset coords (money2000/day2000)."
+  "notes": "Asset pickup creation and accrual verified; natural collection after mission jump not triggered; valet/courier missions pending.",
+  "evidence": "Batch56-58: TRUCK/QUARRY pass/pickup script_goto verified; natural asset pickup currentValue accrued 0->6.58889 with money_per_day2000, but teleport attempts dz0/.5/-.5/1.5/-1.5 did not collect (player at z11.30/1.05); pickup remains."
  },
  {
   "id": "vehicles.dock_crane",
