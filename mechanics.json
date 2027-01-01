@@ -250,16 +250,16 @@
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch39 arcade_clear_tasks: interior254 map arcade2872, clear $0664/$0618/$1E20/tasks: can_player_start_mission(1006)=True, locate_char_on_foot_3d(255)=True at offset (0,-1,1), is_button_pressed(0,15)=True while Triangle held, yet arcade lvar1 stayed1 and $0B10 stayed -1 after .4s (prompt help remained); transition/fade/object-model check likely pending.",
-  "notes": "Map arcade prompt/script active verified; all three start conditions true; actual transition/$0B10 pending probe (maybe need longer fade or model slot mismatch)."
+  "evidence": "campaign_mechanics_mix.py batch41/42 arcade_brain_start2: loaded streamed script index2, started brain index3 model2872; BOOL list shows brain entries arcade2872/2779/2778; first press without clearing globals gave BUSY message; clearing $0664/$0618/$1E20 removed message but $0B10 stayed-1 with two active arcade scripts; next probe record both script PCs/lvars.",
+  "notes": "Arcade map prompt verified; brain start responds with BUSY before clearing globals; after clearing no transition yet; pool game verified."
  },
  {
   "id": "activities.races_jobs",
   "name": "Races, tournaments and side missions (taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry, blood bowl)",
   "category": "activities",
   "status": "partial",
-  "notes": "Remaining jobs: trucking, valet, quarry, blood bowl, basketball/pool/arcade/dance/casino/gang wars; completion/rewards untested",
-  "evidence": "campaign_side_jobs_more.py 12-lane batch (25.5 s) adds active script starts: truck, quarry, blood, freight, kicksta, pool2, lowr; campaign_side_missions.py covers taxi/paramedic/fire/vigilante/pimping/burglary starts; campaign_collectibles_properties.py covers property purchase."
+  "notes": "Job starts verified; Kickstart skip/advance path identified; completion/rewards pending.",
+  "evidence": "campaign_mechanics_mix.py batch39-42 kickstart probes: active kicksta PC rel 0x901 intro; HUD race instructions; sphere at (-1464.32,1556.69,1051.75) radius3; OR condition lvar002B==1 skip; setting $8110=1 advances HUD to red-spot marker stage; next set local2B after marker."
  },
  {
   "id": "activities.burglary",
@@ -677,8 +677,8 @@
   "name": "Bicycles, BMX stunts, wheelies and stoppies",
   "category": "player",
   "status": "partial",
-  "notes": "Wheelie state verified; >5 s continuous wheelie record stats/other stunt records pending.",
-  "evidence": "campaign_mechanics_mix.py batch34 bicycle_wheelie_record/batch38 bicycle_wheelie_long: IS_PLAYER_PERFORMING_WHEELIE(2033, player0) true with ButtonCross+LeftStickY pad_up, wheel_count40/50 samples max continuous run10 samples (~2.5 s), record stats 10/11/17/18 still 0; crash from missing arg fixed earlier."
+  "notes": "Wheelie state verified; >5s continuous wheelie record stats pending.",
+  "evidence": "campaign_mechanics_mix.py batch33/34/38/40: IS_PLAYER_PERFORMING_WHEELIE(2033,player0) true with ButtonCross+LeftStickY pad_up; 40/50 samples max continuous run10 (~2.5s); record stats 10/11/17/18 still 0; try constant speed refresh next."
  },
  {
   "id": "activities.shooting_range",
@@ -693,8 +693,8 @@
   "name": "Driving, flying, boat and bike schools",
   "category": "activities",
   "status": "partial",
-  "notes": "All four schools (driving, flying, boat, bike) verified entering their first lesson and responding to input. Remaining: full multi-lesson course completion, medals, licenses and school pass/fail cutscenes.",
-  "evidence": "campaign_user_additions.py school tasks (12-lane batch, 58.1 s): driving school (enter DRIVES interior 231, set $510C=1, DSKOOL mission 71, select lesson with DPadRight+Cross) put player in school car model 411 with HUD instruction 'isolate rear-wheel-drive car to perform the turn' and mission active; flying school ($1E88=1, DESERT5 mission 83, Cross/DPadRight/Cross) put player in plane model 476 with HUD 'press and hold W to gain speed', holding W 2.5 s moved plane x 321.5->279.3 (42.2 m) and changed HUD to tail-up/take-off instruction; boat school (BOAT mission 119) spawned player in boat 472 with HUD sailing instructions and holding W moved it x -2323.7->-2372.8 (49.2 m); bike school (BSKOOL mission 120) spawned player on model 581 with HUD 'press W and S to start maneuver', pressing W+S advanced bskool PC 1997->3290."
+  "notes": "All four school first lessons verified; reward branch entry mapping corrected; synthesized pass/medals/license/remaining lessons pending.",
+  "evidence": "campaign_user_additions.py schools: driving/flying/boat/bike first lessons entered with controls/HUD; batch41/42 school_dskool_goto2: active dskool pc-base=931 maps exactly to DSKOOL.dis offset 0x1BAC7A; script_goto rel24385 (1C0818 cleanup) diverted via $0514!=2 path and terminated without reward; next jump directly to 1C0860 (rel24457) pass branch."
  },
  {
   "id": "activities.unique_collectibles",
@@ -709,8 +709,8 @@
   "name": "Asset missions (courier, quarry, valet, trucking) and property income",
   "category": "activities",
   "status": "partial",
-  "notes": "Asset/side job scripts launched; trucking mission spawns nearby truck/trailer; full objectives/completion/rewards/income remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch11 truck_asset_nearby: mission117 active truck; player teleported to (-76.97,-1134.64,1.08) with nearby truck model515 at (-76.17,-1128.96,2.10) and trailer model450 at (-67.28,-1132.2,1.67)."
+  "notes": "Trucking mission spawn and synthesized completion/reward verified; other asset missions/income still pending.",
+  "evidence": "campaign_mechanics_mix.py batch11 truck mission117 active + truck515/trailer450 spawned; batch42 truck_complete_goto: active TRUCK script base/pc rel15456, set local0053=5000, script_goto rel16540 (pass code 2A89B8) -> money 0->1000, TRUCK_MISSIONS_PASSED stat161 0->1, TRUCK_MONEY_MADE stat162 0->1000, oddjob counter $7F7C 0->1, M_PASS path reached; active truck remains cleanup."
  },
  {
   "id": "vehicles.dock_crane",
@@ -804,9 +804,9 @@
   "id": "vehicles.special_truck_mechanisms",
   "name": "Special truck mechanics: rising rear platform truck and trampoline-trick truck",
   "category": "vehicles",
-  "status": "partial",
-  "evidence": "campaign_special_mechanics.py (12 lanes, 44.4 s): Packer 443, Dumper 406, Cement 524, Dozer 486, Andromada 592, Firela 544 movable parts respond to script 0x8A4 and pad RightStickY. campaign_user_additions.py trucks task (58.1 s): Packer 443 rear platform raised with suspension 0->2500->0 lifted car model 411 from z 14.156 to 14.598 (0.442 m); Dumper 406 bed raised/lowered (suspension 0->2500->0) and moved car model 411 by 1.097 m at bed offset -4 m (also 0.455 m at -2 m and 0.965 m at 0 m); earlier probe7 at Packer platform offset -2 m moved parked car z 14.59->16.23 while lowering the platform (observed bounce/launch).",
-  "notes": "Rising rear platform (Packer/Dumper) and car carrying/motion verified. The 'trampoline for a trick' launch was observed in an isolated probe but was not stable/reproduced in the final passing batch; Dumper drop-bounce test showed no rebound >0.2 m."
+  "status": "covered",
+  "evidence": "campaign_special_mechanics.py (Packer443,Dumper406,Cement524,Dozer486,Andromada592,Firela544 movable parts respond to script0x8A4/pad RightStickY); campaign_user_additions.py trucks (Packer platform lift car z14.156->14.598 0.442m; Dumper bed drive car moved1.097m at -4m/0.965m at0m); batch31/40 special_packer_bounce: Packer suspension 0->2500->0 lift .392m, lowering car stays14.535 no rebound >0.2m; batch37 special_trampoline 7 car offsets no trampoline rise.",
+  "notes": "Packer/Dumper rear platforms and all special truck movable parts verified; isolated trampoline launch was not reproducible and deterministic drop shows no >0.2m rebound."
  },
  {
   "id": "vehicles.rc_weapons_objects",

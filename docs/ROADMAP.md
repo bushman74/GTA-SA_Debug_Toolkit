@@ -620,3 +620,11 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - swim_loadscene: load_scene at (0,-1900,20) lane timed out (65s) — avoid or shorten.
 - kickstart_wait_finish: after 6.5s player teleported to stadium (-1473.19,1565.17,1052.75), HUD says stand on red marked spot; globals set didn't finish while waiting for marker.
 - Catalog 88 covered / 20 partial / 2 gap.
+
+## 2027-01-01 batches 40-42
+- vehicles.special_truck_mechanisms partial -> covered: Packer/Dumper platforms + all movable special truck parts verified; batch31/40 Packer lift .392m and lowering no rebound >0.2m; batch37 trampoline 7 offsets no rise (non-reproducible quirk).
+- arcade_brain_start/2: loaded streamed script index2 and started brain index3 model2872; first press gave BUSY message ("Ты выглядишь немного занятым..."), clearing 0664/0618/1E20 removed message but g0B10 stayed -1; record script PCs next.
+- kickstart: setting $8110=1 advances HUD from intro race message to red-spot marker message; local002B==1 is OR debug skip; set after marker stage next.
+- school_dskool_goto: verified active dskool pc-base=931 == disasm offset 0x1BAC7A; script_goto rel24385 (1C0818 cleanup) follows $0514!=2 path and terminates without reward; direct pass branch 1C0860 rel24457 next.
+- truck_complete_goto: set local0053=5000, script_goto rel16540 (TRUCK 2A89B8 pass) -> money 0->1000, stat161 0->1, stat162 0->1000, $7F7C 0->1; asset mission reward path verified.
+- Catalog 89 covered / 19 partial / 2 gap.

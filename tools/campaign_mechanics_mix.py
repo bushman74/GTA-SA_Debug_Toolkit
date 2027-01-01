@@ -4979,6 +4979,228 @@ def run(task, tool, checks):
         check(checks,"kickstart_wait_finish",bool((res["after"]["stat211"] or 0)>0 or (res["after"]["money"] or 0)>0),res)
         try: tool.terminate_mission()
         except Exception: pass
+    elif task == "arcade_wait_transition":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.8)
+        for k in (0x0664,0x0618,0x1E20): tool.script_global(k,value=0)
+        tool.teleport(-18.97,-91.61,1003.2,18); time.sleep(.8); objs=find_near_objects(tool,model=2872,radius=8.0); res={"arcade":objs[:1]}
+        ph=int((tool.state().get("player") or {}).get("handle",1))
+        def arc_pc():
+            for sc in (tool.active_scripts().get("scripts") or []):
+                if str(sc.get("name","")).lower()=="arcade":
+                    try: return int(sc.get("pc"),16)-int(sc.get("base"),16)
+                    except Exception: return None
+            return None
+        if objs:
+            o=objs[0]; h=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(h); hd=0.0
+            try: hd=obj_heading(tool,h)
+            except Exception: pass
+            ox,oy,oz=float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)); lx,ly,lz=0.0,-1.0,1.0
+            hr=math.radians(hd); wx=ox+lx*math.cos(hr)-ly*math.sin(hr); wy=oy+lx*math.sin(hr)+ly*math.cos(hr); wz=oz+lz
+            tool.teleport(wx,wy,wz,18); time.sleep(.4); tool.script(gt.ScriptBuilder().op(1938).i(1 if ph==0 else ph))
+            try: lv0=tool.script_local(1,name="arcade").get("int")
+            except Exception: lv0=None
+            pc0=arc_pc(); tool.pad_set(ButtonTriangle=255); time.sleep(.2); tool.pad_clear()
+            samples=[]
+            for i in range(10):
+                time.sleep(.25)
+                try: lv=tool.script_local(1,name="arcade").get("int")
+                except Exception: lv=None
+                samples.append({"i":i,"lv1":lv,"pc":arc_pc(),"g0B10":(tool.script_global(0x0B10) or {}).get("int"),"hud":(tool.hud_text() or {}).get("help"),"ctrl":None})
+                if (tool.script_global(0x0B10) or {}).get("int") not in (None,-1): break
+            res.update({"lv0":lv0,"pc0":pc0,"samples":samples,"g0B10":tool.script_global(0x0B10),"active":[n for n in active_names(tool) if "arcade" in n.lower()]})
+        check(checks,"arcade_wait_transition",bool(objs and res.get("g0B10",{}).get("int") not in (None,-1)),res)
+    elif task == "swim_wait_stream":
+        tool.undisturbed(); time.sleep(.1); ph=int((tool.state().get("player") or {}).get("handle",1))
+        def sw(): return bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+        rec={}
+        for tag,(x,y,z) in (("beach",(372.0,-1830.0,10.0)),("ocean",(0.0,-1900.0,2.0))):
+            tool.teleport(x,y,z,0); time.sleep(3.0); p0=tool.state().get("player") or {}; s0=sw()
+            x0,y0,z0=float(p0.get("x",0)),float(p0.get("y",0)),float(p0.get("z",0)); tests={}
+            for key in ("w","s","a","d"):
+                tool.key_set(key,1); time.sleep(1.2); tool.key_clear(); time.sleep(.2); p=tool.state().get("player") or {}
+                tests[key]={"d":[round(float(p.get("x",0) or 0)-x0,2),round(float(p.get("y",0) or 0)-y0,2),round(float(p.get("z",0) or 0)-z0,2)],"swim":sw()}
+            rec[tag]={"start":[round(x0,2),round(y0,2),round(z0,2)],"swim":s0,"tests":tests}
+        check(checks,"swim_wait_stream",bool(any(abs(v["d"][0])+abs(v["d"][1])>0.2 for t in rec.values() for v in t["tests"].values())),rec)
+    elif task == "kickstart_stand_marker":
+        tool.undisturbed(); time.sleep(.1); tool.launch_mission(129); time.sleep(6.5)
+        p=tool.state().get("player") or {}; res={"start_pos":[p.get("x"),p.get("y"),p.get("z")],"vehicle":bool(p.get("vehicle"))}
+        if p.get("vehicle"):
+            try: tool.leave_vehicle(); time.sleep(.5)
+            except Exception: pass
+        probes=[(-1464.32,1556.69,1052.0),(-1473.19,1565.17,1052.75),(-1464.32,1556.69,1051.75),(-1473.0,1557.0,1052.5)]
+        samples=[]
+        for (x,y,z) in probes:
+            tool.teleport(x,y,z,0); time.sleep(1.0); p=tool.state().get("player") or {}; hh=tool.hud_text() or {}
+            samples.append({"pos":[x,y,z],"pz":p.get("z"),"hud":hh.get("message"),"big":hh.get("big")})
+            if "KPACH" not in str(hh.get("message","")) and hh.get("message"): break
+        res["samples"]=samples
+        for k,v in ((0x8100,0),(0x8110,1),(0x8118,10),(0x1C30,0),(0x0168,0)): tool.script_global(k,value=v)
+        time.sleep(2.5); p=tool.state().get("player") or {}; hh=tool.hud_text()
+        res["after"]={"hud":hh,"stat211":(tool.stat_get(211) or {}).get("value"),"money":p.get("money"),"active":[n for n in active_names(tool) if "kick" in n.lower()]}
+        check(checks,"kickstart_stand_marker",bool((res["after"]["stat211"] or 0)>0 or ((res["after"]["money"] or 0)>0)),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "arcade_brain_start":
+        try: tool.c.sock.settimeout(20)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.6)
+        tool.teleport(-19.0,-91.6,1003.2,18); time.sleep(.6)
+        bl=tool.brain_list() or {}; matches=[b for b in (bl.get("brains") or []) if "arcade" in (str(b.get("script",""))+" "+str(b.get("brain_name",""))).lower()]
+        res={"matches":matches[:3]}; ok=False
+        if matches:
+            b=matches[0]; idx=b.get("index"); sidx=b.get("streamed_index"); model=int(b.get("ped_model") or 2872)
+            try: res["load"]=tool.load_streamed_script(index=sidx); time.sleep(.2)
+            except Exception as e: res["load_exc"]=repr(e)
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",-19)),float(p.get("y",-91.6)),float(p.get("z",1003.2))
+            try: res["start"]=tool.start_brain(index=idx,model=model,x=x+2.0,y=y,z=z)
+            except Exception as e: res["start_exc"]=repr(e)
+            time.sleep(1.0); objs=find_near_objects(tool,model=model,radius=10.0); res["objects"]=objs[:2]; res["active"]=[n for n in active_names(tool) if "arcade" in n.lower()]
+            if objs:
+                o=objs[0]; hh=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(hh); hd=0.0
+                try: hd=obj_heading(tool,hh)
+                except Exception: pass
+                ox,oy,oz=float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)); hr=math.radians(hd); lx,ly,lz=0.0,-1.0,1.0
+                wx=ox+lx*math.cos(hr)-ly*math.sin(hr); wy=oy+lx*math.sin(hr)+ly*math.cos(hr); wz=oz+lz
+                tool.teleport(wx,wy,wz,18); time.sleep(.5); hh0=tool.hud_text()
+                tool.pad_set(ButtonTriangle=255); time.sleep(.25); tool.pad_clear(); time.sleep(1.2)
+                hh1=tool.hud_text(); g=tool.script_global(0x0B10); res.update({"pos":[wx,wy,wz],"hud0":hh0,"hud1":hh1,"g0B10":g,"active2":[n for n in active_names(tool) if "arcade" in n.lower()]})
+                # try 2.0s more
+                time.sleep(1.5); res["g0B10_later"]=tool.script_global(0x0B10)
+                ok=(g.get("int") not in (None,-1)) or (res["g0B10_later"].get("int") not in (None,-1))
+        check(checks,"arcade_brain_start",ok,res)
+    elif task == "bicycle_wheelie_hold":
+        tool.teleport(380.0,2500.0,20.0,0); time.sleep(.8); p=tool.state().get("player") or {}
+        x,y,z=float(p.get("x",380)),float(p.get("y",2500)),float(p.get("z",16.5))
+        v=tool.spawn_vehicle(481,x,y,z+.4,0.0); h=v.get("handle",-1); time.sleep(.4); tool.warp_vehicle(h); time.sleep(.4)
+        tool.undisturbed(vehicle=h); s0={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,11,17,18)}
+        tool.pad_set(ButtonCross=255,LeftStickY=255); samples=[]; run=0; maxrun=0; wheel_count=0
+        for i in range(60):
+            tool.script(gt.ScriptBuilder().op(0x04BA).i(h).f(18.0)); time.sleep(.18)
+            wh=bool(tool.script(gt.ScriptBuilder().op(2033).i(0)).get("cond")); vi=tool.vehicle_info(h)
+            if wh: run+=1; wheel_count+=1; maxrun=max(maxrun,run)
+            else: run=0
+            samples.append({"i":i,"wh":wh,"z":round(float(vi.get("z",0) or 0),2),"hp":vi.get("health")})
+        tool.pad_clear(); time.sleep(.2); s1={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,11,17,18)}
+        check(checks,"bicycle_wheelie_hold",bool(maxrun>=20 and s1!=s0),{"stats":[s0,s1],"wheel_count":wheel_count,"maxrun":maxrun,"samples":samples[-3:]})
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task == "kickstart_skip2b":
+        tool.undisturbed(); time.sleep(.1); tool.launch_mission(129); time.sleep(6.5)
+        res={"before":{"hud":tool.hud_text(),"globals":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x8100,0x8110,0x8118,0x1C30,0x0168,0x0664)}}}
+        try: res["local"]=tool.script_local(0x2B,name="kicksta",value=1)
+        except Exception as e: res["local_exc"]=repr(e)
+        time.sleep(2.0); p=tool.state().get("player") or {}; res["after_skip"]={"hud":tool.hud_text(),"pos":[p.get("x"),p.get("y"),p.get("z")],"active":[n for n in active_names(tool) if "kick" in n.lower()],"globals":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x8100,0x8110,0x8118,0x1C30,0x0168,0x0664)}}
+        for k,v in ((0x8100,0),(0x8110,1),(0x8118,10),(0x1C30,0),(0x0168,0)): tool.script_global(k,value=v)
+        time.sleep(3.0); p=tool.state().get("player") or {}; hh=tool.hud_text()
+        res["after"]={"hud":hh,"stat211":(tool.stat_get(211) or {}).get("value"),"money":p.get("money"),"active":[n for n in active_names(tool) if "kick" in n.lower()],"globals":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x8100,0x8110,0x8118,0x1C30,0x0168,0x0664)}}
+        check(checks,"kickstart_skip2b",bool((res["after"]["stat211"] or 0)>0 or (res["after"]["money"] or 0)>0),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "school_dskool_goto":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=3); time.sleep(.7); tool.script_global(0x0664,value=0)
+        tool.launch_mission(71); time.sleep(1.2)
+        tool.script_global(0x0158,value=0); tool.script_global(0x0514,value=0)
+        s160=(tool.stat_get(160) or {}).get("value"); res={"stat160_before":s160,"active0":[n for n in active_names(tool) if "dskool" in n.lower()]}
+        try: res["goto"]=tool.script_goto(24385,name="dskool")
+        except Exception as e: res["goto_exc"]=repr(e)
+        time.sleep(2.0); s160b=(tool.stat_get(160) or {}).get("value"); hh=tool.hud_text()
+        res.update({"stat160_after":s160b,"hud":hh,"g0158":tool.script_global(0x0158),"g0514":tool.script_global(0x0514),"active1":[n for n in active_names(tool) if "dskool" in n.lower()]})
+        check(checks,"school_dskool_goto",bool((res.get("g0158") or {}).get("int")==1 and (s160b or 0)>=(s160 or 0)+40),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "arcade_brain_start2":
+        try: tool.c.sock.settimeout(20)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.6)
+        tool.teleport(-19.0,-91.6,1003.2,18); time.sleep(.6)
+        bl=tool.brain_list() or {}; matches=[b for b in (bl.get("brains") or []) if "arcade" in (str(b.get("script",""))+" "+str(b.get("brain_name",""))).lower()]
+        res={"matches":matches[:1]}; ok=False
+        if matches:
+            b=matches[0]; idx=b.get("index"); sidx=b.get("streamed_index"); model=int(b.get("ped_model") or 2872)
+            try: res["load"]=tool.load_streamed_script(index=sidx); time.sleep(.15)
+            except Exception as e: res["load_exc"]=repr(e)
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",-19)),float(p.get("y",-91.6)),float(p.get("z",1003.2))
+            try: res["start"]=tool.start_brain(index=idx,model=model,x=x+2.0,y=y,z=z)
+            except Exception as e: res["start_exc"]=repr(e)
+            time.sleep(1.0); objs=find_near_objects(tool,model=model,radius=10.0); res["objects"]=objs[:2]
+            for k in (0x0664,0x0618,0x1E20): tool.script_global(k,value=0)
+            res["globals0"]={hex(k):(tool.script_global(k) or {}).get("int") for k in (0x0664,0x0618,0x1E20,0x0008)}
+            if objs:
+                o=objs[0]; hh=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); oi=tool.object_info(hh); hd=0.0
+                try: hd=obj_heading(tool,hh)
+                except Exception: pass
+                ox,oy,oz=float(oi.get("x",0)),float(oi.get("y",0)),float(oi.get("z",0)); hr=math.radians(hd); lx,ly,lz=0.0,-1.0,1.0
+                wx=ox+lx*math.cos(hr)-ly*math.sin(hr); wy=oy+lx*math.sin(hr)+ly*math.cos(hr); wz=oz+lz
+                tool.teleport(wx,wy,wz,18); time.sleep(.5); hh0=tool.hud_text()
+                tool.pad_set(ButtonTriangle=255); time.sleep(.25); tool.pad_clear(); time.sleep(1.4)
+                hh1=tool.hud_text(); g=tool.script_global(0x0B10); res.update({"pos":[wx,wy,wz],"hud0":hh0,"hud1":hh1,"g0B10":g,"active":[n for n in active_names(tool) if "arcade" in n.lower()]})
+                time.sleep(1.5); res["g0B10_later"]=tool.script_global(0x0B10); ok=res["g0B10_later"].get("int") not in (None,-1)
+        check(checks,"arcade_brain_start2",ok,res)
+    elif task == "kickstart_skip2b2":
+        tool.undisturbed(); time.sleep(.1); tool.launch_mission(129)
+        hh={}; t0=time.time(); res={}
+        while time.time()-t0 < 12:
+            time.sleep(.4); hh=tool.hud_text() or {}
+            if "KPACH" in str(hh.get("message","")) or "QBETOM" in str(hh.get("message","")): break
+        res["hud_marker"]=hh; p=tool.state().get("player") or {}; res["pos0"]=[p.get("x"),p.get("y"),p.get("z")]
+        try: res["local"]=tool.script_local(0x2B,name="kicksta",value=1)
+        except Exception as e: res["local_exc"]=repr(e)
+        for _ in range(6):
+            time.sleep(.4)
+            try: tool.script_local(0x2B,name="kicksta",value=1)
+            except Exception: pass
+            hh=tool.hud_text() or {}
+            if str(hh.get("message",""))!=str(res["hud_marker"].get("message","")): break
+        p=tool.state().get("player") or {}; res["after_skip"]={"hud":tool.hud_text(),"pos":[p.get("x"),p.get("y"),p.get("z")],"globals":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x8100,0x8110,0x8118,0x1C30,0x0168,0x0664)}}
+        for k,v in ((0x8100,0),(0x8110,1),(0x8118,10),(0x1C30,0),(0x0168,0)): tool.script_global(k,value=v)
+        time.sleep(3.0); p=tool.state().get("player") or {}; hh=tool.hud_text()
+        res["after"]={"hud":hh,"stat211":(tool.stat_get(211) or {}).get("value"),"money":p.get("money"),"active":[n for n in active_names(tool) if "kick" in n.lower()],"globals":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x8100,0x8110,0x8118,0x1C30,0x0168,0x0664)}}
+        check(checks,"kickstart_skip2b2",bool((res["after"]["stat211"] or 0)>0 or (res["after"]["money"] or 0)>0),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "school_dskool_goto2":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=3); time.sleep(.7); tool.script_global(0x0664,value=0)
+        tool.launch_mission(71); time.sleep(1.2)
+        scr=next((s for s in (tool.active_scripts().get("scripts") or []) if str(s.get("name","")).lower()=="dskool"),None)
+        res={"script":scr}
+        if scr:
+            try: rel_cur=int(scr.get("pc"),16)-int(scr.get("base"),16)
+            except Exception: rel_cur=None
+            res["rel_cur"]=rel_cur
+            target_rel=0x5F41 if (rel_cur is not None and rel_cur<0x20000) else 0x1C0818
+            res["target_rel"]=target_rel
+            tool.script_global(0x0158,value=0); tool.script_global(0x0514,value=0)
+            s160=(tool.stat_get(160) or {}).get("value"); res["stat160_before"]=s160
+            try: res["goto"]=tool.script_goto(target_rel,name="dskool")
+            except Exception as e: res["goto_exc"]=repr(e)
+            time.sleep(2.0); s160b=(tool.stat_get(160) or {}).get("value"); hh=tool.hud_text()
+            res.update({"stat160_after":s160b,"hud":hh,"g0158":tool.script_global(0x0158),"g0514":tool.script_global(0x0514),"active1":[n for n in active_names(tool) if "dskool" in n.lower()]})
+            res["ok"]=bool((res.get("g0158") or {}).get("int")==1 and (s160b or 0)>=(s160 or 0)+40)
+        else: res["ok"]=False
+        check(checks,"school_dskool_goto2",bool(res.get("ok")),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "truck_complete_goto":
+        tool.undisturbed(); time.sleep(.1); tool.script_global(0x0664,value=0); tool.launch_mission(117); time.sleep(1.2)
+        scr=next((s for s in (tool.active_scripts().get("scripts") or []) if str(s.get("name","")).lower()=="truck"),None)
+        res={"script":scr}
+        if scr:
+            try: rel_cur=int(scr.get("pc"),16)-int(scr.get("base"),16)
+            except Exception: rel_cur=None
+            res["rel_cur"]=rel_cur; target_rel=0x409C if (rel_cur is not None and rel_cur<0x30000) else 0x2A89B8; res["target_rel"]=target_rel
+            m0=(tool.state().get("player") or {}).get("money"); s161=(tool.stat_get(161) or {}).get("value"); s162=(tool.stat_get(162) or {}).get("value")
+            try: res["set_l"]=tool.script_local(0x53,name="truck",value=5000)
+            except Exception as e: res["set_l_exc"]=repr(e)
+            tool.script_global(0x7F7C,value=0); tool.script_global(0x1750,value=0)
+            try: res["goto"]=tool.script_goto(target_rel,name="truck")
+            except Exception as e: res["goto_exc"]=repr(e)
+            time.sleep(2.5); p=tool.state().get("player") or {}; s161b=(tool.stat_get(161) or {}).get("value"); s162b=(tool.stat_get(162) or {}).get("value")
+            res.update({"money":[m0,p.get("money")],"stat161":[s161,s161b],"stat162":[s162,s162b],"hud":tool.hud_text(),"active":[n for n in active_names(tool) if "truck" in n.lower()],"g0664":tool.script_global(0x0664),"g7F7C":tool.script_global(0x7F7C),"g1750":tool.script_global(0x1750)})
+            res["ok"]=bool((p.get("money") or 0)!=(m0 or 0) or (s161b or 0)!=(s161 or 0))
+        else: res["ok"]=False
+        check(checks,"truck_complete_goto",bool(res.get("ok")),res)
+        try: tool.terminate_mission()
+        except Exception: pass
     else:
         raise ValueError("unknown task " + task)
 
