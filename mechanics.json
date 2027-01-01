@@ -64,7 +64,7 @@
   "name": "Swimming and diving",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 56-67: water points around LS coast (2700,-2300,z0.38)/(2700,-2260,z-2.69)/(3000,-2200) swim true; dry points (2700,-2250,z13.55) 10m north and (2300,-2300,z13.55); TASK_SWIM_TO_COORD ignores target for player (source ProcessControlInput pad-only); pad LeftStickY=-255 swims at ~3.6m/s along +x from (2700,-2260) to (2918,-2290); camera front override via camera_set did not rotate movement; natural exit still pending.",
+  "evidence": "campaign_mechanics_mix.py batches 56-68: water points (2700,-2300)/(2700,-2260)/(3000,-2200) swim true after >1.6s fall; dry point (2700,-2250,z13.55) 10m north; dropping from z20 after .95s is still airborne (z~8 false), so coarse east-shore grid needs longer wait; TASK_SWIM_TO_COORD is pad-only for player; LeftStickY=-255 moves ~3.6m/s along +x; camera_set Front override did not rotate movement; natural exit pending.",
   "notes": "Swimming flag/wet state verified; natural exit/movement control still unresolved."
  },
  {
@@ -80,7 +80,7 @@
   "name": "Crouch/stealth movement and noise",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch12 crouch_walk_pad2 + batch56 crouch_stealth_walk_probe: ShockButtonL toggles IS_CHAR_DUCKING true/false, crouched pad LeftStickY moved 4.01m; source Ped.cpp: bIsDucking footstep audio volume -18dB (vs -6 run/sprint/default -12) and -6 sneak group, camera ducking offsets, upper-body collision/aim flags.",
+  "evidence": "campaign_mechanics_mix.py batches 56-68: ShockButtonL duck true/false; crouch+stick movement 4-6m; batch68 standing 5.97m vs crouched 6.06m over1.2s (no speed reduction measured); stealth nuance pending.",
   "notes": "Crouch toggle, movement and source-audited stealth footstep/audio/camera effects verified; gameplay noise-detection threshold test still formal only."
  },
  {
@@ -242,7 +242,7 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 1-67: slot local0x0E bet100 spent money50000->49900/stat35+100; roulette table1896 prompt NFPATJ B KOLECO VOPTYHS/max $100; roulette lshift/lmb/space round money50000->49988 with post-round help ZPO6EL ZOBSCNTJ CTABKY/lmb/lshift/return; high-skill blackjack (stat35=1000) click+lshift+click+space resolved hand money49999->50002 (+3), stat35 1000->1002, locals0x21=2, globals8FA0=2/8FA8=-1/8FB0=1; roulette/OTB settlement still pending.",
+  "evidence": "campaign_mechanics_mix.py batches 1-67: slot local0x0E bet100 spent money50000->49900/stat35+100; roulette table1896 prompt NFPATJ B KOLECO VOPTYHS/max $100; roulette lshift/lmb/space round money50000->49988 with post-round help ZPO6EL ZOBSCNTJ CTABKY/lmb/lshift/return; high-skill blackjack (stat35=1000) click+lshift+click+space resolved hand money49999->50002 (+3), stat35 1000->1002, locals0x21=2, globals8FA0=2/8FA8=-1/8FB0=1; roulette/OTB settlement still pending. Batch68 roulette payout long window failed to locate table1896 on that run (tables=0) so no new payout data; high-skill blackjack payout and prior roulette round remain verified.",
   "notes": "Blackjack outcome/payout and table skill gate verified; roulette table/bets and slot charges verified; roulette/OTB settlement remains."
  },
  {
@@ -250,7 +250,7 @@
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 26-64: start_brain model2872 reports ok/object_handle16130, map prompt DUAL_A observed, but active arcade scripts report PC rel62; Triangle clears help prompt without setting $0B10 (stays -1) even with $0664=0/$0618=0 and player at offset (0,-1,1); alt model2779 gives no active scripts; arcade minigame start remains blocked.",
+  "evidence": "campaign_mechanics_mix.py batches 26-68: brain_list exposes 7 arcade brain entries (streamed_index2) with ped_model 2872/2779/2778/2681/2028/1718/1719 range4; start_brain reports ok object handles and active streamed arcade scripts at PC rel62; script local0 holds object handle, prompt DUAL_A observed at correct offset; Triangle clears help but $0B10 remains -1 even with $0664=0/$0618=0 and safe offset; multiples variants also stay -1.",
   "notes": "Arcade brain/script activation still blocked at script PC state; prompt help present."
  },
  {
@@ -591,7 +591,7 @@
   "category": "phone",
   "status": "partial",
   "notes": "GFSEX state active; branch outcomes pending.",
-  "evidence": "gf_sex start active (gfsex+gfagnt), globals g1304=40,g1308=1,g130C=1; rejection/enjoy/jealousy branches not yet driven."
+  "evidence": "campaign_mechanics_mix.py batches 56-68: gfsex script starts active with locals; local1=1 gives g1304=40, local1=0 gives g1304=50; g1308=1/g130C=1 across 4.2s timeline; gfagnt active; rejection/enjoy/jealousy outcome branches still pending."
  },
  {
   "id": "weapons.dual_wield",
@@ -711,7 +711,7 @@
   "category": "activities",
   "status": "partial",
   "notes": "Asset pickups, accrual and natural collection verified; valet/courier mission completion pending.",
-  "evidence": "campaign_mechanics_mix.py batches 56-67: TRUCK/QUARRY pass/pickup script_goto; natural QUARRY asset pickup accrued 0->17 and collected money0->16/17 (repeat rounds 0->16->32, value reset0 each; CurrentValue>=10 gate); natural TRUCK pickup at (-82.25,-1135.5,0.5) accrued and collected money0->16; quarry pass +5000; valet script starts active valet_l with BSHOCLNBOCTJ/YLY4WEHO help and globals $1D6C/$1D7C/$1D80/$1D84=1; courier mission still pending."
+  "evidence": "campaign_mechanics_mix.py batches 56-67: TRUCK/QUARRY pass/pickup script_goto; natural QUARRY asset pickup accrued 0->17 and collected money0->16/17 (repeat rounds 0->16->32, value reset0 each; CurrentValue>=10 gate); natural TRUCK pickup at (-82.25,-1135.5,0.5) accrued and collected money0->16; quarry pass +5000; valet script starts active valet_l with BSHOCLNBOCTJ/YLY4WEHO help and globals $1D6C/$1D7C/$1D80/$1D84=1; courier mission still pending. Batch68 quarry rate probe: pickup value 1.05417->6.84583 in 4s with money_per_day2000 (engine accrual rate verified)."
  },
  {
   "id": "vehicles.dock_crane",

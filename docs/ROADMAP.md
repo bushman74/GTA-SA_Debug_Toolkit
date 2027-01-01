@@ -685,3 +685,10 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - casino: roulette table1896 prompt `NFPATJ B KOLECO VOPTYHS / MAKC BAFEP $100`; lshift/lmb/space round money50000->49988; post-round help `ZPO6EL ZOBSCNTJ CTABKY / lmb / lshift / return`; blackjack high-skill payout already verified.
 - swim: player TASK_SWIM_TO_COORD uses pad control (source TaskPlayer.cpp ProcessControlInput); LeftStickY=-255 moves along camera heading at ~3.6m/s to x2918; dry shore 10m north at (2700,-2250); camera_set front override did not rotate movement -> natural exit still pending.
 - UI counter live updates re-verified (2/5/8 etc); catalog 97 covered / 11 partial / 2 gap.
+
+## 2027-01-01 batch 68
+- asset_quarry_rate_probe: natural QUARRY pickup CurrentValue 1.05417->6.84583 in 4s (money_per_day2000) confirms engine accrual rate on natural script-created pickup.
+- arcade_brain_variants_probe: all 7 arcade brain entries listed (models 2872,2779,2778,2681,2028,1718,1719; streamed_index2; range4); three started ok but $0B10 stays -1 before/without minigame transition.
+- gfsex_enjoy_timeline: local1=1 gives g1304=40 constant across 4.2s; local1=0 gave g1304=50; g1308=1/g130C=1.
+- crouch_stealth_speed_compare: standing 5.97m vs crouch 6.06m in 1.2s (duck true; no speed reduction measured); swim east-shore grid all false due .95s wait still airborne after z20 drop; swim still partial.
+- Catalog 97 covered / 11 partial / 2 gap.
