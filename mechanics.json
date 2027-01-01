@@ -235,7 +235,7 @@
   "category": "activities",
   "status": "partial",
   "notes": "GF_DATE starts active when local0 is a valid ped handle; date dialogue message produced; full date events (meal/dance/gift/plaques) remain pending.",
-  "evidence": "gf_date start_streamed_script with locals[0]=valid ped handle (player handle) (batch86) stays active name gfdate, base/PC active; HUD message date dialogue \"4TO OHA NMEET B BNDY...\" shown; earlier starts with locals0=0 caused cleanup subroutine to terminate script/replace slot. Direct rel0x86 with local0=ped also active at PC rel138. Natural GF agent pass still pending."
+  "evidence": "gf_date start_streamed_script with locals[0]=valid ped handle (player handle) (batch86) stays active name gfdate, base/PC active; HUD message date dialogue \"4TO OHA NMEET B BNDY...\" shown; earlier starts with locals0=0 caused cleanup subroutine to terminate script/replace slot. Direct rel0x86 with local0=ped also active at PC rel138. Natural GF agent pass still pending. Batch89: spawned girlfriend ped model190 pedtype5 and passed local0=3585; gfdate active at PC rel138 with locals1=3,2=6,3=10551810 and HUD dialogue; forcing local1 values 0/1/2/4/5 yields changing date dialogue messages (\"O 6OGE, KAGETCR...\"). Full meal/dance/gift/plaque outcomes still pending."
  },
  {
   "id": "activities.casino",

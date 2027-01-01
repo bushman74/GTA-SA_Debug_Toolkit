@@ -732,3 +732,6 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - vehicle_extra extended with m_fTyreTemp, m_nNitroBoosts, hFlagsLocal, nos_installed; DLL rebuilt 1,866,240 bytes.
 - vehicles.nitro covered (new catalog entry): NitrousControl(1) sets boosts0->1/HF_NOS_INSTALLED; carmod upgrade ids 1009/1008/1010 give boosts2/5/10 with upgrade slots; ButtonCircle and LCTRL activation consume boosts (1->0, 2->1,5->4,10->9) and drive m_fTyreTemp 1.0 -> negative; no input leaves state unchanged; Banshee speed 0.070->0.735 under nitro acceleration.
 - Catalog now 111 entries — 98 covered, 11 partial, 2 gap.
+
+## 2027-01-01 batch 89
+- GF_DATE with spawned girlfriend ped (model190 pedtype5) as local0 active PC rel138 locals1=3/2=6/3=10551810 with date dialogue; forcing local1 2/4/5 changed dialogue message. Asset VALET pass previously verified; nitro new entry covered (total111, 98 covered/11 partial/2 gap).
