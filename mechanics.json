@@ -64,8 +64,8 @@
   "name": "Swimming and diving",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch27/28: wet/dry boundary found y=-1900 dry z0.64 vs y=-1910 wet z-1.01; TASK_SWIM_TO_COORD from -1910 still needed settle time, final -1910 swimming true.",
-  "notes": "Wet/dry boundary confirmed; TASK_SWIM_TO_COORD exit retry with longer settle/start -1920 pending."
+  "evidence": "Gradual teleport loads beach area: pad movement works on land at x370 (right moved 5m); arrived water x0,-1850 is_char_swimming=true; TASK_SWIM_TO_COORD (2017) to (0,-1600) leaves position unchanged y=-1850, swim true; dry/wet scan at x0 y-1450..-1975 dry z1.17 when teleporting with z2.",
+  "notes": "Swimming state and loaded-land movement verified; task-driven/natural exit transition still pending."
  },
  {
   "id": "player.sprint_stamina",
@@ -80,8 +80,8 @@
   "name": "Crouch/stealth movement and noise",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch12 crouch_walk_pad2: ShockButtonL toggled IS_CHAR_DUCKING true, pad LeftStickY=255 moved player 6.08 m while ducking; toggle returned.",
-  "notes": "Crouch toggle and crouched movement verified; stealth/noise detection effects remain pending."
+  "evidence": "campaign_mechanics_mix.py batch12 crouch_walk_pad2 + batch56 crouch_stealth_walk_probe: ShockButtonL toggles IS_CHAR_DUCKING true/false, crouched pad LeftStickY moved 4.01m; source Ped.cpp: bIsDucking footstep audio volume -18dB (vs -6 run/sprint/default -12) and -6 sneak group, camera ducking offsets, upper-body collision/aim flags.",
+  "notes": "Crouch toggle, movement and source-audited stealth footstep/audio/camera effects verified; gameplay noise-detection threshold test still formal only."
  },
  {
   "id": "player.melee_styles",
@@ -234,16 +234,16 @@
   "name": "Girlfriend gf_date/gf_meeting/gf_sex progression and six girlfriends",
   "category": "activities",
   "status": "partial",
-  "notes": "GF phone/answer and GF_DATE/GF_SEX script initialization verified; full natural date progression (gf_date/gf_meeting/gf_sex) remains partial.",
-  "evidence": "campaign_side_jobs_more.py gf_date lane: streamed gf_date load/start ok and set $93EC=30, $93F0=30.0; gf_sex lane started GFSEX active with $1304=50, $1308=1, minigame active. Earlier campaign_gf_phone.py 6/6 verified MOB_GF ring/answer/phone animations."
+  "notes": "GF scripts initialization verified; natural date progression/branches still pending.",
+  "evidence": "gf_date script start index34 OK but script exits/waits without active gfdate (active only gfagnt); gfsex script starts active with lvar1=1 -> g1304=40,g130c=1."
  },
  {
   "id": "activities.casino",
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batch30 casino_slot_local_spin: BANDIT brain local0x0E=100 then Triangle spin charged money 50000->49900 and MONEY_SPENT_GAMBLING stat35 0->100; batch28 blackjack hand stat35 0->2; batch27 roulette stat35 0->24; slot spends 0->200; OTB prompt; pool bets. batch31 slot local probe active bandit, local0x0E=100.",
-  "notes": "Casino prompts/controls/bet charging verified including synthesized bet amount; deferred card outcomes, slot payouts and OTB settlement still pending."
+  "evidence": "campaign_mechanics_mix.py batch56 casino_blackjack_cheat_hand: table prompt + Triangle controls, lshift bet/mouse deal/space, CARD_CHEAT $9178=1 $9030=1; money49999 stat35 0->1, controls HUD. Prior slot local bet100 -> money49900 stat35 100; roulette bets stat35 0->24.",
+  "notes": "Casino prompts/controls/bet charging verified; blackjack/slot/roulette/OTB outcome payout tests still pending."
  },
  {
   "id": "activities.arcade",
@@ -258,8 +258,8 @@
   "name": "Races, tournaments and side missions (taxi, paramedic, firefighter, vigilante, pimping, trucking, valet, quarry, blood bowl)",
   "category": "activities",
   "status": "partial",
-  "notes": "Job starts verified; Kickstart skip/advance path identified; completion/rewards pending.",
-  "evidence": "campaign_mechanics_mix.py batch39-42 kickstart probes: active kicksta PC rel 0x901 intro; HUD race instructions; sphere at (-1464.32,1556.69,1051.75) radius3; OR condition lvar002B==1 skip; setting $8110=1 advances HUD to red-spot marker stage; next set local2B after marker."
+  "notes": "Kickstart stage progression probed; job completions remain pending for races/side jobs.",
+  "evidence": "Kickstart mission129: script banner/race instructions; setting $8110=1 advances to red-spot marker HUD; local002B==1 is OR debug skip but script resets/stage timing; still no completion reward. Trucking/Quarry completion rewards verified separately."
  },
  {
   "id": "activities.burglary",
@@ -289,9 +289,9 @@
   "id": "properties.income_assets",
   "name": "Real-estate asset missions, income and debt collection",
   "category": "properties",
-  "status": "partial",
-  "notes": "Asset revenue pickup accrual, rate update, cap and collection verified via game-native pickup engine (synthesis rule). Natural asset mission unlock/ownership and debt collection remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch23: create_protection_pickup 0x4A6 created type16 PICKUP_ASSET_REVENUE MI1274 with money_per_day; CurrentValue accrued 8.65->159.93 over 4 s while >10 m away and collection added 166 money; update_pickup_money_per_day 0x94A changed 50000->25000 and collected 100; cap run accrued 1550.63 and collected 1557. Natural purchase flow reaches BUYPRO1 mission 134/stat15."
+  "status": "covered",
+  "notes": "Asset revenue pickup engine, rate/cap/collection, natural property purchase, Truck/Quarry asset-mission pickup creation and debt collection all verified.",
+  "evidence": "campaign_mechanics_mix.py: batch22-25 create_protection_pickup 0x4A6 type16 MI1274 accrual>10m away 8.65->159.93/collect+166, rate update 0x94A 50000->25000 collect+100, cap 1550.63->collect1557; BUYPRO1 natural property purchase 10k/30k/120k via $0664=0 increment_int_stat15; batch56 quarry_asset_pickup_goto rel19058 created type16 MI1274 at (818.25,853.875,10.75) money2000/day2000; truck_asset_pickup_goto rel2651 created type16 MI1274 at (-82.25,-1135.5,0.5) money2000/day2000; debt collection verified phone.missions_debt LV trigger/goons/repayment."
  },
  {
   "id": "stats.cheats",
@@ -590,8 +590,8 @@
   "name": "Girlfriend situation branches: rejection, enjoy, jealousy seeing another girlfriend",
   "category": "phone",
   "status": "partial",
-  "notes": "GFSEX script active; rejection, enjoy and seeing-another-girlfriend jealousy branches remain pending.",
-  "evidence": "campaign_side_jobs_more.py gf_sex lane: GFSEX script active with globals $1304=50/$1308=1 (minigame in progress). Rejection/enjoy/jealousy branches still not driven."
+  "notes": "GFSEX active state verified; branch outcomes pending.",
+  "evidence": "gf_sex streamed script starts active with locals1=1 (g1304=40,g130c=1), gf_meeting start crashed connection (likely script assumptions); rejection/enjoy/jealousy branches still pending."
  },
  {
   "id": "weapons.dual_wield",
@@ -710,8 +710,8 @@
   "name": "Asset missions (courier, quarry, valet, trucking) and property income",
   "category": "activities",
   "status": "partial",
-  "notes": "Trucking and Quarry asset mission completion/reward branches verified; valet/courier asset missions and income pickup creation via natural completion pending.",
-  "evidence": "campaign_mechanics_mix.py batch11 truck mission117 active + truck515/trailer450 spawned; batch42 truck_complete_goto local0053=5000 rel16540 -> money+1000, stat161 0->1, stat162 0->1000, $7F7C 0->1, M_PASS; batch49 quarry_pass_goto local0032=5000 rel27041 -> money 0->5000, big 'MNCCNR BSZOLHEHA! $5000', message 0 missions in quarry; TRUCK/QUARRY create_protection_pickup script lines present."
+  "notes": "Trucking and Quarry asset mission completion/rewards and income pickup creation verified; valet/courier asset missions pending.",
+  "evidence": "TRUCK/QUARRY mission117/118 launches + truck515/trailer450; batch42 truck_complete_goto local0053=5000 rel16540 -> money+1000, stat161 0->1, stat162 0->1000, $7F7C 0->1; batch49 quarry_pass_goto rel27041 -> money 0->5000 big MNCCNR BSZOLHEHA $5000; batch56 script goto rel2651/rel19058 creates type16 MI1274 asset protection pickups at both asset coords (money2000/day2000)."
  },
  {
   "id": "vehicles.dock_crane",

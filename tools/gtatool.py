@@ -948,6 +948,17 @@ class Tool:
             pass
         return {"ok": bool(r.get("ok")), "script": r, "player": ph, "vehicle": vehicle}
 
+    def prostitute_solicit(self, handle: int) -> dict:
+        return self.c.request("prostitute_solicit", handle=handle)
+
+    def task_info(self, handle: int | None = None) -> dict:
+        kw = {}
+        if handle is not None: kw["handle"] = handle
+        return self.c.request("task_info", **kw)
+
+    def ped_wander(self, handle: int) -> dict:
+        return self.c.request("ped_wander", handle=handle)
+
     def stunt_counter(self, kind: str, value: int = 6000, dist: float | None = None) -> dict:
         kw = {"kind": kind, "value": value}
         if dist is not None: kw["dist"] = dist

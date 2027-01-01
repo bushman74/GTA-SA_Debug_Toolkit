@@ -2735,6 +2735,97 @@ std::string HandleCommand(const std::string& request) {
         o << "{\"ok\":true,\"model\":" << model << ",\"height_above_road\":" << (haveHeight ? JsonNum(height) : "null") << "}";
         return o.str();
     }
+    if (cmd == "prostitute_solicit") {
+        int handle = gi("handle", -1);
+        if (handle < 0) return ErrJson("prostitute_solicit needs handle");
+        uintptr_t poolSym = SymRelocated("?ms_pPedPool@CPools@@2PEAV?$CPool@VCPed@@VCCopPed@@@@EA");
+        if (!poolSym) poolSym = SymRelocated("CPools::ms_pPedPool");
+        uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+        if (!pool) return ErrJson("ped pool not found");
+        uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+        uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+        int slot = handle >> 8, ref = handle & 0xFF;
+        if (!objects || !flags || ReadAt<uint8_t>(flags + (uintptr_t)slot) != (uint8_t)ref) return ErrJson("invalid ped handle");
+        uintptr_t pro = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CCopPed", 2504);
+        void* player = FindPlayerPedFn();
+        if (!player) return ErrJson("no player");
+        auto validFn = reinterpret_cast<bool(__fastcall*)(void*, void*)>(SymRelocated("?IsTaskValid@CTaskComplexProstituteSolicit@@SA_NPEAVCPed@@0@Z"));
+        auto newFn = reinterpret_cast<void*(__fastcall*)(size_t)>(SymRelocated("??2@YAPEAX_K@Z"));
+        auto ctorFn = reinterpret_cast<void(__fastcall*)(void*, void*)>(SymRelocated("??0CTaskComplexProstituteSolicit@@QEAA@PEAVCPed@@@Z"));
+        auto addPrimary = reinterpret_cast<void(__fastcall*)(void*, void*, bool)>(SymRelocated("?AddTaskPrimaryMaybeInGroup@CPedIntelligence@@QEAAXPEAVCTask@@_N@Z"));
+        if (!validFn || !newFn || !ctorFn || !addPrimary) return ErrJson("prostitute symbols not found");
+        bool valid = validFn((void*)pro, player);
+        if (!valid) return "{\"ok\":true,\"valid\":false}";
+        void* mem = newFn((size_t)ClassSize("CTaskComplexProstituteSolicit", 64));
+        if (!mem) return ErrJson("task allocation failed");
+        ctorFn(mem, player);
+        int aiOff = FieldOffset("CPed", "m_pPedIntelligence", 1392);
+        uintptr_t ai = ReadAt<uintptr_t>(pro + (uintptr_t)aiOff);
+        if (!ai) return ErrJson("no pro ai");
+        addPrimary((void*)ai, mem, false);
+        std::ostringstream o; o << "{\"ok\":true,\"valid\":true,\"task\":\"0x" << std::hex << (unsigned long long)(uintptr_t)mem << std::dec << "\"}"; return o.str();
+    }
+    if (cmd == "task_info") {
+        uintptr_t ped = 0;
+        int handle = gi("handle", -1);
+        if (handle >= 0) {
+            uintptr_t poolSym = SymRelocated("?ms_pPedPool@CPools@@2PEAV?$CPool@VCPed@@VCCopPed@@@@EA");
+            if (!poolSym) poolSym = SymRelocated("CPools::ms_pPedPool");
+            uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+            if (!pool) return ErrJson("ped pool not found");
+            uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+            uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+            int slot = handle >> 8, ref = handle & 0xFF;
+            if (!objects || !flags || ReadAt<uint8_t>(flags + (uintptr_t)slot) != (uint8_t)ref) return ErrJson("invalid ped handle");
+            ped = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CCopPed", 2504);
+        } else {
+            void* pp = FindPlayerPedFn();
+            if (!pp) return ErrJson("no player");
+            ped = (uintptr_t)pp;
+        }
+        int aiOff = FieldOffset("CPed", "m_pPedIntelligence", 1392);
+        uintptr_t ai = ReadAt<uintptr_t>(ped + (uintptr_t)aiOff);
+        if (!ai) return ErrJson("no ped intelligence");
+        auto getTask = reinterpret_cast<void*(__fastcall*)(const void*)>(SymRelocated("?GetSimplestActiveTask@CTaskManager@@QEBAPEAVCTask@@XZ"));
+        if (!getTask) return ErrJson("GetSimplestActiveTask symbol not found");
+        uintptr_t tm = ai + 8;
+        void* task = getTask((const void*)tm);
+        uintptr_t vt = task ? ReadAt<uintptr_t>((uintptr_t)task) : 0;
+        auto vtCheck = [&](const char* sym) -> bool {
+            uintptr_t want = SymRelocated(sym);
+            return want && vt == want;
+        };
+        bool isCarDrive = vtCheck("??_7CTaskSimpleCarDrive@@6B@");
+        bool isSetDriver = vtCheck("??_7CTaskSimpleCarSetPedInAsDriver@@6B@");
+        bool isWanderPro = vtCheck("??_7CTaskComplexWanderProstitute@@6B@");
+        std::ostringstream o;
+        o << "{\"ok\":true,\"ped\":\"0x" << std::hex << (unsigned long long)ped << "\",\"task\":\"0x" << (unsigned long long)(uintptr_t)task
+          << "\",\"vtable\":\"0x" << vt << std::dec << "\",\"is_car_drive\":" << (isCarDrive ? "true" : "false")
+          << ",\"is_set_driver\":" << (isSetDriver ? "true" : "false") << ",\"is_wander_prostitute\":" << (isWanderPro ? "true" : "false") << "}";
+        return o.str();
+    }
+    if (cmd == "ped_wander") {
+        int handle = gi("handle", -1);
+        if (handle < 0) return ErrJson("ped_wander needs handle");
+        uintptr_t poolSym = SymRelocated("?ms_pPedPool@CPools@@2PEAV?$CPool@VCPed@@VCCopPed@@@@EA");
+        if (!poolSym) poolSym = SymRelocated("CPools::ms_pPedPool");
+        uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+        if (!pool) return ErrJson("ped pool not found");
+        uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+        uintptr_t flags = ReadAt<uintptr_t>(pool + 8);
+        int slot = handle >> 8, ref = handle & 0xFF;
+        if (!objects || !flags || ReadAt<uint8_t>(flags + (uintptr_t)slot) != (uint8_t)ref) return ErrJson("invalid ped handle");
+        uintptr_t ped = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CCopPed", 2504);
+        auto getWander = reinterpret_cast<void*(__fastcall*)(const void*)>(SymRelocated("?GetWanderTaskByPedType@CTaskComplexWander@@SAPEAV1@AEBVCPed@@@Z"));
+        auto addPrimary = reinterpret_cast<void(__fastcall*)(void*, void*, bool)>(SymRelocated("?AddTaskPrimaryMaybeInGroup@CPedIntelligence@@QEAAXPEAVCTask@@_N@Z"));
+        if (!getWander || !addPrimary) return ErrJson("wander symbols not found");
+        void* task = getWander((const void*)ped);
+        int aiOff = FieldOffset("CPed", "m_pPedIntelligence", 1392);
+        uintptr_t ai = ReadAt<uintptr_t>(ped + (uintptr_t)aiOff);
+        if (!task || !ai) return ErrJson("wander task/ai null");
+        addPrimary((void*)ai, task, false);
+        { std::ostringstream o; o << "{\"ok\":true,\"handle\":" << handle << ",\"task\":\"0x" << std::hex << (unsigned long long)(uintptr_t)task << std::dec << "\"}"; return o.str(); }
+    }
     if (cmd == "stunt_counter") {
         uintptr_t players = SymRelocated("?Players@CWorld@@2PAVCPlayerInfo@@A");
         uintptr_t focusAddr = SymRelocated("?PlayerInFocus@CWorld@@2EA");

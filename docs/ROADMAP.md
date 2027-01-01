@@ -653,3 +653,12 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 ## 2027-01-01 sa_modern PR #6182 merged
 - Checked GitHub Almamu/sa_modern PR #6182: state closed, merged true 2026-12-31T10:45:15Z by Almamu, head 6a161ef5e (2 commits, 31 insertions/2 deletions); guards STORE_CAR_CHAR_IS_IN script.cpp and STORE_CAR_CHAR_IS_IN_NO_SAVE script4.cpp return -1 for on-foot null vehicle; runtime equivalent guard removed script.cpp:3596 crash; wiki entry prepared in PR body (wiki push 403). sa_modern.fixes partial -> covered.
 - Catalog 95 covered / 13 partial / 2 gap.
+
+## 2027-01-01 batch 56 (fresh 12-area probes, no filler repeats)
+- quarry_asset_pickup_goto rel19058: created type16 MI1274 asset protection pickup at (818.25,853.875,10.75) money2000/day2000; truck_asset_pickup_goto rel2651 created same at (-82.25,-1135.5,0.5); combined with engine accrual/cap/collect, BUYPRO1 purchase and debt collection -> properties.income_assets partial -> covered.
+- casino_blackjack_cheat_hand: table Triangle controls, lshift/mouse/space; money49999 stat35 0->1, help lmb deal/lshift bet/space/return.
+- crouch_stealth_walk_probe: ShockButtonL duck true/false, pad walk 4.01m; source audit -18dB footsteps.
+- ui_dance_bars_probe: dance script active DNC_001 counter string 0->7.
+- gfsex_script_branch_probe: gfsex active g1304=40 g130c=1; gfdate exits; phone_gf_meeting start crashed.
+- arcade_alt_model_probe model2779 brain started but active scripts empty g0B10=-1.
+- Catalog 96 covered / 12 partial / 2 gap.
