@@ -716,3 +716,9 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - Swim camera-feedback path toward dry point (2500,-2200) produced no result within batch timeout (no crash; process killed, NO_PROCESSES); existing mouse move/camera_dir controls remain verified.
 - GF_DATE with $0618 bits 2/11/12/13/22/26 still leaves only gfagnt active; valet streamed start still only valet_l; arcade model2681 starts active PC rel62; UI counter 16/19/22 first sample None then 19/22.
 - Catalog unchanged 97 covered / 11 partial / 2 gap.
+
+## 2027-01-01 batches 77-84
+- Native streamed script diagnostics/fixes: added script_ptr_info, streamed_info, script_goto_ptr; start_streamed_script now directly calls CTheScripts::StartNewScript(mem), sets BaseAddress, bIsThisAStreamedScript=1, increments streamed NumberOfUsers and calls SetMissionDoesntRequireModel, supports rel=<offset> at start (DLL 1,865,728 bytes).
+- activities.asset_missions: VALET pass block verified with start_streamed_script(name=valet, rel=0x403A): pickup type16 MI1274 at (-1757.62,961.75,24.375) money2000/day2000, $1DB0 0->1, big ASS_ACQ "...NMYWECTBO ZOLY4EHO!"; script stayed active through waits. Courier still pending.
+- GF_DATE direct start (including rel0x86 loop) still not active; slot replaced by bball script. Arcade model2778/2681/1718/1719 starts active PC rel62; slot/gfsex/ui evidence reverified.
+- Catalog unchanged 97 covered / 11 partial / 2 gap.

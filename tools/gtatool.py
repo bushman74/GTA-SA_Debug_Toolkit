@@ -1031,6 +1031,18 @@ class Tool:
     def camera_dir(self) -> dict:
         return self.c.request("camera_dir")
 
+    def script_ptr_info(self, ptr) -> dict:
+        return self.c.request("script_ptr_info", ptr=hex(int(ptr, 16)) if isinstance(ptr, str) else hex(int(ptr)))
+
+    def script_goto_ptr(self, ptr, rel: int) -> dict:
+        return self.c.request("script_goto_ptr", ptr=hex(int(ptr, 16)) if isinstance(ptr, str) else hex(int(ptr)), rel=int(rel))
+
+    def streamed_info(self, name: str | None = None, index: int | None = None) -> dict:
+        kw = {}
+        if name is not None: kw["name"] = name
+        if index is not None: kw["index"] = index
+        return self.c.request("streamed_info", **kw)
+
     def mouse_clear(self) -> dict:
         return self.c.request("mouse_clear")
 

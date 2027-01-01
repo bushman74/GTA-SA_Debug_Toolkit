@@ -3468,6 +3468,96 @@ std::string HandleCommand(const std::string& request) {
         o << "]}";
         return o.str();
     }
+    if (cmd == "streamed_info") {
+        uintptr_t base = SymRelocated("CTheScripts::StreamedScripts");
+        if (!base) base = SymRelocated("?StreamedScripts@CTheScripts@@2VCStreamedScripts@@A");
+        if (!base) return ErrJson("StreamedScripts symbol not found");
+        int stride = ClassSize("streamed_script_struct", 40);
+        int nOff = FieldOffset("CStreamedScripts", "NumberOfStreamedScripts", 3284);
+        int offMem = FieldOffset("streamed_script_struct", "pStreamedScriptMemory", 0);
+        int offName = FieldOffset("streamed_script_struct", "Filename", 12);
+        int offSize = FieldOffset("streamed_script_struct", "SizeInBytes", 32);
+        int n = (int)ReadAt<uint16_t>(base + (uintptr_t)nOff);
+        if (n < 0 || n > 82) n = 82;
+        std::string want = arg("name","");
+        int idx = gi("index", -1);
+        if (idx < 0 && !want.empty()) {
+            std::string low = want; for (auto& c : low) c = (char)tolower((unsigned char)c);
+            for (int i = 0; i < n; ++i) {
+                uintptr_t e = base + (uintptr_t)i * (uintptr_t)stride;
+                char name[24] = {};
+                for (int k = 0; k < 20; ++k) name[k] = ReadAt<char>(e + (uintptr_t)offName + (uintptr_t)k);
+                std::string nm = name; for (auto& c : nm) c = (char)tolower((unsigned char)c);
+                if (nm == low) { idx = i; break; }
+            }
+        }
+        if (idx < 0 || idx >= n) return ErrJson("streamed script not found");
+        uintptr_t e = base + (uintptr_t)idx * (uintptr_t)stride;
+        char name[24] = {};
+        for (int k = 0; k < 20; ++k) name[k] = ReadAt<char>(e + (uintptr_t)offName + (uintptr_t)k);
+        uintptr_t mem = ReadAt<uintptr_t>(e + (uintptr_t)offMem);
+        int sz = ReadAt<int32_t>(e + (uintptr_t)offSize);
+        std::ostringstream hx;
+        for (int k = 0; mem && k < 24; ++k) { char b[4]; snprintf(b,sizeof(b),"%02x", (unsigned)ReadAt<uint8_t>(mem+(uintptr_t)k)); hx << b; }
+        std::ostringstream o;
+        o << "{\"ok\":true,\"index\":" << idx << ",\"name\":\"" << JsonEscape(name) << "\",\"mem\":\"0x" << std::hex << (unsigned long long)mem
+          << "\",\"size\":" << std::dec << sz << ",\"head\":\"" << hx.str() << "\"}";
+        return o.str();
+    }
+    if (cmd == "script_ptr_info") {
+        std::string ps = arg("ptr", "");
+        if (ps.empty()) return ErrJson("script_ptr_info needs ptr");
+        uintptr_t target = (uintptr_t)strtoull(ps.c_str(), nullptr, 0);
+        if (!target) return ErrJson("bad ptr");
+        uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
+        void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;
+        int offNext = FieldOffset("CRunningScript", "pNext", 0);
+        int offName = FieldOffset("CRunningScript", "ScriptName", 16);
+        int offBase = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+        int offPC = FieldOffset("CRunningScript", "PCPointer", 32);
+        int offIS = FieldOffset("CRunningScript", "IsThisAMissionScript", 246);
+        int offSS = FieldOffset("CRunningScript", "bIsThisAStreamedScript", 247);
+        int index = -1, found = -1;
+        for (int guard = 0; sc && guard < 512; ++guard, ++index) {
+            if ((uintptr_t)sc == target) { found = guard; break; }
+            void* next = ReadAt<void*>((uintptr_t)sc + (uintptr_t)offNext);
+            if (!next || next == sc) break;
+            sc = next;
+        }
+        char name[16] = {};
+        for (int k = 0; k < 8; ++k) name[k] = ReadAt<char>(target + (uintptr_t)offName + (uintptr_t)k);
+        uintptr_t base = ReadAt<uintptr_t>(target + (uintptr_t)offBase);
+        uintptr_t pc = ReadAt<uintptr_t>(target + (uintptr_t)offPC);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"in_active\":" << (found >= 0 ? "true" : "false") << ",\"active_index\":" << found
+          << ",\"name\":\"" << JsonEscape(name) << "\",\"mission\":" << (int)ReadAt<uint8_t>(target + offIS)
+          << ",\"streamed\":" << (int)ReadAt<uint8_t>(target + offSS)
+          << ",\"base\":\"0x" << std::hex << (unsigned long long)base << "\""
+          << ",\"pc\":\"0x" << (unsigned long long)pc << std::dec << "\""
+          << ",\"rel\":" << (base && pc >= base ? (long long)(pc - base) : -1) << "}";
+        return o.str();
+    }
+    if (cmd == "script_goto_ptr") {
+        std::string ps = arg("ptr", "");
+        if (ps.empty()) return ErrJson("script_goto_ptr needs ptr");
+        uintptr_t target = (uintptr_t)strtoull(ps.c_str(), nullptr, 0);
+        if (!target) return ErrJson("bad ptr");
+        int offBase = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+        int offPC = FieldOffset("CRunningScript", "PCPointer", 32);
+        int offAndOr = FieldOffset("CRunningScript", "AndOrState", 256);
+        int offCmp = FieldOffset("CRunningScript", "CmpFlag", 245);
+        uintptr_t base = ReadAt<uintptr_t>(target + (uintptr_t)offBase);
+        if (!base) return ErrJson("script has no base");
+        int rel = gi("rel", 0);
+        uintptr_t pc = base + (uintptr_t)(intptr_t)rel;
+        WriteAt<uintptr_t>(target + (uintptr_t)offPC, pc);
+        if (offAndOr >= 0) WriteAt<int16_t>(target + (uintptr_t)offAndOr, 0);
+        if (offCmp >= 0) WriteAt<uint8_t>(target + (uintptr_t)offCmp, 0);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"ptr\":\"0x" << std::hex << (unsigned long long)target << "\",\"rel\":" << std::dec << rel
+          << ",\"base\":\"0x" << std::hex << (unsigned long long)base << "\",\"pc\":\"0x" << (unsigned long long)pc << "\"}";
+        return o.str();
+    }
     if (cmd == "script_goto") {
         uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
         void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;
@@ -3825,6 +3915,7 @@ std::string HandleCommand(const std::string& request) {
         int stride = ClassSize("streamed_script_struct", 40);
         int nOff = FieldOffset("CStreamedScripts", "NumberOfStreamedScripts", 3284);
         int offMem = FieldOffset("streamed_script_struct", "pStreamedScriptMemory", 0);
+        int offUsers = FieldOffset("streamed_script_struct", "NumberOfUsers", 8);
         int offName = FieldOffset("streamed_script_struct", "Filename", 12);
         int n = (int)ReadAt<uint16_t>(base + (uintptr_t)nOff);
         if (n < 0 || n > 82) n = 82;
@@ -3871,11 +3962,30 @@ std::string HandleCommand(const std::string& request) {
                 mem = ReadAt<uintptr_t>(e);
             }
             if (!mem) return ErrJson("streamed script failed to load");
-            auto startSs = reinterpret_cast<void* (__fastcall*)(void*, int)>(
-                SymRelocated("?StartNewStreamedScript@CStreamedScripts@@QEAAPEAVCRunningScript@@H@Z"));
-            if (!startSs) return ErrJson("StartNewStreamedScript symbol not found");
-            void* sc = startSs((void*)base, idx);
+            auto startNs = reinterpret_cast<void* (__fastcall*)(uint8_t*)>(
+                SymRelocated("?StartNewScript@CTheScripts@@SAPEAVCRunningScript@@PEAE@Z"));
+            if (!startNs) return ErrJson("StartNewScript symbol not found");
+            void* sc = startNs((uint8_t*)mem);
             if (!sc) return ErrJson("streamed script did not start");
+            {
+                int offBase2 = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+                int offSS2 = FieldOffset("CRunningScript", "bIsThisAStreamedScript", 247);
+                WriteAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offBase2, mem);
+                if (offSS2 >= 0) WriteAt<uint8_t>((uintptr_t)sc + (uintptr_t)offSS2, 1);
+                uint8_t users = ReadAt<uint8_t>(e + (uintptr_t)offUsers);
+                WriteAt<uint8_t>(e + (uintptr_t)offUsers, (uint8_t)(users + 1));
+                auto dontNeed = reinterpret_cast<void(__fastcall*)(int)>(SymRelocated("?SetMissionDoesntRequireModel@CStreaming@@SAXH@Z"));
+                if (dontNeed) dontNeed(26230 + idx);
+                if (args.count("rel")) {
+                    int offP3 = FieldOffset("CRunningScript", "PCPointer", 32);
+                    int offAndOr3 = FieldOffset("CRunningScript", "AndOrState", 256);
+                    int offCmp3 = FieldOffset("CRunningScript", "CmpFlag", 245);
+                    int rel = gi("rel", 0);
+                    WriteAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offP3, mem + (uintptr_t)(intptr_t)rel);
+                    if (offAndOr3 >= 0) WriteAt<int16_t>((uintptr_t)sc + (uintptr_t)offAndOr3, 0);
+                    if (offCmp3 >= 0) WriteAt<uint8_t>((uintptr_t)sc + (uintptr_t)offCmp3, 0);
+                }
+            }
             std::string locArg = arg("locals");
             int localsSet = 0;
             if (!locArg.empty()) {
@@ -3894,10 +4004,23 @@ std::string HandleCommand(const std::string& request) {
                     ++localsSet; ++li;
                 }
             }
-            std::ostringstream o;
-            o << "{\"ok\":true,\"index\":" << idx << ",\"name\":\"" << JsonEscape(name) << "\",\"script\":\"0x"
-              << std::hex << (unsigned long long)(uintptr_t)sc << std::dec << "\",\"locals_set\":" << localsSet << "}";
-            return o.str();
+            char snm[16] = {};
+            {
+                int offN2 = FieldOffset("CRunningScript", "ScriptName", 16);
+                int offB2 = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+                int offP2 = FieldOffset("CRunningScript", "PCPointer", 32);
+                for (int k = 0; k < 15; ++k) snm[k] = ReadAt<char>((uintptr_t)sc + (uintptr_t)offN2 + (uintptr_t)k);
+                uintptr_t bb = ReadAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offB2);
+                uintptr_t pp = ReadAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offP2);
+                uintptr_t ap = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
+                uintptr_t ah = ap ? ReadAt<uintptr_t>(ap) : 0;
+                std::ostringstream o;
+                o << "{\"ok\":true,\"index\":" << idx << ",\"name\":\"" << JsonEscape(name) << "\",\"script\":\"0x"
+                  << std::hex << (unsigned long long)(uintptr_t)sc << "\",\"slot_name\":\"" << JsonEscape(snm)
+                  << "\",\"slot_base\":\"0x" << (unsigned long long)bb << "\",\"slot_pc\":\"0x" << (unsigned long long)pp
+                  << "\",\"active_head\":\"0x" << (unsigned long long)ah << std::dec << "\",\"locals_set\":" << localsSet << "}";
+                return o.str();
+            }
         }
         // stop_streamed_script
         uintptr_t mem = ReadAt<uintptr_t>(e + (uintptr_t)offMem);
