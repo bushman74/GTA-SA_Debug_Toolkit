@@ -64,3 +64,26 @@ The `tag_state_sync_layout` check itself failed on its first run and uncovered a
 `0x49CD30` mapped to the public `CTagManager::SetAlpha(CEntity*, uint8)` overload, but `ApplyState` passes
 an `RpAtomic*` to the inlined private `SetAlpha(RpAtomic*, uint8)` path. The catalog mapping now resolves to
 `CVisibilityPlugins::SetUserValue(RpAtomic*, uint16)` on x64, and the check passes.
+
+## 2027-01-02 01:27 bike crash — a regression introduced by an untested hook ABI change
+
+The first audit fix for `HookDoorOffsets` replaced the legacy hook with a **free function returning `CVector`**.
+On MSVC x64 a free function returning a 12-byte struct receives its hidden return buffer in RCX and its first
+explicit argument in RDX; a **member** function returning the same struct keeps `this` in RCX and receives the
+return buffer in RDX. The hook therefore swapped `CVehicleAnimGroup*` and the output pointer. Its zero fallback
+wrote zeroes into `CVehicleAnimGroup::m_firstGroup/m_secondGroup/m_flags`, and the later bike pick-up resolved
+the wrong animation group with a null hierarchy and crashed in `CAnimManager::UncompressAnimation`.
+
+Why the suite missed it: every test used `warp_vehicle` (a script warp) rather than a player entering a vehicle,
+so `CCarEnterExit::GetPositionToOpenCarDoor` / `CVehicleAnimGroup::ComputeAnimDoorOffsets` was never called.
+After the fix, `feature-host` now runs `bike_anim_group_probe`, `tipped_bike_pickup_entry` and
+`bike_anim_group_preserved`, which tip a real bike, invoke `TASK_ENTER_CAR_AS_DRIVER`, and verify the group's
+fields and hierarchy pointers before and after entry. `repos/sa_coop/tools/modern/abi_audit.py` statically
+scans active x64 hooks for aggregate-return and by-value-struct catalog symbols and fails on unreviewed ones;
+`check_layout_contract.py` also validates `CVehicleAnimGroup`, `CAnimBlendAssocGroup`,
+`CAnimBlendStaticAssociation`, `CAnimBlock`, `CAnimBlendClumpData` and `AnimBlendUpdateData`.
+
+**Rules added:** never change a hook's ABI without a runtime test that calls the real hooked function through
+its normal gameplay path (not a script/teleport shortcut); verify struct-return and value-parameter conventions
+against the actual x64 disassembly/PDB and record reviewed hooks in `abi_audit.py`; test that critical state
+before/after the call is unchanged, not only that the process survives.

@@ -44,5 +44,5 @@ before the fix is considered done. Do not rely on "no crash" or count-only check
 category (non-empty pointer arrays/structures, remote paths, Windows x64 by-value/CVector and sret ABI,
 geometry/state semantics), add a semantic assertion to a permanent scenario/campaign, and prove fail-before
 pass-after where practical. Update docs/state, run the real checks, and commit/push. See
-`docs/REGRESSION_SYNTHESIS.md`. Run `tools/check_layout_contract.py` after layout/symbol changes (26 class
-sizes / 52 field offsets contract for sa_modern v0.5.0).
+`docs/REGRESSION_SYNTHESIS.md`. Run `tools/check_layout_contract.py` after layout/symbol changes (31 class
+sizes / 64 field offsets contract for sa_modern v0.5.0). Run the SA:COOP `tools/modern/abi_audit.py` gate after touching hooks or x64 ABI signatures; test the real gameplay path that calls the hook, not a script/teleport shortcut.

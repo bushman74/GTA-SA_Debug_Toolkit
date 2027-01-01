@@ -45,3 +45,5 @@ semantics), add a semantic assertion to the permanent scenario/campaign, prove i
 practical, and update docs/state. See `docs/REGRESSION_SYNTHESIS.md` for the required steps and examples
 (TagDesc tag-state sync, remote rocket StartFire/fire ABI, GPS CPathNode route geometry, layout contract
 checks).
+
+Hook/ABI changes additionally require testing the real gameplay path that calls the hooked function (not a script/teleport shortcut) and running SA:COOP `tools/modern/abi_audit.py`; member vs free struct-return conventions must be verified against x64 disassembly and reviewed in its allowlist.

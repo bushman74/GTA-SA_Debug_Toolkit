@@ -42,6 +42,12 @@ CLASS_SIZES = {
     'HeliSearchLight': 76,
     'tVehicleAudioSettings': 36,
     'sRadarTrace': 48,
+    'CVehicleAnimGroup': 148,
+    'CAnimBlendAssocGroup': 32,
+    'CAnimBlendStaticAssociation': 32,
+    'CAnimBlock': 32,
+    'CAnimBlendClumpData': 40,
+    'AnimBlendUpdateData': 104,
 }
 
 # (class, field) -> offset (bytes)
@@ -98,6 +104,19 @@ FIELD_OFFSETS = {
     ('sRadarTrace', 'ReferenceIndex'): 20,
     ('sRadarTrace', 'nBlipSprite'): 40,
     ('sRadarTrace', 'bBlipRemain'): 41,
+    ('CVehicleAnimGroup', 'm_firstGroup'): 0,
+    ('CVehicleAnimGroup', 'm_secondGroup'): 1,
+    ('CVehicleAnimGroup', 'm_flags'): 4,
+    ('CVehicleAnimGroup', 'm_offsets'): 64,
+    ('CAnimBlendAssocGroup', 'm_pAnimBlock'): 0,
+    ('CAnimBlendAssocGroup', 'm_aAssociationArray'): 8,
+    ('CAnimBlendAssocGroup', 'm_numAssociations'): 16,
+    ('CAnimBlendAssocGroup', 'm_idOffset'): 20,
+    ('CAnimBlendStaticAssociation', 'm_pAnimBlendHierarchy'): 24,
+    ('CAnimBlock', 'm_loaded'): 16,
+    ('CAnimBlock', 'm_numAnims'): 24,
+    ('CAnimBlendClumpData', 'm_pFrameDataArray'): 32,
+    ('AnimBlendUpdateData', 'apAnimBlendNodeArrays'): 8,
 }
 
 
