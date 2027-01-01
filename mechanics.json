@@ -234,15 +234,15 @@
   "name": "Girlfriend gf_date/gf_meeting/gf_sex progression and six girlfriends",
   "category": "activities",
   "status": "partial",
-  "notes": "GF_DATE direct start inactive; natural start from GF agent still pending.",
-  "evidence": "gf_date start_streamed_script returns ok index34 name gf_date but active list only gfagnt; batch74 clearing $0664=0/$0618=0 before start still leaves only gfagnt active at .08s and .7s; GFDATE disasm shows many early return paths. Batch75 setting $0618 bits 26/11/12/13 before start still leaves only gfagnt active after .08s/.5s. Batch76 setting $0618 bits 2/11/12/13/22/26 before start still only gfagnt active. Batch83-84 direct loop rel0x86 still exits/replaces slot with bball script; gf_date not active after start."
+  "notes": "GF_DATE starts active when local0 is a valid ped handle; date dialogue message produced; full date events (meal/dance/gift/plaques) remain pending.",
+  "evidence": "gf_date start_streamed_script with locals[0]=valid ped handle (player handle) (batch86) stays active name gfdate, base/PC active; HUD message date dialogue \"4TO OHA NMEET B BNDY...\" shown; earlier starts with locals0=0 caused cleanup subroutine to terminate script/replace slot. Direct rel0x86 with local0=ped also active at PC rel138. Natural GF agent pass still pending."
  },
  {
   "id": "activities.casino",
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 1-72: slot local0x0E bet100 spent money50000->49900/stat35+100; model1896 active script wof prompt NFPATJ B KOLECO VOPTYHS/max $100 (Wheel of Fortune, corrected from earlier roulette label); wof table lshift/mouse/space round spent 50000->49988; blackjack high-skill payout money49999->50002 (+3) stat35 1000->1002 locals0x21=2 globals8FA0=2/8FA8=-1/8FB0=1; synthetic slot payout branch script_goto rel0x0A8D in active bandit with $351C=500 -> money50000->50500, stat37 MONEY_WON_GAMBLING 0->500, stat38 BIGGEST_GAMBLING_WIN 0->500; roulette script start_streamed_script name roulette ok index63 but inactive; WOF payout script_goto crashed script.cpp:4011; roulette/OTB/WOF actual settlement pending.",
+  "evidence": "campaign_mechanics_mix.py batches 1-72: slot local0x0E bet100 spent money50000->49900/stat35+100; model1896 active script wof prompt NFPATJ B KOLECO VOPTYHS/max $100 (Wheel of Fortune, corrected from earlier roulette label); wof table lshift/mouse/space round spent 50000->49988; blackjack high-skill payout money49999->50002 (+3) stat35 1000->1002 locals0x21=2 globals8FA0=2/8FA8=-1/8FB0=1; synthetic slot payout branch script_goto rel0x0A8D in active bandit with $351C=500 -> money50000->50500, stat37 MONEY_WON_GAMBLING 0->500, stat38 BIGGEST_GAMBLING_WIN 0->500; roulette script start_streamed_script name roulette ok index63 but inactive; WOF payout script_goto crashed script.cpp:4011; roulette/OTB/WOF actual settlement pending. Batch85-86: roulette start with locals0=ped still exits/terminates immediately.",
   "notes": "Blackjack payout, slot payout branch, table skill gates, slot charges and WOF table prompts/bets verified; actual WOF/roulette/OTB settlement pending."
  },
  {
@@ -710,7 +710,7 @@
   "name": "Asset missions (courier, quarry, valet, trucking) and property income",
   "category": "activities",
   "status": "partial",
-  "notes": "Trucking/Quarry/Valet asset mission pass branches and natural revenue pickups verified; courier asset mission completion pending.",
+  "notes": "TRUCK/QUARRY/VALET pass branches, pickups, accrual/collection/regeneration verified; courier asset mission completion pending.",
   "evidence": "campaign_mechanics_mix.py batches 56-67: TRUCK/QUARRY pass/pickup script_goto; natural QUARRY asset pickup accrued 0->17 and collected money0->16/17 (repeat rounds 0->16->32, value reset0 each; CurrentValue>=10 gate); natural TRUCK pickup at (-82.25,-1135.5,0.5) accrued and collected money0->16; quarry pass +5000; valet script starts active valet_l with BSHOCLNBOCTJ/YLY4WEHO help and globals $1D6C/$1D7C/$1D80/$1D84=1; courier mission still pending. Batch68 quarry rate probe: pickup value 1.05417->6.84583 in 4s with money_per_day2000 (engine accrual rate verified). Batch70-72: QUARRY pickup regenerated value4.34028 after collect away; TRUCK pickup collected money0->16 with regeneration value0; valet_l active with help captured. Full VALET disasm after fixing print_with_number arg count: pass block at rel0x403A plays MISSION PASSED tune, creates protection pickup at (-1757.668,961.782,24.383) money2000/day2000, prints ASS_ACQ/VAL_A33 and sets $1DE0=8; batch73-74 streamed start/script_goto name valet_l targeted an always-active main thread and did not reach pass block (no pickup); started streamed script absent from active list immediately after start. Batch75 valet start_streamed_script locals[8]=99 still shows only always-active main thread valet_l; streamed VALET pass block not directly reachable via active name lookup. Batch83-84 native start_streamed_script fixed: direct CTheScripts::StartNewScript with BaseAddress=streamed memory, bIsThisAStreamedScript=1, NumberOfUsers increment, SetMissionDoesntRequireModel, optional rel; VALET pass block entered via start_streamed_script rel0x403A: $1DB0 0->1, protection pickup type16 MI1274 created at (-1757.62,961.75,24.375) money2000/day2000, big message ...NMYWECTBO ZOLY4EHO! (ASS_ACQ/property acquired), script stayed active through fade/waits. Courier mission still pending."
  },
  {

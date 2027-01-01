@@ -722,3 +722,8 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - activities.asset_missions: VALET pass block verified with start_streamed_script(name=valet, rel=0x403A): pickup type16 MI1274 at (-1757.62,961.75,24.375) money2000/day2000, $1DB0 0->1, big ASS_ACQ "...NMYWECTBO ZOLY4EHO!"; script stayed active through waits. Courier still pending.
 - GF_DATE direct start (including rel0x86 loop) still not active; slot replaced by bball script. Arcade model2778/2681/1718/1719 starts active PC rel62; slot/gfsex/ui evidence reverified.
 - Catalog unchanged 97 covered / 11 partial / 2 gap.
+
+## 2027-01-01 batches 85-86
+- Native streamed start confirmed: VALET pass (rel0x403A) stays active and streamed NumberOfUsers 0->1->1; GF_DATE failed earlier because local0=0; passing locals[0]=valid ped handle makes gf_date stay active ('gfdate' active PC rel138) and produce date dialogue HUD message; rel0x86 with local0=ped also active.
+- Roulette start with locals0=ped still terminates immediately (slot replaced by pool); asset_missions VALET pass verified, courier pending.
+- Catalog unchanged 97 covered / 11 partial / 2 gap.
