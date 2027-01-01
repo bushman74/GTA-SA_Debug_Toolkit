@@ -112,4 +112,4 @@ The deep audit in sa_coop `tools/modern/deep_audit.py` covers more than hand-pic
 - **Whole-tree checks**: class-sized fixed literal memcpy/memset/memmove, raw Field/+0x, ScriptSpace
   accesses, unbounded string calls across all src trees, and required semantic regression checks/
   TestBot commands are part of `deep_audit.py`. A zero-error deep audit is required alongside
-  `audit.py`, `abi_audit.py`, `offline.py` and the 48-class/119-field layout contract.
+  `audit.py`, `abi_audit.py`, `offline.py` and the 51-class/119-field layout contract.

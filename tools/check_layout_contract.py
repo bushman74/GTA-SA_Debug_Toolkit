@@ -65,6 +65,9 @@ CLASS_SIZES = {
     'CPedIntelligence': 1080,
     'CRunningScript': 272,
     'CAnimBlendAssociation': 96,
+    'CDummy': 88,
+    'CEntity': 88,
+    'CPlaceable': 32,
 }
 
 # (class, field) -> offset (bytes)
