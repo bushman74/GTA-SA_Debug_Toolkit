@@ -52,3 +52,10 @@ The user must literally see 12 concurrent, visibly separate game windows during 
 
 ## Standing rule (2027-01-01): undisturbed characters/vehicles
 When a test needs characters (player/NPCs) to be undisturbed, make them never wanted, unkillable, never tired/hungry, etc. and make their vehicles indestructible under any circumstances before the test runs. Use `Tool.undisturbed(vehicle=...)` (all 5 ped proofs incl. melee, high health, no drowning, bulletproof vest, never-tired, clear+max-zero wanted, stamina 1000, optional all vehicle proofs/no visible damage/no tyre burst/upside-down immunity). SA has no hunger meter; high health/proofs cover all damage/starvation-like sources. Never apply this to tests whose object is damage/explosion/rollover.
+
+17. **Regression synthesis from live failures (2027-01-02).** Any crash or user-visible defect must be
+    converted into a permanent synthesized test/campaign check with a semantic assertion (not merely no-crash or
+    node count), proven fail-before/pass-after where practical, and recorded in docs/state. For layout/ABI
+    bugs, use at least two live elements for pointer arrays/structs and check Windows x64 value/sret signatures;
+    run `tools/check_layout_contract.py` and the SA:COOP layout audit as applicable. See
+    `docs/REGRESSION_SYNTHESIS.md`.

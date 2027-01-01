@@ -142,6 +142,7 @@ or the matching `--host-dir`, `--partner-dir`, `--injector`, `--coop-dll` argume
 - [`docs/COMMANDS.md`](docs/COMMANDS.md) — protocol and Python API reference.
 - [`docs/COVERAGE.md`](docs/COVERAGE.md) — requested mechanics coverage matrix and next milestones.
 - [`docs/TIMED_RUNNER.md`](docs/TIMED_RUNNER.md) — timed/crash-logged verification model.
+- [`docs/REGRESSION_SYNTHESIS.md`](docs/REGRESSION_SYNTHESIS.md) — mandatory live-failure-to-regression-test protocol and layout/ABI invariants.
 
 - [`docs/PARALLEL_RULES.md`](docs/PARALLEL_RULES.md) — mandatory no-idle-instance and diverse-activity rules.
 

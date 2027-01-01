@@ -1,0 +1,66 @@
+# Regression synthesis protocol (live failure -> permanent test)
+
+This rule is mandatory after any user-reported crash, visual defect, or gameplay regression, especially
+ones in SA:COOP on sa_modern x86-64.
+
+## Why the previous tests passed while the game was broken
+
+The TagDesc join crash, the remote-rocket StartFire crash, and the corrupted GPS route all passed the old
+scenario suite because those checks did not synthesize the failing state:
+
+- **TagDesc / painted-tag world state**: ordinary test worlds had zero painted tags. `SendState`/`ApplyState`
+  only iterate non-empty `CTagManager::TagDesc` entries; with an empty array the wrong x64 stride or a wrong
+  `SetAlpha` overload was never reached.
+- **StartFire / CVector ABI**: tests fired or spawned explosions through one hook path but did not drive the
+  *paired remote* path that reaches `CFireManager::StartFire(CVector, ...)`. No test checked hook/call
+  signatures against Windows x64 by-value structure rules.
+- **GPS route**: the check only asserted `nodes >= 2`. A wrong `CPathNode` stride still produced a plausible
+  node count while the actual coordinates were garbage, so the test passed with an unusable route.
+
+## Required steps for every live failure category
+
+1. **Record the trigger category**, not just the symptom: non-empty pointer array, remote-sender path,
+   by-value struct ABI, hidden sret return, serialization round-trip, geometry/UI semantics, etc.
+2. **Synthesize the precondition in the isolated test environment** using test-only commands/helpers or a
+   minimal generated fixture. Do not depend on the user's save or real installation data. For pointer arrays
+   use at least two live entries so the second slot exercises the stride/padding.
+3. **Add a semantic assertion**, not only "no crash" or a count:
+   - geometry: first/last node near requested endpoints, max step and total length in range;
+   - state sync: the receiving side's actual values/alpha/flags changed on all entries;
+   - ABI path: both sender and receiver remain ready/online after repeated remote events.
+4. **Prove the test can fail**: run it before the fix when practical (or temporarily revert the fix / test the
+   old branch), and record the failing result; then run it after the fix. A test that also passed before the
+   fix is not a regression test.
+5. **Make it permanent** in `repos/sa_coop/tools/modern/testrun.py` (`feature-host`, `feature-paired`, or a
+   dedicated scenario included in `suite`) or in the toolkit campaign that owns the behavior. Add test-only
+   code only behind `COOP_TESTBOT` (or the toolkit's test guards).
+6. **Update docs and state**: `repos/sa_coop/docs/X64_LAYOUT_ABI_AUDIT.md` (layout/ABI defects), this file,
+   `WORKFLOW.md`, `ROADMAP.md`, `COVERAGE.md`/`README.md` as applicable, and `PROGRESS.md` with evidence paths.
+7. **Run the real checks** (`audit.py`, `offline.py`, `fsd_check.py`, `i18n_check.py`, builds, the affected
+   runtimes) and sync the rebuilt DLLs to all active isolated game directories before reporting.
+8. **Commit/push** the test with the fix and the required attribution sentence.
+
+## Layout/ABI invariants to check whenever game structures are touched
+
+- Every size/offset/stride goes through `GAME_CLASS_SIZE` / `GAME_FIELD_OFFSET` (or toolkit layout lookup);
+  no raw legacy byte offset, stride, or fixed-size local buffer for a game structure.
+- Structures/arrays containing pointers are exercised with at least two live elements.
+- Hook and call signatures match Windows x64: `CVector` and other value structs are passed by value
+  (hidden pointer), struct returns use hidden sret pointers, and return types match. Use `HookFn` vs
+  `HookFnShift` deliberately; do not leave legacy dummy-`edx` signatures on modern-only paths.
+- Run `python tools/check_layout_contract.py` in the toolkit and `python tools/modern/audit.py` +
+  `offline.py` in SA:COOP after any layout/symbol regeneration.
+
+## Concrete regression checks now enforced
+
+- SA:COOP `feature-host`: `gps_route_geometry` (CPathNode stride/fields, endpoint and step/length checks).
+- SA:COOP `feature-paired`: `tag_state_sync_layout` (two live TagDesc entries, host paint -> partner apply,
+  quiet `CVisibilityPlugins::SetUserValue` path) and `remote_rocket_explosion_fire_abi` (repeated remote
+  rocket explosions through `CFireManager::StartFire(CVector)` with both clients ready/alive).
+- Toolkit `tools/check_layout_contract.py`: 26 class sizes and 52 field offsets that differ from or matter
+  for the 32-bit target on sa_modern v0.5.0.
+
+The `tag_state_sync_layout` check itself failed on its first run and uncovered a further bug: legacy key
+`0x49CD30` mapped to the public `CTagManager::SetAlpha(CEntity*, uint8)` overload, but `ApplyState` passes
+an `RpAtomic*` to the inlined private `SetAlpha(RpAtomic*, uint8)` path. The catalog mapping now resolves to
+`CVisibilityPlugins::SetUserValue(RpAtomic*, uint16)` on x64, and the check passes.

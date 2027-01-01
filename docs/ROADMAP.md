@@ -14,6 +14,7 @@ This roadmap is the 12 unresolved catalog entries from `mechanics.json` (111 ent
 3. One live attempt per new source hypothesis. If it fails/inconclusive, record the exact blocker and stop retrying unless new source evidence appears.
 4. Never pad 12 lanes with proof rechecks or renamed variants. No live batch is currently queued.
 5. Acceptance means downstream game logic/state/reward/UI evidence, not just a prompt or state read.
+6. Every live crash/visual failure must become a permanent synthesized regression check (semantic assertion, not only no-crash/count) per `docs/REGRESSION_SYNTHESIS.md`; layout/ABI fixes must also pass `tools/check_layout_contract.py` and the SA:COOP audit.
 
 ## Priority 1 — offline source gates to derive next single tests
 

@@ -35,3 +35,13 @@ The user must literally see 12 concurrent, visibly separate game windows during 
 
 ## Standing rule (2027-01-01): undisturbed characters/vehicles
 When a test needs characters (player/NPCs) to be undisturbed, make them never wanted, unkillable, never tired/hungry, etc. and make their vehicles indestructible under any circumstances before the test runs. Use `Tool.undisturbed(vehicle=...)` (all 5 ped proofs incl. melee, high health, no drowning, bulletproof vest, never-tired, clear+max-zero wanted, stamina 1000, optional all vehicle proofs/no visible damage/no tyre burst/upside-down immunity). SA has no hunger meter; high health/proofs cover all damage/starvation-like sources. Never apply this to tests whose object is damage/explosion/rollover.
+
+## HARD RULE — regression synthesis from live failures (2027-01-02)
+
+Every user-reported crash, visual defect or gameplay regression must become a permanent synthesized test
+before the fix is considered done. A passing "no crash" or count check is not enough: synthesize the actual
+failing category (non-empty pointer arrays, remote-sender paths, x64 by-value/sret ABI, geometry/state
+semantics), add a semantic assertion to the permanent scenario/campaign, prove it fails before the fix where
+practical, and update docs/state. See `docs/REGRESSION_SYNTHESIS.md` for the required steps and examples
+(TagDesc tag-state sync, remote rocket StartFire/fire ABI, GPS CPathNode route geometry, layout contract
+checks).
