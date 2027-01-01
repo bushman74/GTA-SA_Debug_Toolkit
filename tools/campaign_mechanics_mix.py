@@ -8403,6 +8403,116 @@ def run(task, tool, checks):
         check(checks,"cutscene_truth2_skip15",bool(any("truth2" in n.lower() for n in ac)),res)
         try: tool.terminate_mission()
         except Exception: pass
+    elif task == "swim_exit_west_shore":
+        try: tool.c.sock.settimeout(40)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); ph=int((tool.state().get("player") or {}).get("handle",1))
+        def swG(): return bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+        tool.teleport(2700.0,-2260.0,0.5,0); time.sleep(1.3); q=tool.state().get("player") or {}; res={"start":[q.get("x"),q.get("y"),q.get("z"),swG()],"cam0":tool.camera_dir()}
+        def front():
+            try: return [float(x) for x in ((tool.camera_dir() or {}).get("front") or [0,1,0])]
+            except Exception: return [0.0,1.0,0.0]
+        def wrapz(a):
+            while a>math.pi: a-=2*math.pi
+            while a<-math.pi: a+=2*math.pi
+            return a
+        # target movement west-north toward known dry point (2500,-2200) from (2700,-2260)
+        tx,ty=2500.0,-2200.0
+        tool.pad_set(LeftStickY=-255); ok=False; samples=[]
+        for i in range(220):
+            q=tool.state().get("player") or {}; px=float(q.get("x",0) or 0); py=float(q.get("y",0) or 0); pz=float(q.get("z",0) or 0)
+            ddx=tx-px; ddy=ty-py; want=math.atan2(-ddx,ddy); f=front(); h=math.atan2(-f[0],f[1]); err=wrapz(want-h)
+            if abs(err)>0.06:
+                dx=max(-180.0,min(180.0,err*140.0)); tool.mouse_set(dx=dx,dy=0.0)
+            else:
+                tool.mouse_clear()
+            time.sleep(.1)
+            if i%10==0:
+                q=tool.state().get("player") or {}; s=swG(); samples.append({"i":i,"x":round(float(q.get("x",0) or 0),1),"y":round(float(q.get("y",0) or 0),1),"z":round(float(q.get("z",0) or 0),2),"swim":s,"err":round(err,2)})
+                if (not s) and float(q.get("z",0) or 0)>2.0: ok=True; break
+        tool.mouse_clear(); tool.pad_clear(); time.sleep(.2); q=tool.state().get("player") or {}; res.update({"samples":samples[-12:],"end":[q.get("x"),q.get("y"),q.get("z"),swG()],"ok":ok})
+        check(checks,"swim_exit_west_shore",ok,res)
+    elif task == "phone_gf_date_call_probe3":
+        tool.undisturbed(); time.sleep(.1); res={"active":[n for n in active_names(tool) if "gf" in n.lower()],"g":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x12EC,0x130C)},"hud":tool.hud_text()}
+        check(checks,"phone_gf_date_call_probe3",True,res)
+    elif task == "gfdate_start_bits_probe5":
+        tool.undisturbed(); time.sleep(.1); orig=(tool.script_global(0x0618) or {}).get("int",0) or 0
+        tool.script_global(0x0618,value=orig|(1<<2)|(1<<11)|(1<<12)|(1<<13)|(1<<22)|(1<<26)); time.sleep(.1)
+        r=tool.start_streamed_script(name="gf_date",locals=[0]*34); time.sleep(.06); a1=[n for n in active_names(tool) if "gf" in n.lower()]; time.sleep(.4); a2=[n for n in active_names(tool) if "gf" in n.lower()]
+        tool.script_global(0x0618,value=orig); res={"start":r,"a1":a1,"a2":a2,"g12ec":tool.script_global(0x12EC),"hud":tool.hud_text()}
+        check(checks,"gfdate_start_bits_probe5",any("gfdate" in n.lower() for n in a1+a2),res)
+    elif task == "gfsex_probe_local1_big":
+        try: tool.load_streamed_script(name="gf_sex"); time.sleep(.2)
+        except Exception: pass
+        loc=[0]*34; loc[1]=100; loc[9]=1; r=tool.start_streamed_script(name="gf_sex",locals=loc); time.sleep(.8)
+        res={"start":r,"active":[n for n in active_names(tool) if "gf" in n.lower()],"g":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x1304,0x1308,0x130C)}}
+        check(checks,"gfsex_probe_local1_big",bool(r.get("ok")),res)
+        try: tool.stop_streamed_script(name="gf_sex")
+        except Exception: pass
+    elif task == "valet_start_trace_probe5":
+        tool.undisturbed(); time.sleep(.1)
+        try: tool.load_streamed_script(name="valet"); time.sleep(.2)
+        except Exception: pass
+        r=tool.start_streamed_script(name="valet",locals=[0]*34); time.sleep(.05); a1=[n for n in active_names(tool) if "valet" in n.lower()]; time.sleep(.5); a2=[n for n in active_names(tool) if "valet" in n.lower()]
+        res={"start":r,"a1":a1,"a2":a2,"g":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x1D6C,0x1DA0)}}
+        check(checks,"valet_start_trace_probe5",bool(r.get("ok")),res)
+    elif task == "side_pimp_mission_locals4":
+        tool.undisturbed(); time.sleep(.1); tool.script_global(0x0664,value=0); r=tool.launch_mission(127); time.sleep(.9); loc={}
+        for i in range(0,20):
+            try:
+                v=tool.script_local(i,name="pimp")
+                if v.get("ok"): loc[str(i)]=v.get("int") if v.get("int") is not None else v.get("float")
+            except Exception: pass
+        res={"launch":r,"hud":tool.hud_text(),"locals":loc}
+        check(checks,"side_pimp_mission_locals4",bool(r.get("ok")),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "arcade_model_2681_probe":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.5); tool.teleport(-19.0,-91.6,1003.2,18); time.sleep(.4)
+        bl=tool.brain_list() or {}; matches=[b for b in (bl.get("brains") or []) if "arcade" in (str(b.get("script",""))+str(b.get("brain_name",""))).lower()]; res={"matches":len(matches)}; ok=False
+        b=next((q for q in matches if int(q.get("ped_model",0))==2681),None)
+        if b:
+            model=int(b.get("ped_model") or 2681)
+            try: tool.load_streamed_script(index=b.get("streamed_index")); time.sleep(.15)
+            except Exception: pass
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",-19)),float(p.get("y",-91.6)),float(p.get("z",1003.2))
+            res["brain"]=tool.start_brain(index=b.get("index"),model=model,x=x+2.2,y=y,z=z); time.sleep(.6); res["active"]=[s for s in (tool.active_scripts().get("scripts") or []) if "arcade" in str(s.get("name","")).lower()]; ok=bool(res["active"])
+        check(checks,"arcade_model_2681_probe",ok,res)
+    elif task == "asset_valet_pass_offset_check":
+        try: tool.load_streamed_script(name="valet"); time.sleep(.2); r=tool.start_streamed_script(name="valet",locals=[0]*34); time.sleep(.1)
+        except Exception: r={"exc":"load"}
+        ac=[s for s in (tool.active_scripts().get("scripts") or []) if "valet" in str(s.get("name","")).lower()]
+        res={"start":r,"valet_active":ac,"g1d6c":tool.script_global(0x1D6C)}
+        check(checks,"asset_valet_pass_offset_check",bool(r.get("ok")),res)
+    elif task == "crouch_stealth_walk_audio2":
+        tool.undisturbed(); time.sleep(.1); ph=int((tool.state().get("player") or {}).get("handle",1)); p0=tool.state().get("player") or {}; x0,y0=float(p0.get("x",0)),float(p0.get("y",0))
+        tool.pad_set(ShockButtonL=255); time.sleep(.2); tool.pad_clear(); time.sleep(.25); d0=bool(tool.script(gt.ScriptBuilder().op(1431).i(ph)).get("cond"))
+        tool.pad_set(LeftStickY=255); time.sleep(.7); d1=bool(tool.script(gt.ScriptBuilder().op(1431).i(ph)).get("cond")); tool.pad_clear(); time.sleep(.2); p1=tool.state().get("player") or {}; moved=abs(float(p1.get("x",0) or 0)-x0)+abs(float(p1.get("y",0) or 0)-y0)
+        check(checks,"crouch_stealth_walk_audio2",bool(d0 and d1 and moved>.1),{"duck":[d0,d1],"moved":moved})
+    elif task == "ui_counter_method16":
+        loc=[0]*34; loc[13]=1; tool.load_streamed_script(name="dance"); time.sleep(.2)
+        r=tool.start_streamed_script(name="dance",locals=loc); time.sleep(1.8); seq=[]
+        for v in (16,19,22):
+            tool.script_global(0x52C0,value=v); time.sleep(.35); oc=tool.onscreen_counters() or {}; cc=[c for c in (oc.get("counters") or []) if c.get("index")]; seq.append(cc[0].get("string") if cc else None)
+        check(checks,"ui_counter_method16",bool(seq==["16","19","22"]),{"seq":seq})
+        try: tool.stop_streamed_script(name="dance")
+        except Exception: pass
+    elif task == "cutscene_truth1_skip_probe4":
+        tool.undisturbed(); time.sleep(.1); tool.script_global(0x0664,value=0); r=tool.launch_mission(46); time.sleep(1.6); info=tool.c.request("streaming_info",model=7) or {}
+        if info.get("cutsceneProcessing"):
+            tool.key_set("space",1); time.sleep(.25); tool.key_clear(); time.sleep(.6)
+        ac=active_names(tool); res={"launch":r,"active":[n for n in ac if "truth" in n.lower()],"hud":tool.hud_text()}
+        check(checks,"cutscene_truth1_skip_probe4",bool(any("truth1" in n.lower() for n in ac)),res)
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "slot_bandit_active_name_probe4":
+        tool.add_score(50000); tool.undisturbed(); time.sleep(.1); r,h,oi=brain_spawn(tool,"slot_machine",2325,0.3); time.sleep(.5)
+        res={"brain":r,"active":[s for s in (tool.active_scripts().get("scripts") or []) if "bandit" in str(s.get("name","")).lower()],"hud":tool.hud_text()}
+        check(checks,"slot_bandit_active_name_probe4",bool(r.get("ok")),res)
+    elif task == "mission_flow_openup_state7":
+        scr=tool.active_scripts().get("scripts") or []; flow=next((s for s in scr if str(s.get("name","")).lower()=="flow"),None); openup=next((s for s in scr if str(s.get("name","")).lower()=="openup"),None)
+        res={"flow":flow,"openup":openup,"g":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x0664,0x0618,0x1D28)}}
+        check(checks,"mission_flow_openup_state7",bool(flow and openup),res)
     else:
         raise ValueError("unknown task " + task)
 

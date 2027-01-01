@@ -711,3 +711,8 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - player.swim: camera front rotation now controllable without OS input; feedback turned heading -1.71->~0 and moved swimmer (2700,-2260)->(2556,-2209); swim flag cleared at z-0.22 shallow water but not dry ground; dry exit remains pending.
 - GF_DATE direct start still exits immediately even with $0618 bits 26/11/12/13 set; valet start locals[8]=99 still only valet_l active; arcade models1718/2028 start active PC rel62.
 - Catalog unchanged 97 covered / 11 partial / 2 gap.
+
+## 2027-01-01 batch 76
+- Swim camera-feedback path toward dry point (2500,-2200) produced no result within batch timeout (no crash; process killed, NO_PROCESSES); existing mouse move/camera_dir controls remain verified.
+- GF_DATE with $0618 bits 2/11/12/13/22/26 still leaves only gfagnt active; valet streamed start still only valet_l; arcade model2681 starts active PC rel62; UI counter 16/19/22 first sample None then 19/22.
+- Catalog unchanged 97 covered / 11 partial / 2 gap.

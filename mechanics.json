@@ -64,7 +64,7 @@
   "name": "Swimming and diving",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 56-68: water points (2700,-2300)/(2700,-2260)/(3000,-2200) swim true after >1.6s fall; dry point (2700,-2250,z13.55) 10m north; dropping from z20 after .95s is still airborne (z~8 false), so coarse east-shore grid needs longer wait; TASK_SWIM_TO_COORD is pad-only for player; LeftStickY=-255 moves ~3.6m/s along +x; camera_set Front override did not rotate movement; natural exit pending. Batch75: new in-process mouse_set(dx,dy) override + camera_dir native rotated camera; camera front (0.989,-0.139) gave heading -1.71 and movement along front; feedback turned heading to ~0 and moved from (2700,-2260) to (2556,-2209); is_char_swimming became false at z-0.22 in shallow water but not dry land (ground dry points nearby z13.55); natural dry exit still pending.",
+  "evidence": "campaign_mechanics_mix.py batches 56-68: water points (2700,-2300)/(2700,-2260)/(3000,-2200) swim true after >1.6s fall; dry point (2700,-2250,z13.55) 10m north; dropping from z20 after .95s is still airborne (z~8 false), so coarse east-shore grid needs longer wait; TASK_SWIM_TO_COORD is pad-only for player; LeftStickY=-255 moves ~3.6m/s along +x; camera_set Front override did not rotate movement; natural exit pending. Batch75: new in-process mouse_set(dx,dy) override + camera_dir native rotated camera; camera front (0.989,-0.139) gave heading -1.71 and movement along front; feedback turned heading to ~0 and moved from (2700,-2260) to (2556,-2209); is_char_swimming became false at z-0.22 in shallow water but not dry land (ground dry points nearby z13.55); natural dry exit still pending. Batch76 swim_exit_west_shore with camera feedback toward dry point (2500,-2200) produced no result within batch timeout (no crash; game stopped responding while swimming loop).",
   "notes": "Swimming flag/wet state verified; natural exit/movement control still unresolved."
  },
  {
@@ -235,7 +235,7 @@
   "category": "activities",
   "status": "partial",
   "notes": "GF_DATE direct start inactive; natural start from GF agent still pending.",
-  "evidence": "gf_date start_streamed_script returns ok index34 name gf_date but active list only gfagnt; batch74 clearing $0664=0/$0618=0 before start still leaves only gfagnt active at .08s and .7s; GFDATE disasm shows many early return paths. Batch75 setting $0618 bits 26/11/12/13 before start still leaves only gfagnt active after .08s/.5s."
+  "evidence": "gf_date start_streamed_script returns ok index34 name gf_date but active list only gfagnt; batch74 clearing $0664=0/$0618=0 before start still leaves only gfagnt active at .08s and .7s; GFDATE disasm shows many early return paths. Batch75 setting $0618 bits 26/11/12/13 before start still leaves only gfagnt active after .08s/.5s. Batch76 setting $0618 bits 2/11/12/13/22/26 before start still only gfagnt active."
  },
  {
   "id": "activities.casino",
@@ -250,7 +250,7 @@
   "name": "Arcade machine games, basketball and pool play",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 26-68: brain_list exposes 7 arcade brain entries (streamed_index2) with ped_model 2872/2779/2778/2681/2028/1718/1719 range4; start_brain reports ok object handles and active streamed arcade scripts at PC rel62; script local0 holds object handle, prompt DUAL_A observed at correct offset; Triangle clears help but $0B10 remains -1 even with $0664=0/$0618=0 and safe offset; multiples variants also stay -1. Batch69-72: arcade scripts remain at base-relative PC62 with local0 holding object handle; start_brain variants and all handle states consistently show $0B10=-1. Batch73-74: models1718 and1719 brain starts also produce active streamed arcade scripts at base-relative PC rel62 (base rel 0x??); no minigame transition. Batch75 models1718/2028 starts also active streamed arcade scripts at PC rel62.",
+  "evidence": "campaign_mechanics_mix.py batches 26-68: brain_list exposes 7 arcade brain entries (streamed_index2) with ped_model 2872/2779/2778/2681/2028/1718/1719 range4; start_brain reports ok object handles and active streamed arcade scripts at PC rel62; script local0 holds object handle, prompt DUAL_A observed at correct offset; Triangle clears help but $0B10 remains -1 even with $0664=0/$0618=0 and safe offset; multiples variants also stay -1. Batch69-72: arcade scripts remain at base-relative PC62 with local0 holding object handle; start_brain variants and all handle states consistently show $0B10=-1. Batch73-74: models1718 and1719 brain starts also produce active streamed arcade scripts at base-relative PC rel62 (base rel 0x??); no minigame transition. Batch75 models1718/2028 starts also active streamed arcade scripts at PC rel62. Batch76 model2681 brain start also active streamed arcade PC rel62.",
   "notes": "Arcade brain/script activation still blocked at script PC state; prompt help present."
  },
  {
@@ -575,7 +575,7 @@
   "category": "activities",
   "status": "partial",
   "notes": "Onscreen bars/timers/counters and live value updates verified; visual arrow prompts and mission noise bar remain pending.",
-  "evidence": "campaign_mechanics_mix.py batches 12-67: DNC_001 live counter updates sequences 3/6/9,4/7/11,6/9/13,5/8/12,7/10/14,2/5/8; timer 02:02->02:01; BURGJB BURG52 timer + BURG51 counter; visual arrow prompts/noise bar pending."
+  "evidence": "campaign_mechanics_mix.py batches 12-67: DNC_001 live counter updates sequences 3/6/9,4/7/11,6/9/13,5/8/12,7/10/14,2/5/8; timer 02:02->02:01; BURGJB BURG52 timer + BURG51 counter; visual arrow prompts/noise bar pending. Batch76 counter sequence 16/19/22 gave first sample None then 19/22 (update timing)."
  },
  {
   "id": "phone.prostitutes",
