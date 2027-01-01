@@ -524,3 +524,21 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 - Shooting range 4 task-shots + fire showed HUD reload-each-round instruction, mission active, 24 targets.
 - LS nearest trainer model80 dist0.7 health1000 unchanged over 70 attack/heal loops; SF dist14 health100; LV timed out at 175 s.
 - Prostitute drive attempts no passenger entry; towtruck/tractor yoff -2..-6 no attach; dance DNC_001 0; Ganton force enter no event.
+
+## HARD RULES — user direction 2027-01-01 (persistent, supersedes looser habits)
+
+- **Strict 12-way diversity; NO single-area fixation / NO single-instance default.** Every game batch MUST run through `tools/parallel_batch.py` with **12 concurrent instances and 12 distinct mechanics/areas** (not 12 parameter variants, not several lanes on one partial). Never work one job/one instance while other areas are testable. If one area needs another attempt, run it as **one lane** of a fresh 12-way batch with 11 unrelated areas; if overlap is truly unavoidable, log the reason. Single-instance launch is forbidden unless the field is genuinely single-client/monotonous and no other area can run in parallel, with an explicit logged reason.
+- **Script/code-driven synthesis — never guess or brute-force.** GTA SA/GTA scripts and sa_modern code state every gate, flag and requirement explicitly. Read the script/src/disassembly to find exact flags, opcodes, state and branch conditions. Do NOT brute-force input timing, moving-NPC fights or geometry cycles. Synthesize the required precondition/outcome via game-native script/VM/opcode/state operations (e.g. `SET_CHAR_HEALTH 0` to defeat a moving trainer, `GIVE_MELEE_ATTACK_TO_CHAR` / `melee_state`, `CREATE_PROTECTION_PICKUP` 0x4A6 for asset revenue, `$0664=0` + pickup to launch BUYPRO1 mission 134, `attach_trailer_to_cab` 0x893 for tow link), then verify the game's own downstream logic, flags, rewards, UI or save flow. Reserve input simulation for simple fixed UI/vehicle interactions only. Document source location, synthesized precondition/opcode and observed game result in evidence.
+- **Document this rule everywhere it touches.** Active goal, root and toolkit AGENTS.md/CLAUDE.md, WORKFLOW.md, PARALLEL_RULES.md, ROADMAP.md, README.md, TIMED_RUNNER.md, PROGRESS.md and each batch plan/log must repeat this rule.
+
+## 2027-01-01 synthesis closures (batches 21-24): 74 covered / 32 partial / 3 gap
+- Script-dump investigation (`script_code` native) of active main threads: BUY1/BUY2/BUY3/BUY_PRO call mission 134 BUYPRO1 after property pickup only when $0664=0; BUYPRO1 increments stat15 by price, activates garages/entry flags, shows BUYPRO/HSUITE big message, passed tune, waits 5 s, mission_has_finished.
+- Natural purchases 10k/30k/120k with $0664=0 all launched buypro1; big CO6CTBEHHOCTJ KYZLEHA!; stat15 0->10000/30000/120000.
+- Entered SVLASM interior 352 area11 after purchase; save icon model1277 pickup i48 found; Return opened save menu screen16 COXPAHEHNE. `properties.buy_enter` -> covered.
+- Asset revenue via create_protection_pickup 0x4A6: type16 MI1274, rate50000, value 8.65->159.93 over4s, collect +166; update_pickup_money_per_day 50000->25000 collect+100; cap accrue1550.63 collect+1557. `properties.income_assets` gap -> partial.
+- Synthetic gym wins: SET_CHAR_HEALTH 0 on trainers gave LS flags[0,0,0,1,0] killed3, SF [0,1,1,0,0], LV [0,0,0,0,1] killed5; HUD N3Y4EHS HOBSE DBNGEHNR!; GIVE_MELEE_ATTACK_TO_CHAR 0x7FE changed melee_state combo 5->6->7 flags15. `player.martial_arts_masters` / `player.melee_styles` -> covered.
+- Treadmill: synthesized cadence local0x11=100 drove GYMTREA logic FAT200->176 STAMINA100->112; `player.gym` -> covered.
+- Towing: attach_trailer_to_cab 0x893 attached car411 to towtruck525, truck drove7.5m car followed status10; `vehicles.towing` -> covered under synthesis rule.
+- New natives: script_code, melee_state; script dumps in scratch/script_dumps.
+- HARD RULES added to root/toolkit AGENTS/CLAUDE, WORKFLOW, PARALLEL_RULES, ROADMAP, README, TIMED_RUNNER, PROGRESS and active goal: strict 12-way diverse lanes, script-driven synthesis never guessing/brute force.
+- Remaining gaps: activities.burglary, missions.natural, cutscenes.failed_completed.

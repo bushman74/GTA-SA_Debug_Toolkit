@@ -2730,6 +2730,13 @@ std::string HandleCommand(const std::string& request) {
         o << "{\"ok\":true,\"model\":" << model << ",\"height_above_road\":" << (haveHeight ? JsonNum(height) : "null") << "}";
         return o.str();
     }
+    if (cmd == "melee_state") {
+        void* p = FindPlayerPedFn();
+        if (!p) return ErrJson("player ped not found");
+        int combo = (int)ReadAt<int8_t>((uintptr_t)p + (uintptr_t)FieldOffset("CPed", "m_nExtraMeleeCombo", 2285));
+        int flags = (int)ReadAt<uint8_t>((uintptr_t)p + (uintptr_t)FieldOffset("CPed", "m_nExtraMeleeComboFlags", 2286));
+        return std::string("{\"ok\":true,\"combo\":") + std::to_string(combo) + ",\"flags\":" + std::to_string(flags) + "}";
+    }
     if (cmd == "onscreen_counters") {
         uintptr_t base = SymRelocated("?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A");
         if (!base) base = SymRelocated("CUserDisplay::OnscnTimer");
@@ -3338,6 +3345,48 @@ std::string HandleCommand(const std::string& request) {
         if (!sc) return ErrJson("no idle script slot");
         std::ostringstream o;
         o << "{\"ok\":true,\"rel\":" << rel << ",\"script\":\"0x" << std::hex << (unsigned long long)(uintptr_t)sc << "\"}";
+        return o.str();
+    }
+    if (cmd == "script_code") {
+        uintptr_t activePtr = SymRelocated("?pActiveScripts@CTheScripts@@2PEAVCRunningScript@@EA");
+        void* sc = activePtr ? ReadAt<void*>(activePtr) : nullptr;
+        int offNext = FieldOffset("CRunningScript", "pNext", 0);
+        int offName = FieldOffset("CRunningScript", "ScriptName", 16);
+        int offBase = FieldOffset("CRunningScript", "BaseAddressOfThisScript", 24);
+        int offPC = FieldOffset("CRunningScript", "PCPointer", 32);
+        int offIS = FieldOffset("CRunningScript", "IsThisAMissionScript", 246);
+        std::string want = arg("name", "");
+        void* target = nullptr;
+        for (int guard = 0; sc && guard < 512; ++guard) {
+            bool match = false;
+            if (want.empty()) match = ReadAt<uint8_t>((uintptr_t)sc + (uintptr_t)offIS) == 0;
+            else {
+                char nm[16] = {};
+                for (int k = 0; k < 15; ++k) nm[k] = ReadAt<char>((uintptr_t)sc + (uintptr_t)offName + (uintptr_t)k);
+                match = _stricmp(nm, want.c_str()) == 0;
+            }
+            if (match) { target = sc; break; }
+            void* next = ReadAt<void*>((uintptr_t)sc + (uintptr_t)offNext);
+            if (!next || next == sc) break;
+            sc = next;
+        }
+        if (!target) return ErrJson("script not active");
+        uintptr_t pc = ReadAt<uintptr_t>((uintptr_t)target + (uintptr_t)offPC);
+        uintptr_t base = ReadAt<uintptr_t>((uintptr_t)target + (uintptr_t)offBase);
+        int off = gi("offset", -2048);
+        int len = gi("len", 4096);
+        if (len < 0 || len > 16384) len = 4096;
+        uintptr_t start = pc + (uintptr_t)(intptr_t)off;
+        std::ostringstream o;
+        o << "{\"ok\":true,\"name\":" << JsonStr(want) << ",\"base\":\"0x" << std::hex << (unsigned long long)base
+          << "\",\"pc\":\"0x" << (unsigned long long)pc << std::dec << "\",\"start\":\"0x" << std::hex << (unsigned long long)start
+          << "\",\"len\":" << len << ",\"hex\":\"";
+        static const char* hx = "0123456789abcdef";
+        for (int i = 0; i < len; ++i) {
+            uint8_t b = ReadAt<uint8_t>(start + (uintptr_t)i);
+            o << hx[b >> 4] << hx[b & 15];
+        }
+        o << "\"}";
         return o.str();
     }
     if (cmd == "script_local") {

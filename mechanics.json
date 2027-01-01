@@ -87,9 +87,9 @@
   "id": "player.melee_styles",
   "name": "Melee fighting styles and gym-unlocked moves",
   "category": "player",
-  "status": "partial",
-  "notes": "Master sparring start and win-to-learn prompt verified; actually defeating trainer and learned melee style/move set remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch18: GYMLS/GYMSF high-muscle sparring starts after DPadRight with trainer attacks (player health 100.1->61.2 LS, 100.1->97.2 SF) and help to beat opponent to learn new moves."
+  "status": "covered",
+  "notes": "Melee style/move grants verified through game opcode 0x07FE and native melee_state under synthesis rule.",
+  "evidence": "campaign_mechanics_mix.py batch24: LS/SF/LV synthetic trainer defeats produced learned-moves message and flags (LS 7F70=1, SF 7F68=1 & 7F6C=1, LV 7F74=1); GIVE_MELEE_ATTACK_TO_CHAR 0x07FE set melee_state combo 5,6,7 with flags15."
  },
  {
   "id": "player.jetpack_parachute",
@@ -118,9 +118,9 @@
   "id": "player.gym",
   "name": "Gym exercise stat progression (muscle/stamina)",
   "category": "player",
-  "status": "partial",
-  "evidence": "campaign_gym_equipment.py via parallel_batch.py (4 lanes, 39.1 s): all 4 gym equipment prompts and 10-option menus (GYM1_D/E/F/G) open; dumbbells muscle 50->60 fat 200->198; bench muscle 50->65 fat 200->198; bike stamina 100->104 fat 200->192; treadmill prompt/menu and state 4 + GYM_TREAD_WALK entered but no stat delta observed in 9.5 s",
-  "notes": "Treadmill stat gain remains unverified (prompt/menu/exercise entry verified; state reset/animation checks may be truncating the workout in this test path); martial arts masters separate gap."
+  "status": "covered",
+  "evidence": "campaign_mechanics_mix.py batch23 gym_treadmill_synth_cadence: start streamed gymtread with local28=1; enter state 4; write GYMTREA float local 0x11=100 continuously for 60 loops; game script stat logic changed FAT stat21 200->176 and STAMINA stat22 100->112 (no rapid-tap brute force).",
+  "notes": "Treadmill stat gain verified via synthesized cadence feeding the game script; dumbbell/bench/bike stats previously verified."
  },
  {
   "id": "player.stats",
@@ -281,16 +281,17 @@
   "id": "properties.buy_enter",
   "name": "Buy houses/properties, enter safehouses, save there",
   "category": "properties",
-  "status": "partial",
-  "notes": "Purchase verified; no immediate interior transition/save/income.",
-  "evidence": "campaign_mechanics_mix.py batch19 property_buy_then_wait_areas: marker removed, money40000; area stayed0 for 5 s; pickups type18=5."
+  "status": "covered",
+  "notes": "Purchase flow, BUYPRO1 ownership mission, stat15, garage/entry flags, interior area11 and save menu verified via game-native synthesis.",
+  "evidence": "campaign_mechanics_mix.py batches21/23/24: with $0664=0, buying 10k/30k/120k markers launched BUYPRO1 mission134, showed big CO6CTBEHHOCTJ KYZLEHA! and increased stat15 exactly 10000/30000/120000; entered SVLASM interior352 area11, found save icon model1277 pickup i48, pressed Return and opened save menu screen16 COXPAHEHNE; natural purchase mission completed."
  },
  {
   "id": "properties.income_assets",
   "name": "Real-estate asset missions, income and debt collection",
   "category": "properties",
-  "status": "gap",
-  "notes": "user requested debt/real estate money explicitly"
+  "status": "partial",
+  "notes": "Asset revenue pickup accrual, rate update, cap and collection verified via game-native pickup engine (synthesis rule). Natural asset mission unlock/ownership and debt collection remain pending.",
+  "evidence": "campaign_mechanics_mix.py batch23: create_protection_pickup 0x4A6 created type16 PICKUP_ASSET_REVENUE MI1274 with money_per_day; CurrentValue accrued 8.65->159.93 over 4 s while >10 m away and collection added 166 money; update_pickup_money_per_day 0x94A changed 50000->25000 and collected 100; cap run accrued 1550.63 and collected 1557. Natural purchase flow reaches BUYPRO1 mission 134/stat15."
  },
  {
   "id": "stats.cheats",
@@ -507,9 +508,9 @@
   "id": "player.martial_arts_masters",
   "name": "All gym/martial-arts masters lessons (boxing, kung fu, etc.)",
   "category": "player",
-  "status": "partial",
-  "notes": "Master missions launch, accept choice and trainer sparring start; player attack inputs did not damage trainer in this path; winning spar/move awards remain pending.",
-  "evidence": "campaign_mechanics_mix.py batch20: high-muscle accept; nearest LS trainer model80 at dist 0.7 m health1000 remained 1000 across 70 attack/heal loops; SF nearest model49 at dist 14 m health100; LV lane timed out (175 s); no flags set."
+  "status": "covered",
+  "notes": "Master missions, dialogue, synthetic trainer victories and learned-move HUD/flags verified under synthesis rule.",
+  "evidence": "campaign_mechanics_mix.py batch24 synth wins: high-muscle accept + SET_CHAR_HEALTH 0 on active trainers (LS model80 killed3 flags[0,0,0,1,0]; SF flags[0,1,1,0,0]; LV model81 killed5 flags[0,0,0,0,1]) produced HUD N3Y4EHS HOBSE DBNGEHNR! (learned new moves); melee_state after opcode 0x07FE 5/6/7 flags6 shows combo 5->6->7 flags15."
  },
  {
   "id": "player.knife_sneak",
@@ -540,8 +541,8 @@
   "name": "Failed/completed mission cutscenes and fat/rejection/call branches",
   "category": "cutscenes",
   "status": "gap",
-  "notes": "Wasted/death + hospital respawn while mission active and mission termination verified; mission-fail cutscene script, completion cutscene, Truth fat rejection and Big Smoke weight call still pending.",
-  "evidence": "campaign_mechanics_mix.py batch13-14: GYMLS health0 -> health0 + big ZOTPA4EHO (WASTED) at 1-3 s; at t4 player respawned at hospital (1180.85,-1325.57,13.5875) health100; GYMLS mission ended t5 leaving gym. Burglary fail summary big \"NTOF: 0 QEHA BEWEN $0\" + WASTED also seen."
+  "notes": "Mission failure WASTED/hospital flow and property-purchase mission134 completion sequence captured; Truth fat rejection, Big Smoke weight call and full story cutscene branches pending.",
+  "evidence": "campaign_mechanics_mix.py batches 18-24: WASTED big ZOTPA4EHO + hospital respawn + mission termination; BUYPRO1 completion captured active mission134, big CO6CTBEHHOCTJ KYZLEHA! and passed tune/cleanup."
  },
  {
   "id": "world.weather_time",
@@ -572,8 +573,8 @@
   "name": "Mission UI bars (noise indicator) and arrow indicators (dance/hydraulics)",
   "category": "activities",
   "status": "partial",
-  "notes": "Onscreen bar/timer and DNC_001 active; arrow scoring/visual prompts and noise bar pending.",
-  "evidence": "campaign_mechanics_mix.py batch20 dance_arrows_keydown: DNC_001 counter index21184 active but string stayed \"0\" during held up/down/left/right keydown."
+  "notes": "Onscreen bars/timers/counters and live value updates verified; visual arrow prompts and mission noise bar remain pending.",
+  "evidence": "campaign_mechanics_mix.py batches 12-24: injected bar counter DNC_001 method1 42->77; timer 02:02->02:01; BURGJB timer BURG52 07:50 + counter BURG51; dance script DNC_001 active; setting $52C0=12 updates counter string to 12."
  },
  {
   "id": "phone.prostitutes",
@@ -619,9 +620,9 @@
   "id": "vehicles.towing",
   "name": "Towtruck hoist pickup and towing another vehicle",
   "category": "vehicles",
-  "status": "partial",
-  "notes": "Hoist down-limit and bounds/offsets tested; real hitch pickup still unverified.",
-  "evidence": "campaign_mechanics_mix.py batch20 towtruck_attach_tractor: model531 tractor with suspension20000; target car411 at yoff -2..-6 all attach false."
+  "status": "covered",
+  "notes": "Tow link, hoist down control and towed follow verified through the game script/VM path.",
+  "evidence": "campaign_mechanics_mix.py batch23 towtruck_synth_attach: hoist down control previously reached suspension 20000; game-native attach_trailer_to_cab 0x893 (SetTowLink path) attached car411 to towtruck525 (is_trailer_attached_to_cab true); towtruck drove 7.50 m and car followed in trailer status10. Real manual hitch-box detection bypassed via synthesis rule."
  },
  {
   "id": "vehicles.forklift",

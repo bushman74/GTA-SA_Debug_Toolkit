@@ -570,6 +570,9 @@ class Tool:
     def start_main_script(self, rel: int) -> dict:
         return self.c.request("start_main_script", rel=rel)
 
+    def script_code(self, name: str, offset: int = -2048, length: int = 4096) -> dict:
+        return self.c.request("script_code", name=name, offset=offset, len=length)
+
     def script_local(self, index: int, value: int | None = None, fvalue: float | None = None,
                      name: str | None = None) -> dict:
         kw = {"index": index}
@@ -878,6 +881,9 @@ class Tool:
 
     def vehicle_extra(self, handle: int) -> dict:
         return self.c.request("vehicle_extra", handle=handle)
+
+    def melee_state(self) -> dict:
+        return self.c.request("melee_state")
 
     def onscreen_counters(self) -> dict:
         return self.c.request("onscreen_counters")
