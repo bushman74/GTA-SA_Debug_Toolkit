@@ -3857,10 +3857,23 @@ std::string HandleCommand(const std::string& request) {
         WriteAt<uint8_t>((uintptr_t)sc + (uintptr_t)offIsMission, 1);
         WriteAt<uint8_t>((uintptr_t)sc + (uintptr_t)offOnly, 1);
         WriteAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offBase, (uintptr_t)dest);
+        if (args.count("start_rel")) {
+            int offPC2 = FieldOffset("CRunningScript", "PCPointer", 32);
+            int startRel2 = gi("start_rel", 0);
+            WriteAt<uintptr_t>((uintptr_t)sc + (uintptr_t)offPC2, (uintptr_t)(dest + startRel2));
+        }
         uintptr_t already = SymRelocated("?bAlreadyRunningAMissionScript@CTheScripts@@2EA");
         if (already) WriteAt<uint8_t>(already, 1);
         auto clearSkip = reinterpret_cast<void(__fastcall*)(bool)>(SymRelocated("?ClearSkip@CGameLogic@@SAX_N@Z"));
         if (clearSkip) clearSkip(false);
+        if (args.count("local_index")) {
+            int li = gi("local_index", -1);
+            int lv = gi("local_value", 0);
+            uintptr_t lvBase = SymRelocated("?LocalVariablesForCurrentMission@CTheScripts@@2PAHA");
+            if (li >= 0 && li < 1024 && lvBase) {
+                WriteAt<int32_t>(lvBase + (uintptr_t)li * 4, lv);
+            }
+        }
         std::ostringstream o;
         o << "{\"ok\":true,\"index\":" << idx << ",\"offset\":" << off << ",\"script\":\"0x"
           << std::hex << (unsigned long long)(uintptr_t)sc << std::dec << "\"}";

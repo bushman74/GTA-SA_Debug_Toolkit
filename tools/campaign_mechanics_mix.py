@@ -9805,6 +9805,61 @@ def run(task, tool, checks):
             res["head"]=(tool.active_scripts().get("scripts") or [])[:3]
             time.sleep(.8); res["infos2"]=[tool.script_ptr_info(s.get("ptr")) for s in ac]
         check(checks,"arcade_runtime_fields_probe",bool(matches and res.get("infos")),res)
+    elif task == "asset_bike_courier_pass":
+        try: tool.c.sock.settimeout(35)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); tool.script_global(0x1F20,value=0); gval=(tool.script_global(0x1F2C) or {}).get("int",0) or 0
+        if gval==0: tool.script_global(0x1F2C,value=2000)
+        tool.script_global(0x0664,value=0); r=tool.launch_mission(131); time.sleep(.35); ptr=r.get("script","")
+        res={"launch":r,"g1F2C_before":gval,"grand":active_names(tool)[:35]}
+        res["info_before"]=tool.script_ptr_info(ptr) if ptr else {}
+        try: res["goto"]=tool.script_goto_ptr(ptr,0x3CCC)
+        except Exception as e: res["goto_exc"]=repr(e)
+        found=None; samples=[]
+        for i in range(30):
+            time.sleep(.4); pk=(tool.pickups_list(limit=700) or {}).get("pickups") or []
+            c=next((q for q in pk if q.get("type")==16 and abs(float(q.get("x",0))-1345.859)<3 and abs(float(q.get("y",0))+1757.432)<3),None)
+            if i%4==0: samples.append({"i":i,"hud":tool.hud_text(),"g1F20":(tool.script_global(0x1F20) or {}).get("int"),"pickup":c,"active":[n for n in active_names(tool) if "cour" in n.lower() or "bcour" in n.lower()]})
+            if c: found=c; break
+        res.update({"found":found,"samples":samples[-6:],"hud_end":tool.hud_text(),"g1F20":tool.script_global(0x1F20),"pickup_g1F30":tool.script_global(0x1F30)})
+        check(checks,"asset_bike_courier_pass",bool(found and (tool.script_global(0x1F20) or {}).get("int")==1),res)
+    elif task == "asset_bike_courier_pass_direct":
+        try: tool.c.sock.settimeout(40)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); tool.script_global(0x1F20,value=0); tool.script_global(0x1F24,value=0); tool.script_global(0x1F28,value=0); tool.script_global(0x1F30,value=0)
+        gval=(tool.script_global(0x1F2C) or {}).get("int",0) or 0
+        if gval==0: tool.script_global(0x1F2C,value=2000)
+        tool.script_global(0x0664,value=0)
+        r=tool.c.request("launch_mission",index=131,start_rel=0x3CCC,local_index=0x368,local_value=1); ptr=r.get("script",""); time.sleep(.15)
+        res={"launch":r,"g1F2C_before":gval,"info":tool.script_ptr_info(ptr) if ptr else {}}
+        found=None; samples=[]
+        for i in range(35):
+            time.sleep(.4); pk=(tool.pickups_list(limit=700) or {}).get("pickups") or []
+            c=next((q for q in pk if q.get("type")==16 and abs(float(q.get("x",0))-1345.859)<3 and abs(float(q.get("y",0))+1757.432)<3),None)
+            if i%4==0: samples.append({"i":i,"hud":tool.hud_text(),"g1F20":(tool.script_global(0x1F20) or {}).get("int"),"pickup":c,"info":tool.script_ptr_info(ptr) if ptr else {}})
+            if c: found=c
+            if c and (tool.script_global(0x1F20) or {}).get("int")==1:
+                break
+        res.update({"found":found,"samples":samples[-6:],"hud_end":tool.hud_text(),"g1F20":tool.script_global(0x1F20),"g1F30":tool.script_global(0x1F30)})
+        check(checks,"asset_bike_courier_pass_direct",bool(found and (tool.script_global(0x1F20) or {}).get("int")==1),res)
+    elif task == "asset_bike_courier_pass_rel_fix":
+        try: tool.c.sock.settimeout(40)
+        except Exception: pass
+        tool.undisturbed(); time.sleep(.1); tool.script_global(0x1F20,value=0); tool.script_global(0x1F24,value=0); tool.script_global(0x1F28,value=0); tool.script_global(0x1F30,value=0)
+        gval=(tool.script_global(0x1F2C) or {}).get("int",0) or 0
+        if gval==0: tool.script_global(0x1F2C,value=2000)
+        tool.script_global(0x0664,value=0)
+        r=tool.c.request("launch_mission",index=131,start_rel=0x3CCC,local_index=0x368,local_value=1); ptr=r.get("script",""); time.sleep(.12)
+        res={"launch":r,"g1F2C_before":gval,"info1":tool.script_ptr_info(ptr) if ptr else {}}
+        found=None; samples=[]
+        for i in range(40):
+            time.sleep(.35); pk=(tool.pickups_list(limit=700) or {}).get("pickups") or []
+            c=next((q for q in pk if q.get("type")==16 and abs(float(q.get("x",0))-1345.859)<3 and abs(float(q.get("y",0))+1757.432)<3),None)
+            if i%4==0: samples.append({"i":i,"hud":tool.hud_text(),"g1F20":(tool.script_global(0x1F20) or {}).get("int"),"pickup":c,"info":tool.script_ptr_info(ptr) if ptr else {}})
+            if c: found=c
+            if c and (tool.script_global(0x1F20) or {}).get("int")==1: break
+        res.update({"found":found,"samples":samples[-6:],"hud_end":tool.hud_text(),"g1F20":tool.script_global(0x1F20),"g1F30":tool.script_global(0x1F30)})
+        check(checks,"asset_bike_courier_pass_rel_fix",bool(found and (tool.script_global(0x1F20) or {}).get("int")==1),res)
     else:
         raise ValueError("unknown task " + task)
 

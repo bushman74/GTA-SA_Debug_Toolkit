@@ -1,6 +1,6 @@
 # Roadmap — remaining partials and gaps
 
-This roadmap is the 13 unresolved catalog entries from `mechanics.json` (111 entries: 98 covered, 11 partial, 2 gaps). Covered mechanics are not repeated here. Detailed evidence and blockers live in `docs/REMAINING_AUDIT.md` and `scratch/remaining_audit.json`.
+This roadmap is the 12 unresolved catalog entries from `mechanics.json` (111 entries: 99 covered, 10 partial, 2 gaps). Covered mechanics are not repeated here. Detailed evidence and blockers live in `docs/REMAINING_AUDIT.md` and `scratch/remaining_audit.json`.
 
 ## Working rules
 
@@ -15,7 +15,6 @@ This roadmap is the 13 unresolved catalog entries from `mechanics.json` (111 ent
 | Entry | Status | What is still missing | Next source step (offline first) | Exit criterion |
 |---|---|---|---|---|
 | `activities.arcade` | partial | Arcade minigame start; active streamed `arcade` scripts stay at PC rel `0x3E`, `$0B10=-1` | Audit `StartNewBrain`/`CTheScripts::Process` path and `UsedObjectArray` mapping for models 2872/2778/2779/2681/2028/1718/1719 | One source-derived script jump/object state that starts a minigame and sets `$0B10` |
-| `activities.asset_missions` | partial | Courier asset mission completion (TRUCK/QUARRY/VALET already verified) | Locate courier mission script/branch in main.scm or streamed scripts; map its pass/reward gate | Courier completion reward/pickup verified once |
 | `phone.gf_dates` | partial | Meal/dance/gift/plaque outcomes, girlfriend stats 252–257 | Analyze `GFDATE` gates at rel `0x4E57`, `0x5062`, `0x68D1`; derive one synth path for a date outcome | One date outcome changes expected stat/money/message |
 | `phone.gf_situations` | partial | Rejection/enjoy/jealousy final branch outcomes | Map `GFSEX` `$1344` dialogue (`-1/-2/286/288/289/291`) and `$1340/$1348` state transitions to an ending | One branch reaches its final state/message |
 | `activities.casino` | partial | Roulette/OTB/WOF settlement; roulette start terminates; WOF payout jump crashed | Source-audit why `roulette` exits (start locals/local0 gate) and find safe WOF payout entry | One roulette or OTB or WOF settlement payout verified |
@@ -35,8 +34,11 @@ This roadmap is the 13 unresolved catalog entries from `mechanics.json` (111 ent
 
 ## Definition of done for this roadmap
 
-Each of the 13 entries is either:
+Each of the 12 entries is either:
 - **covered** with concrete downstream evidence in `mechanics.json`, or
 - **blocked** with exact source/script gate, external harness requirement, or crash reason documented in `docs/REMAINING_AUDIT.md`.
 
 No item is closed by repeated probes, prompt-only checks, or filler lanes.
+
+## Resolved latest
+- `activities.asset_missions` closed 2027-01-01: BCOUR mission 131 pass rel0x3CCC synthesis verified after fixing `launch_mission` start_rel; pickup at (1345.75,-1757.38,13), $1F20=1, ASS_ACQ.
