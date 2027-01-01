@@ -46,6 +46,10 @@ std::string g_layoutFile;
 uintptr_t g_headerBase = 0x140000000ull;
 HWND g_gameHwnd = nullptr;
 bool g_keepForeground = true;
+bool g_winTargetSet = false;
+int g_winTargetX = 0, g_winTargetY = 0, g_winTargetW = 0, g_winTargetH = 0;
+uint32_t g_winTargetLast = 0;
+bool g_winTargetApplying = false;
 
 WNDPROC g_origWndProc = nullptr;
 std::mutex g_pendingMx;
@@ -4371,10 +4375,22 @@ std::string HandleCommand(const std::string& request) {
         GetWindowRect(g_gameHwnd, &rc);
         int w = args.count("w") ? gi("w", 0) : (rc.right - rc.left);
         int h = args.count("h") ? gi("h", 0) : (rc.bottom - rc.top);
+        g_winTargetSet = true; g_winTargetX = x; g_winTargetY = y; g_winTargetW = w; g_winTargetH = h; g_winTargetLast = GetTickCount();
+        g_winTargetApplying = true;
         BOOL ok = SetWindowPos(g_gameHwnd, nullptr, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+        g_winTargetApplying = false;
         std::ostringstream o;
         o << "{\"ok\":" << (ok ? "true" : "false") << ",\"x\":" << x << ",\"y\":" << y
           << ",\"w\":" << w << ",\"h\":" << h << "}";
+        return o.str();
+    }
+    if (cmd == "window_rect") {
+        if (!g_gameHwnd || !IsWindow(g_gameHwnd)) return ErrJson("game window not found");
+        RECT rc{};
+        GetWindowRect(g_gameHwnd, &rc);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"x\":" << rc.left << ",\"y\":" << rc.top << ",\"w\":" << (rc.right - rc.left)
+          << ",\"h\":" << (rc.bottom - rc.top) << ",\"target_locked\":" << (g_winTargetSet ? "true" : "false") << "}";
         return o.str();
     }
     if (cmd == "quit") {
@@ -4385,6 +4401,20 @@ std::string HandleCommand(const std::string& request) {
 }
 
 LRESULT CALLBACK ToolkitWndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+    if (g_winTargetSet && !g_winTargetApplying && hwnd && IsWindow(hwnd)) {
+        uint32_t now = GetTickCount();
+        if (now - g_winTargetLast > 180) {
+            g_winTargetLast = now;
+            RECT rc{};
+            if (GetWindowRect(hwnd, &rc) && (rc.left != g_winTargetX || rc.top != g_winTargetY ||
+                (rc.right - rc.left) != g_winTargetW || (rc.bottom - rc.top) != g_winTargetH)) {
+                g_winTargetApplying = true;
+                SetWindowPos(hwnd, nullptr, g_winTargetX, g_winTargetY, g_winTargetW, g_winTargetH,
+                             SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOSENDCHANGING);
+                g_winTargetApplying = false;
+            }
+        }
+    }
     if (g_keepForeground && (msg == WM_ACTIVATE || msg == WM_KILLFOCUS)) {
         if (msg != WM_ACTIVATE || LOWORD(wparam) == WA_INACTIVE) {
             EnsureForegroundFlag();

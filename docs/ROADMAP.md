@@ -546,3 +546,12 @@ results/spins/payouts/OTB still pending). Catalog: 109 entries — 68 covered, 3
 ## LITERAL VISIBLE 12-WINDOW RULE — user clarification 2027-01-01 (persistent, HARD)
 
 The user must literally see 12 concurrent, visibly separate game windows during every multi-area batch, and the chat must show work across 12 distinct areas (never one repeated task). `parallel_batch.py` now (a) REQUIRES 12 lanes and rejects duplicate top-level task-area prefixes unless `--allow-same-area --reason` documents a genuinely monotonous field with no other testable area, and (b) assigns `GTA_TOOLKIT_WINDOW_SLOT=0..11`; `gtatool.launch` tiles each window in a 4x3 grid via `window_pos`. Every batch plan must list 12 distinct areas/prefixes; no single-area cycles, no serial repeated attempts on one mechanic. If one area needs follow-up it is one lane among 11 unrelated areas.
+
+## NON-OVERLAPPING SYMMETRIC WINDOW GRID + STALE-GOAL PRUNING — user direction 2027-01-01 (HARD)
+
+- **Windows never overlap.** Every parallel batch uses a symmetric 4x3 grid inside the Windows work area: equal-size windows, 2 px gaps, positioned row-by-row/column-by-column; the native toolkit persists the target rect and re-applies it if the game resets its window size. Rare bigger-window exceptions only when a scene must be read visually; normal navigation/log study uses logs/tool state. Verify tiled rects with `window_rect` and note `tiled_windows`.
+- **No stale tasks in the goal.** Keep the active goal objective pruned to only genuinely unfinished items after every batch/closure. Remove verified/closed items immediately (move completed partials to covered and update goal text/counts), so completed work cannot cause loops. Iterative: audit current mechanics.json, update goal via create_goal replace_existing when needed, and never re-list closed checks as active tasks.
+
+## 2027-01-01 non-overlapping 12-window grid verified
+- `window_rect` on 12 lanes alpha01..mu12: all same 382x275, positions 4x3 in work area (x=1/385/769/1153, y=1/278/555), 2 px gaps, overlaps [], target_locked true after 1 s. Python launch computes work-area grid; native re-applies rect.
+- Hard rules added for non-overlapping symmetric grid and pruning stale tasks from active goal after closures.

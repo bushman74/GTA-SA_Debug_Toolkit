@@ -412,13 +412,20 @@ def launch(game_dir: Path = DEFAULT_GAME, dll: Path = DEFAULT_DLL, port: int = D
                     elif os.environ.get("GTA_TOOLKIT_WINDOW_SLOT") is not None:
                         try:
                             slot = int(os.environ.get("GTA_TOOLKIT_WINDOW_SLOT", "0"))
-                            sw = int(_user32.GetSystemMetrics(0) or 1920)
-                            sh = int(_user32.GetSystemMetrics(1) or 1080)
-                            cols = 4
-                            ww = max(320, min(480, sw // cols))
-                            hh = max(240, min(360, sh // 3))
-                            wx = (slot % cols) * ww
-                            wy = (slot // cols) * hh
+                            class _RECT(ctypes.Structure):
+                                _fields_ = [("left", ctypes.c_long), ("top", ctypes.c_long), ("right", ctypes.c_long), ("bottom", ctypes.c_long)]
+                            rc = _RECT()
+                            if not _user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(rc), 0) or rc.right <= rc.left or rc.bottom <= rc.top:
+                                rc.left = 0; rc.top = 0
+                                rc.right = int(_user32.GetSystemMetrics(0) or 1920)
+                                rc.bottom = int(_user32.GetSystemMetrics(1) or 1080)
+                            areaw = rc.right - rc.left; areah = rc.bottom - rc.top
+                            cols = 4; rows = 3
+                            cw = areaw // cols; ch = areah // rows
+                            gap = 2
+                            ww = max(240, cw - gap); hh = max(180, ch - gap)
+                            wx = rc.left + (slot % cols) * cw + gap // 2
+                            wy = rc.top + (slot // cols) * ch + gap // 2
                             c.request("window_pos", x=wx, y=wy, w=ww, h=hh)
                         except Exception:
                             pass
@@ -895,6 +902,9 @@ class Tool:
 
     def vehicle_extra(self, handle: int) -> dict:
         return self.c.request("vehicle_extra", handle=handle)
+
+    def window_rect(self) -> dict:
+        return self.c.request("window_rect")
 
     def melee_state(self) -> dict:
         return self.c.request("melee_state")

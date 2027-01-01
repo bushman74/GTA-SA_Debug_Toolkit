@@ -267,3 +267,4 @@ ranges (pistol + live ammo consumption), and Packer/Dumper bed/platform car inte
 - `ScriptBuilder.l(local_index)` passes a local variable as an input argument (ARG_LOCAL), e.g. passing the
   `get_player_group` output local into `set_group_member` for crew recruitment. `out(local_index)` remains the
   output-variable form; `.l()` is for reading/using a local value in a following command.
+- `window_rect`: returns current game window outer rect and whether a target rect is locked.
