@@ -99,6 +99,11 @@ def main():
         st0 = tool.state()
         log.event("check", "initial_state", st0.get("ok"), st0, start)
         start = time.time()
+        menu = gt.wait_for_menu(tool, timeout=20.0)
+        log.event("check", "menu_ready", menu, None, start)
+        if not menu:
+            raise RuntimeError("main menu did not become active")
+        start = time.time()
         ng = tool.new_game()
         log.event("check", "new_game", ng.get("ok"), ng, start)
         player = None
