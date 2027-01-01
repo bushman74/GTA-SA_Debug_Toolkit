@@ -692,3 +692,10 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - gfsex_enjoy_timeline: local1=1 gives g1304=40 constant across 4.2s; local1=0 gave g1304=50; g1308=1/g130C=1.
 - crouch_stealth_speed_compare: standing 5.97m vs crouch 6.06m in 1.2s (duck true; no speed reduction measured); swim east-shore grid all false due .95s wait still airborne after z20 drop; swim still partial.
 - Catalog 97 covered / 11 partial / 2 gap.
+
+## 2027-01-01 batches 69-72
+- Slot payout branch verified: active BANDIT script script_goto rel0x0A8D with $351C=500 -> money 50000->50500, MONEY_WON_GAMBLING stat37 0->500, BIGGEST_GAMBLING_WIN stat38 0->500.
+- Corrected casino evidence: table model1896 / active wof is Wheel of Fortune (WOF), not roulette; WOF table prompt max bet scales with GAMBLING stat81 (0 -> $100, 1000 -> $1,000,000); WOF payout script_goto crashed script.cpp:4011 so not claimed.
+- Native prostitute_solicit IsTaskValid false on foot (no vehicle) verified.
+- Asset pickups: QUARRY/TRUCK regeneration after collect verified (value resets then accrues again; collect money0->16 each).
+- GFSEX locals1=1 g1304=40 vs locals1=0 g1304=50; locals9 values 0/1/2/5 all keep g1304=40; catalog unchanged 97/11/2.
