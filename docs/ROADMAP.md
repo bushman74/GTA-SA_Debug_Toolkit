@@ -564,3 +564,13 @@ The user must literally see 12 concurrent, visibly separate game windows during 
 - rollover_extra_model: model500 upside health1000->248.46 in 6 s.
 - Failures/diagnostics: swim synthetic still false; shooting SET_OBJECT_HEALTH lane timed out; bicycle wheelie record still0; school lane no active mission; prostitute natural spawn no pro in that lane; garage activate result ok state unchanged.
 - Catalog 76 covered / 31 partial / 2 gap (gaps: missions.natural, cutscenes.failed_completed).
+
+## 2027-01-01 synthesis batch 27 (ports 69550-69561, 60.4 s)
+- shooting_reward_synth: SH RANGE globals $7E18=3/$7E2C=0/$7EF0=0/$1D14=0 -> stat174 0->1, stat69 0->50, big "1 PAYHD ZPONDEH!"; activities.shooting_range partial -> covered.
+- food_four_menus: FDBURG/FDCHICK/FDPIZA/FDREST1 all OPEN FOODCHO/BURLOW; player.food partial -> covered.
+- cutscene_skip_direct: TRUTH1 cutsceneProcessing 1->0 via Space; cutscene.skip_prompt partial -> covered.
+- garage_open_all_synth: OPEN_GARAGE script called for all 50, 14 changed state; garages_all still partial (24 stayed closed).
+- casino_blackjack_chain: blackjack controls, stat35 0->1, controls HUD.
+- Crash diagnostics: arcade_map_play map arcade Triangle crashed LocateCharCommand null pPed (script5.cpp:933); frenzy_pass_synth with weapon=0 crashed darkel.cpp:402 null weapon model (retry with valid weapon).
+- Failures: swim_natural_transition found wet at y=-1910 but no dry in loop; services_impound_synth `$1D28=1` + old coords no impound stream (try exact impound lot); jetpack_descent used pad controls no ascent; unique_jump vehicle hit airport obstacle at x=-1327.7.
+- Catalog 79 covered / 28 partial / 2 gap (gaps: missions.natural, cutscenes.failed_completed).

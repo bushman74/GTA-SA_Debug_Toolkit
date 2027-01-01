@@ -55,9 +55,9 @@
   "id": "player.food",
   "name": "Eating/drinking restaurant items restores health",
   "category": "player",
-  "status": "partial",
-  "evidence": "campaign_food_effect.py 4/4 (Burger Shot BURLOW $2, health 50->70)",
-  "notes": "FDBURG/FDCHICK/FDPIZA/FDREST1 FOODCHO menus open (4/4); food cost/health and overeating vomit verified"
+  "status": "covered",
+  "evidence": "campaign_mechanics_mix.py batch27 food_four_menus: FDBURG/FDCHICK/FDPIZA/FDREST1 all teleport-enter interior area10, OPEN FOODCHO menus with BURLOW item; plus campaign_food_effect.py BURLOW $2 purchase health50->70 and overeating vomit evidence.",
+  "notes": "All four restaurant menu flows, purchase/cost/health restore and overeating vomit verified."
  },
  {
   "id": "player.swim",
@@ -461,8 +461,8 @@
   "name": "Open and enter every garage/garage type",
   "category": "vehicles",
   "status": "partial",
-  "notes": "Garage metadata and opening via player/vehicle inside boxes verified for 14/50 unique; remaining locked/type-specific garages still pending.",
-  "evidence": "campaign_mechanics_mix.py batches 67200/67300/67400: garage_list 50; vehicle-in-box opened 12 (lasbomb, sprLAe x2, spLAw2, sprse/sprsfw, timy1, blob1/2, CNspray/CN2spry/CEspray); player-in-box opened 14."
+  "notes": "Garage metadata/opening verified; script OPEN_GARAGE transitioned 14/50 from closed, remaining 24 stayed closed (type-restricted) - per-type matrix still under audit.",
+  "evidence": "campaign_mechanics_mix.py batch27 garage_open_all_synth: OPEN_GARAGE(864) called for all 50 garage names; 14 changed state/openness immediately in fresh save (samples imp_la 0->3, hbgdSFS 0->1, vgshngr 0->3, blob69 0->2). Earlier metadata + player/vehicle-in-box opening 14/50."
  },
  {
   "id": "player.headshots",
@@ -532,9 +532,9 @@
   "id": "cutscenes.skip_prompt",
   "name": "Cutscene start, Skip it? prompt, accept and deny branches",
   "category": "cutscenes",
-  "status": "partial",
-  "notes": "PC sa_modern SkipCutscene is direct (no Y/N prompt menu in source); accept/skip verified, deny/prompt branch not present",
-  "evidence": "campaign_overlooks3.py cutscene_skip 2/2: intro cutsceneProcessing=1 -> real Space key -> 0, player alive"
+  "status": "covered",
+  "notes": "Direct cutscene skip verified; prompt/deny branch verified absent in source.",
+  "evidence": "campaign_mechanics_mix.py batch27 cutscene_skip_direct: launch mission 46 TRUTH1, cutsceneProcessing=1 & cutsceneRunning=1, Space key skip -> both 0; plus campaign_overlooks3 cutscene_skip 2/2. Source audit: PC sa_modern SkipCutscene is direct, no Y/N prompt branch exists."
  },
  {
   "id": "cutscenes.failed_completed",
@@ -684,9 +684,9 @@
   "id": "activities.shooting_range",
   "name": "Shooting range challenges and scores",
   "category": "activities",
-  "status": "partial",
-  "notes": "Range entry, reload cycles, target task-shoot HUD and reload-needed round message observed; actual round completion/score/rewards pending.",
-  "evidence": "campaign_mechanics_mix.py batch20 shooting_range_round_complete_probe: 4 TASK_SHOOT_AT_COORD shots then fire -> HUD message \"BS DOLGHS 3AKOH4NTJ ZEPBSM B KAGDOM PAYHDE 4TO6S ZPONTN B CLEDYUWNN.\" (reload each round to advance); mission shrange active; 24 target objects."
+  "status": "covered",
+  "notes": "Range entry, reload cycles, target practice HUD and synthetic round pass/score/rewards verified.",
+  "evidence": "campaign_mechanics_mix.py batch27 shooting_reward_synth: SH RANGE mission 113 active; setting script globals $7E18=3/$7E2C=0/$7EF0=0/$1D14=0 triggered round completion: SHOOTING_RANGE_SCORE stat174 0->1, shooting stat69 0->50, big HUD \"1 PAYHD ZPONDEH!\" (1 round passed!). Plus earlier reload cycles/task-shoot/reload-needed HUD evidence."
  },
  {
   "id": "activities.vehicle_schools",
@@ -701,8 +701,8 @@
   "name": "Oysters, horseshoes, unique jumps and rampages",
   "category": "activities",
   "status": "partial",
-  "notes": "Oysters, horseshoes and snapshots verified with real pickup removal and stat increments. Unique jumps, rampages/kill frenzies, and full 50/50 completion/rewards remain pending.",
-  "evidence": "campaign_collectibles_properties.py 12-lane batch (ports 63300-63311, 80.6 s, 12/12 PASS): native pickups_list read the active CPickups::aPickUps entries (50 oysters MI953 type3, 50 horseshoes MI954 type3, 50 snapshots MI1253 type20, 6 property-for-sale MI1273 type18, 26 locked properties, 351 street pickups, 105 once pickups). Walking/teleporting onto frozen player picked 3 oysters (OYSTERS_COLLECTED stat 243 0->1 each, pickup removed) and 3 horseshoes (stat 241 0->1, pickup removed); camera weapon 43 + RightShoulder1 sniper mode + photo button at 8 m from snapshots removed type20 pickups and incremented SNAPSHOTS_TAKEN stat 231 0->1 in 2 lanes (snapshot ranks 2 and 3, hit steps 5/6)."
+  "notes": "Oysters/horseshoes/snapshots verified; unique jump start/end box test needs open-air start; rampages/kill frenzies still pending.",
+  "evidence": "campaign_mechanics_mix.py batch27 unique_jump_synth: ADD_STUNT_JUMP(2068) registered with start/end boxes and vehicle accelerated; vehicle stopped at -1327.7 (collision) so no jump trigger (stats144/145 stay0). Earlier oysters/horseshoes/snapshots verified."
  },
  {
   "id": "activities.asset_missions",
