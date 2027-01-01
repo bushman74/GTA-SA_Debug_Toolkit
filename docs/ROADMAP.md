@@ -705,3 +705,9 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - GF_DATE: clearing $0664/$0618 before start still leaves only gfagnt active; script exits immediately under direct stream start.
 - Casino: WOF model1896 prompt max bet confirmed scaling with GAMBLING stat81 ($100 -> $1,000,000); WOF payout goto crash remains; slot payout branch already covered.
 - Arcade models1718/1719 brain starts produce active streamed scripts PC rel62; catalog unchanged 97/11/2.
+
+## 2027-01-01 batch 75
+- New native additions: mouse_set(dx,dy) in-process override of CPad::NewMouseControllerState.m_AmountMoved and camera_dir (active CCam Front/Source). Toolkit DLL rebuilt 1,858,048 bytes.
+- player.swim: camera front rotation now controllable without OS input; feedback turned heading -1.71->~0 and moved swimmer (2700,-2260)->(2556,-2209); swim flag cleared at z-0.22 shallow water but not dry ground; dry exit remains pending.
+- GF_DATE direct start still exits immediately even with $0618 bits 26/11/12/13 set; valet start locals[8]=99 still only valet_l active; arcade models1718/2028 start active PC rel62.
+- Catalog unchanged 97 covered / 11 partial / 2 gap.

@@ -1020,11 +1020,16 @@ class Tool:
 
     def key_clear(self) -> dict:
         return self.c.request("key_clear")
-    def mouse_set(self, left: int | None = None, right: int | None = None) -> dict:
+    def mouse_set(self, left: int | None = None, right: int | None = None, dx: float | None = None, dy: float | None = None) -> dict:
         kw = {}
         if left is not None: kw["left"] = left
         if right is not None: kw["right"] = right
+        if dx is not None: kw["dx"] = dx
+        if dy is not None: kw["dy"] = dy
         return self.c.request("mouse_set", **kw)
+
+    def camera_dir(self) -> dict:
+        return self.c.request("camera_dir")
 
     def mouse_clear(self) -> dict:
         return self.c.request("mouse_clear")

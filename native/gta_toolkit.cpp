@@ -1201,6 +1201,9 @@ uint8_t g_padOriginal[14] = {};
 bool g_padHookInstalled = false;
 int g_mouseLeftOverride = -1;
 int g_mouseRightOverride = -1;
+bool g_mouseMoveOverride = false;
+float g_mouseMoveX = 0.0f;
+float g_mouseMoveY = 0.0f;
 int g_padMacroMode = 0; // 1 tap Cross, 2 alternate Cross/Circle
 int g_padMacroStep = 0;
 int g_padMacroInterval = 45;
@@ -1304,13 +1307,19 @@ void ApplyPadMacro() {
     setBtn("ButtonCircle", circle);
 }
 void ApplyMouseOverrides() {
-    if (g_mouseLeftOverride < 0 && g_mouseRightOverride < 0) return;
+    if (g_mouseLeftOverride < 0 && g_mouseRightOverride < 0 && !g_mouseMoveOverride) return;
     uintptr_t base = SymRelocated("?NewMouseControllerState@CPad@@2VCMouseControllerState@@A");
     if (!base) base = SymRelocated("CPad::NewMouseControllerState");
     if (!base) return;
     int off = FieldOffset("CMouseControllerState", "m_bLeftButton", 0);
     if (g_mouseLeftOverride >= 0) WriteAt<uint8_t>(base + (uintptr_t)off, (uint8_t)(g_mouseLeftOverride ? 1 : 0));
     if (g_mouseRightOverride >= 0) WriteAt<uint8_t>(base + (uintptr_t)off + 1, (uint8_t)(g_mouseRightOverride ? 1 : 0));
+    if (g_mouseMoveOverride) {
+        int am = FieldOffset("CMouseControllerState", "m_AmountMoved", 12);
+        if (am < 0) am = 12;
+        WriteAt<float>(base + (uintptr_t)am + 0, g_mouseMoveX);
+        WriteAt<float>(base + (uintptr_t)am + 4, g_mouseMoveY);
+    }
 }
 void __fastcall PadUpdateHook() {
     ApplyKeyOverridesToTemp();
@@ -1753,10 +1762,20 @@ std::string HandleCommand(const std::string& request) {
     if (cmd == "pad_state") return PadStateJson();
     if (cmd == "mouse_set" || cmd == "mouse_clear") {
         InstallPadHook();
-        if (cmd == "mouse_clear") { g_mouseLeftOverride = -1; g_mouseRightOverride = -1; return "{\"ok\":true,\"cleared\":true}"; }
+        if (cmd == "mouse_clear") {
+            g_mouseLeftOverride = -1; g_mouseRightOverride = -1;
+            g_mouseMoveOverride = false; g_mouseMoveX = 0.0f; g_mouseMoveY = 0.0f;
+            return "{\"ok\":true,\"cleared\":true}";
+        }
         if (args.count("left")) g_mouseLeftOverride = gi("left", 0) ? 1 : 0;
         if (args.count("right")) g_mouseRightOverride = gi("right", 0) ? 1 : 0;
-        return std::string("{\"ok\":true,\"left\":") + std::to_string(g_mouseLeftOverride) + ",\"right\":" + std::to_string(g_mouseRightOverride) + "}";
+        if (args.count("dx") || args.count("dy")) {
+            g_mouseMoveOverride = true;
+            g_mouseMoveX = gf("dx", 0.0f);
+            g_mouseMoveY = gf("dy", 0.0f);
+        }
+        return std::string("{\"ok\":true,\"left\":") + std::to_string(g_mouseLeftOverride) + ",\"right\":" + std::to_string(g_mouseRightOverride) +
+               ",\"dx\":" + JsonNum(g_mouseMoveX) + ",\"dy\":" + JsonNum(g_mouseMoveY) + ",\"move_override\":" + (g_mouseMoveOverride ? "true" : "false") + "}";
     }
     if (cmd == "pad_macro") {
         InstallPadHook();
@@ -2430,6 +2449,18 @@ std::string HandleCommand(const std::string& request) {
     if (cmd == "script_global") return ScriptGlobalJson(args);
     if (cmd == "anim_active") return AnimActiveJson(args);
     if (cmd == "camera_set") return CameraSetJson(args);
+    if (cmd == "camera_dir") {
+        uintptr_t cc = ActiveCamPtr();
+        if (!cc) return ErrJson("camera not found");
+        uintptr_t f = cc + (uintptr_t)FieldOffset("CCam", "Front", 388);
+        float fx = ReadAt<float>(f + 0), fy = ReadAt<float>(f + 4), fz = ReadAt<float>(f + 8);
+        uintptr_t so = cc + (uintptr_t)FieldOffset("CCam", "Source", 400);
+        float sx = ReadAt<float>(so + 0), sy = ReadAt<float>(so + 4), sz = ReadAt<float>(so + 8);
+        std::ostringstream o;
+        o << "{\"ok\":true,\"front\":[" << JsonNum(fx) << "," << JsonNum(fy) << "," << JsonNum(fz)
+          << "],\"source\":[" << JsonNum(sx) << "," << JsonNum(sy) << "," << JsonNum(sz) << "]}";
+        return o.str();
+    }
     if (cmd == "driveby_driver") return DriveByDriverJson(args);
     if (cmd == "driveby_task_fire") return DriveByTaskFireJson(args);
     if (cmd == "driveby_task_step") return DriveByTaskStepJson(args);
