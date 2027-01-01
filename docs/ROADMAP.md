@@ -649,3 +649,7 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - swim_travel_x0/beach: gradual teleport loads area; pad right moved 5m on beach, water transition still not found (dry at x0 y-1450..-1975 after scan; earlier arrive reading water due streaming); swim stays partial.
 - prostitute_service_stop: natural prostitute model243 found, car411 stopped 2m away via op1834+warp, passengers stayed empty/grid false; active task/last-shagged conditions pending.
 - Catalog 94 covered / 14 partial / 2 gap.
+
+## 2027-01-01 sa_modern PR #6182 merged
+- Checked GitHub Almamu/sa_modern PR #6182: state closed, merged true 2026-12-31T10:45:15Z by Almamu, head 6a161ef5e (2 commits, 31 insertions/2 deletions); guards STORE_CAR_CHAR_IS_IN script.cpp and STORE_CAR_CHAR_IS_IN_NO_SAVE script4.cpp return -1 for on-foot null vehicle; runtime equivalent guard removed script.cpp:3596 crash; wiki entry prepared in PR body (wiki push 403). sa_modern.fixes partial -> covered.
+- Catalog 95 covered / 13 partial / 2 gap.

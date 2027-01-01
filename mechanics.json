@@ -358,8 +358,9 @@
   "id": "sa_modern.fixes",
   "name": "sa_modern x64 defects found and fixed (CESAR1 null guard, etc.)",
   "category": "sa_modern",
-  "status": "partial",
-  "evidence": "PR #6182 STORE_CAR_CHAR_IS_IN nullptr guard; runtime patch evidence; build/CI validation pending"
+  "status": "covered",
+  "evidence": "GitHub PR Almamu/sa_modern#6182 (bushman74/fix/cesar1-store-car-char-is-in, head 6a161ef5e) state=closed merged=true merged_at 2026-12-31T10:45:15Z merged_by Almamu; commits 8e1d5438d (guard CPools::GetVehiclePool().GetIndex(nullptr) in STORE_CAR_CHAR_IS_IN script.cpp and NO_SAVE script4.cpp returning -1) + 6a161ef5e (PC-behaviour comments, clang-format 21.1.8, UTC journal); PR runtime check equivalent guard removed script.cpp:3596 crash and returned -1; wiki entry prepared in PR body, wiki push denied (local scratch/sa_modern_wiki dd5744e).",
+  "notes": "PR #6182 merged upstream; STORE_CAR_CHAR_IS_IN/NO_SAVE null-vehicle guards and journal verified; forced on-foot CESAR1 next hits separate SET_CAR_COORDINATES(-1) path."
  },
  {
   "id": "evidence.menus_saves",
