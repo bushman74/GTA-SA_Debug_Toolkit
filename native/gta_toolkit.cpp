@@ -2757,8 +2757,28 @@ std::string HandleCommand(const std::string& request) {
         bool valid = validFn((void*)pro, player);
         if (!valid) return "{\"ok\":true,\"valid\":false}";
         if (gi("dry_run", 0)) return "{\"ok\":true,\"valid\":true,\"dry_run\":true}";
-        void* mem = newFn((size_t)ClassSize("CTaskComplexProstituteSolicit", 64));
-        if (!mem) return ErrJson("task allocation failed");
+        uintptr_t tpSym = SymRelocated("?ms_pTaskPool@CPools@@2PEAV?$CPool@VCTask@@$$BY0KI@D@@EA");
+        if (!tpSym) tpSym = SymRelocated("CPools::ms_pTaskPool");
+        uintptr_t tp = tpSym ? ReadAt<uintptr_t>(tpSym) : 0;
+        if (!tp) return ErrJson("task pool not found");
+        uintptr_t tStorage = ReadAt<uintptr_t>(tp + 0);
+        uintptr_t tFlags = ReadAt<uintptr_t>(tp + 8);
+        int tSize = ReadAt<int>(tp + 16);
+        int tFree = ReadAt<int>(tp + 20);
+        if (!tStorage || !tFlags || tSize <= 0) return ErrJson("task pool invalid");
+        int chosen = -1;
+        for (int tries = 0; tries < tSize; tries++) {
+            int idx = (tFree + 1 + tries) % tSize;
+            if (idx < 0) idx += tSize;
+            uint8_t fl = ReadAt<uint8_t>(tFlags + (uintptr_t)idx);
+            if (fl & 0x80) { chosen = idx; break; }
+        }
+        if (chosen < 0) return ErrJson("task pool full");
+        uint8_t oldFl = ReadAt<uint8_t>(tFlags + (uintptr_t)chosen);
+        uint8_t newFl = (uint8_t)(((oldFl & 0x7F) + 1) & 0x7F);
+        WriteAt<uint8_t>(tFlags + (uintptr_t)chosen, newFl);
+        WriteAt<int>(tp + 20, chosen);
+        void* mem = (void*)(tStorage + (uintptr_t)chosen * (uintptr_t)ClassSize("CTaskPool", 168));
         ctorFn(mem, player);
         int aiOff = FieldOffset("CPed", "m_pPedIntelligence", 1392);
         uintptr_t ai = ReadAt<uintptr_t>(pro + (uintptr_t)aiOff);
@@ -2799,10 +2819,12 @@ std::string HandleCommand(const std::string& request) {
         bool isCarDrive = vtCheck("??_7CTaskSimpleCarDrive@@6B@");
         bool isSetDriver = vtCheck("??_7CTaskSimpleCarSetPedInAsDriver@@6B@");
         bool isWanderPro = vtCheck("??_7CTaskComplexWanderProstitute@@6B@");
+        bool isSolicit = vtCheck("??_7CTaskComplexProstituteSolicit@@6B@");
         std::ostringstream o;
         o << "{\"ok\":true,\"ped\":\"0x" << std::hex << (unsigned long long)ped << "\",\"task\":\"0x" << (unsigned long long)(uintptr_t)task
           << "\",\"vtable\":\"0x" << vt << std::dec << "\",\"is_car_drive\":" << (isCarDrive ? "true" : "false")
-          << ",\"is_set_driver\":" << (isSetDriver ? "true" : "false") << ",\"is_wander_prostitute\":" << (isWanderPro ? "true" : "false") << "}";
+          << ",\"is_set_driver\":" << (isSetDriver ? "true" : "false") << ",\"is_wander_prostitute\":" << (isWanderPro ? "true" : "false")
+          << ",\"is_prostitute_solicit\":" << (isSolicit ? "true" : "false") << "}";
         return o.str();
     }
     if (cmd == "ped_wander") {

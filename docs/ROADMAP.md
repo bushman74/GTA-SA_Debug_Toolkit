@@ -670,3 +670,11 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - gfsex_full_start active g1304=40/g1308=1/g130C=1; gfdate start inactive (gfagnt only); cutscene_truth2_start launches mission47 truth2 after skipping cutscene.
 - valet_start_probe active valet_l; side_pimp_start big '0 N3 10 CBODOK YDA4HS!'; crouch_stealth_walk2 duck true/false moved; ui DNC counter 0->9; arcade script_goto returns PC to62.
 - Catalog unchanged 96 covered / 12 partial / 2 gap.
+
+## 2027-01-01 batches 59-64 (fresh new task names only)
+- Native prostitute_solicit fix: task object now allocated from CPools::ms_pTaskPool (slot 168) instead of global operator new, matching CTask::operator delete and preventing task-pool corruption/crash seen in batch60.
+- phone.prostitutes partial -> covered: ConversationYes DPadRight on STAND_STILL spawned TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, passenger 4609 entered car; teleported car to safe LS airport ground (1600,-2400,z23.27, passenger preserved), after 4s stopped PROS_02 message shown, money 50000->49998 (-2), PROSTITUTE_BUDGET stat33 0->2, health 100.
+- activities.casino: high-skill blackjack (stat35=1000) resolved hand via lmb/lshift/lmb/space: money49999->50002 (+3), stat35 1000->1002, locals 0x21=2, globals 8FA0=2/8FA8=-1/8FB0=1; roulette table model1896 found (1) in casino interior; roulette/OTB settlement still pending.
+- activities.asset_missions: natural QUARRY asset pickup CurrentValue accrued to16-17 (rate2000/day), collecting at exact pickup coords gave money 0->16/17 and reset CurrentValue to0 (gate CurrentValue>=10 verified); 97/11/2 catalog.
+- player.swim: water points located at (2700,-2300,z-0.24) and (3000,-2200,z-1.85) swim true with dry points (2300,-2300,z13.55)/(2800,-2000,z13.55); natural wet->dry exit still pending.
+- arcade: start_brain model2872 still reports PC62/$0B10=-1 after Triangle despite $0664=0/$0618=0; remains partial.
