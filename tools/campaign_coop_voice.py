@@ -143,7 +143,7 @@ def main():
     partner_dir = Path(os.environ.get("GTA_TOOLKIT_COOP_PARTNER_DIR", str(root / "test_game_x64_v050_b")))
     injector = Path(os.environ.get("GTA_TOOLKIT_COOP_INJECTOR", str(root / "repos" / "sa_coop" / "dist" / "SA-COOP" / "SA-COOP-x64.exe")))
     coop_dll_name = os.environ.get("GTA_TOOLKIT_COOP_TEST_DLL_NAME", "coop64_test.dll")
-    sa_ini = Path(os.environ.get("GTA_TOOLKIT_SA_INI", Path.home() / "Documents" / "GTA San Andreas User Files" / "sa.ini"))
+    sa_ini = Path(os.environ.get("GTA_TOOLKIT_SA_INI", str(root / "ud_v050_host" / "GTA San Andreas User Files" / "sa.ini")))
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_RUNTIME / "coop_voice.json"
     res = {"lane": "coop_voice", "ok": False, "checks": {}, "steps": {}}
     stamp = time.strftime("%Y%m%d_%H%M%S")

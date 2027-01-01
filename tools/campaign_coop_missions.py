@@ -25,7 +25,7 @@ ROOT = Path(os.environ.get("GTA_TOOLKIT_WORKSPACE", str(Path(__file__).resolve()
 HOST_DIR = Path(os.environ.get("GTA_TOOLKIT_COOP_HOST_DIR", str(ROOT / "test_game_x64_v050")))
 PARTNER_DIR = Path(os.environ.get("GTA_TOOLKIT_COOP_PARTNER_DIR", str(ROOT / "test_game_x64_v050_b")))
 INJECTOR = Path(os.environ.get("GTA_TOOLKIT_COOP_INJECTOR", str(ROOT / "repos" / "sa_coop" / "dist" / "SA-COOP" / "SA-COOP-x64.exe")))
-SA_INI = Path(os.environ.get("GTA_TOOLKIT_SA_INI", Path.home() / "Documents" / "GTA San Andreas User Files" / "sa.ini"))
+SA_INI = Path(os.environ.get("GTA_TOOLKIT_SA_INI", str(ROOT / "ud_v050_host" / "GTA San Andreas User Files" / "sa.ini")))
 RUNTIME = Path(os.environ.get("GTA_TOOLKIT_RUNTIME", str(Path(__file__).resolve().parent.parent / "runtime")))
 
 

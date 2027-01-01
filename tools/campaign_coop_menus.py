@@ -1,9 +1,9 @@
 import sys,os,re,time,json,subprocess,traceback
 from pathlib import Path
-root=Path(os.environ.get('GTA_TOOLKIT_WORKSPACE', r'D:\Temp\GTA_SA_Experiments')); game=Path(os.environ.get('GTA_TOOLKIT_COOP_GAME_DIR', str(root/'test_game_x64_v050')))
+root=Path(os.environ.get('GTA_TOOLKIT_WORKSPACE', str(Path(__file__).resolve().parents[2]))); game=Path(os.environ.get('GTA_TOOLKIT_COOP_GAME_DIR', str(root/'test_game_x64_v050')))
 injector=Path(os.environ.get('GTA_TOOLKIT_COOP_INJECTOR', str(root/'repos'/'sa_coop'/'dist'/'SA-COOP'/'SA-COOP-x64.exe')))
 coop_dll=Path(os.environ.get('GTA_TOOLKIT_COOP_TEST_DLL', str(game/'coop64_test.dll'))); out=Path(sys.argv[1]) if len(sys.argv)>1 else Path(os.environ.get('GTA_TOOLKIT_RUNTIME', str(root/'gta_toolkit'/'runtime')))/'coop_menus.json'
-sa_ini=Path(os.environ.get('GTA_TOOLKIT_SA_INI', Path.home()/'Documents'/'GTA San Andreas User Files'/'sa.ini'))
+sa_ini=Path(os.environ.get('GTA_TOOLKIT_SA_INI', str(root/'ud_v050_host'/'GTA San Andreas User Files'/'sa.ini')))
 sa_bak=None
 if sa_ini.exists():
  sa_bak=sa_ini.read_text(encoding='utf-8'); tt=sa_bak
