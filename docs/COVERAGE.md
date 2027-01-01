@@ -173,3 +173,4 @@ Fresh mechanics inventory, gaps and the successor batch live in [docs/ROADMAP.md
 | Batches 40-42 2027-01-01 | [x/partial] | special_truck covered (Packer lift/no bounce, trampoline non-reproducible); truck completion goto verified +1000/stat161/162; arcade brain start BUSY->cleared; dskool mapping/pass branch; kickstart $8110 advance; catalog 89/19/2. |
 | Batches 43-47 2027-01-01 | [x/partial] | stats covered (float/int roundtrip+body_state); cranes covered (4 player cranes + absent crusher handler audit); driving/bike school pass reward branches; arcade slot -7/local0; truck completion; catalog 91/17/2. |
 | Batch 48 2027-01-01 | [x] | bicycles_stunts covered (wheelie/stoppie/2wheel record stats 6s/55.5/66.5/77.5); stats.cheats covered (all 92 slots + side effects); catalog 93/15/2. |
+| Batches 49-52 2027-01-01 | [x/partial] | vehicle_schools covered (4 pass branches + first lessons + fail branch); boat/flying reward; quarry completion +5000; catalog 94/14/2. |

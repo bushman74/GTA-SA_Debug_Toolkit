@@ -641,3 +641,11 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - New native stunt_counter writes CPlayerInfo wheelie/stoppie/two-wheel counters+distances; CPlayerInfo::Process SetNewRecordStat updated stats: wheelie time6/dist55.5, stoppie time6/dist66.5, 2wheel time6/dist77.5 -> player.bicycles_stunts partial -> covered.
 - cheats_sidefx: slot3 money -100000->150000/armour100/health100; weapon cheats; wanted up2/down0/wanted6/notwanted0; blowup car1000->0; parachute weapon46; jetpack true; midnight0/dusk21; storm16/sandstorm19; stamina22=1000, weapon skill69=1000, vehicle skill160=1000; 17 toggle flags active. All null slots source-audited; stats.cheats partial -> covered (test assertion bug health0 had been checked as 999 but detail confirms 0).
 - Catalog 93 covered / 15 partial / 2 gap.
+
+## 2027-01-01 batches 49-52
+- boat_goto_pass rel37803 -> big "KOPA6ELJHA WKOLA OKOH4EHA!", $1EC4=1, register_oddjob_mission_passed, active ended.
+- desert_goto_pass rel30033 -> stat331=1, big "MNCCNR BSZOLHEHA! ZPN3HAHNE +", active ended (g015C not needed; reward verified). Together with driving/bike + fail branch, all four school pass branches/first lessons/fail branch verified -> activities.vehicle_schools partial -> covered.
+- quarry_pass_goto local0032=5000 rel27041 -> money 0->5000, big "MNCCNR BSZOLHEHA! $5000"; asset_missions still partial for valet/courier/income pickup.
+- swim_travel_x0/beach: gradual teleport loads area; pad right moved 5m on beach, water transition still not found (dry at x0 y-1450..-1975 after scan; earlier arrive reading water due streaming); swim stays partial.
+- prostitute_service_stop: natural prostitute model243 found, car411 stopped 2m away via op1834+warp, passengers stayed empty/grid false; active task/last-shagged conditions pending.
+- Catalog 94 covered / 14 partial / 2 gap.

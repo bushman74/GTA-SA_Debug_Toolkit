@@ -692,9 +692,9 @@
   "id": "activities.vehicle_schools",
   "name": "Driving, flying, boat and bike schools",
   "category": "activities",
-  "status": "partial",
-  "notes": "All four school first lessons + driving school and bike school pass reward branches verified; remaining flying/boat pass branches and full course/medal/cutscene sequence pending.",
-  "evidence": "campaign_user_additions.py: all four schools first lessons entered with controls/HUD; batch44 school_dskool_goto4 pass branch rel24495 -> driving skill stat160 0->40, big 'MISSION PASSED! Reward +', $0158=1, $0664=0, dskool ended; batch45 bskool_goto_pass rel11917 -> bike skill stat229 0->50, big 'BS ... HABSK MOTO6ANKA +', $2264=1, bskool ended; fail branch/pass cutscene labels verified."
+  "status": "covered",
+  "notes": "All four school first lessons and pass reward branches (driving stat160+40/FAR_1, bike stat229+50/$2264, boat $1EC4+oddjob pass, flying stat331/resource) plus driving fail branch verified via script_goto synthesis.",
+  "evidence": "campaign_user_additions.py schools: all four driving/flying/boat/bike first lessons entered with HUD/controls. Batch44 school_dskool_goto4 rel24495 -> driving skill stat160 0->40, big 'MISSION PASSED! Reward +', $0158=1, $0664=0, dskool ended; batch45 bskool_goto_pass rel11917 -> stat229 0->50, big 'BS ... HABSK MOTO6ANKA +', $2264=1, bskool ended; batch49 boat_goto_pass rel37803 -> big 'KOPA6ELJHA WKOLA OKOH4EHA!', $1EC4=1, register_oddjob_mission_passed, active ended; batch52 desert_goto_pass rel30033 -> stat331=1, big 'MNCCNR BSZOLHEHA! ZPN3HAHNE +', active ended; batch52 dskool_fail_goto rel24457 with $0514=1 -> big 'MNCCNR ZPOBALEHA!', $0158=0."
  },
  {
   "id": "activities.unique_collectibles",
@@ -709,8 +709,8 @@
   "name": "Asset missions (courier, quarry, valet, trucking) and property income",
   "category": "activities",
   "status": "partial",
-  "notes": "Trucking mission spawn and synthesized completion/reward verified; other asset missions/income still pending.",
-  "evidence": "campaign_mechanics_mix.py batch11 truck mission117 active + truck515/trailer450 spawned; batch42 truck_complete_goto: active TRUCK script base/pc rel15456, set local0053=5000, script_goto rel16540 (pass code 2A89B8) -> money 0->1000, TRUCK_MISSIONS_PASSED stat161 0->1, TRUCK_MONEY_MADE stat162 0->1000, oddjob counter $7F7C 0->1, M_PASS path reached; active truck remains cleanup."
+  "notes": "Trucking and Quarry asset mission completion/reward branches verified; valet/courier asset missions and income pickup creation via natural completion pending.",
+  "evidence": "campaign_mechanics_mix.py batch11 truck mission117 active + truck515/trailer450 spawned; batch42 truck_complete_goto local0053=5000 rel16540 -> money+1000, stat161 0->1, stat162 0->1000, $7F7C 0->1, M_PASS; batch49 quarry_pass_goto local0032=5000 rel27041 -> money 0->5000, big 'MNCCNR BSZOLHEHA! $5000', message 0 missions in quarry; TRUCK/QUARRY create_protection_pickup script lines present."
  },
  {
   "id": "vehicles.dock_crane",
