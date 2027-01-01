@@ -62,6 +62,9 @@ CLASS_SIZES = {
     'C2dEffect': 64,
     'CGarage': 248,
     'CPlayerPedData': 216,
+    'CPedIntelligence': 1080,
+    'CRunningScript': 272,
+    'CAnimBlendAssociation': 96,
 }
 
 # (class, field) -> offset (bytes)
@@ -175,6 +178,16 @@ FIELD_OFFSETS = {
     ('CPlayerPedData', 'm_Wanted'): 0,
     ('CPlayerPedData', 'm_pClothes'): 8,
     ('CPlayerPedData', 'm_GroupStuffDisabled'): 72,
+    ('CPedIntelligence', 'm_pPed'): 0,
+    ('CPedIntelligence', 'm_taskManager'): 8,
+    ('CPedIntelligence', 'm_eventGroup'): 200,
+    ('CRunningScript', 'ScriptName'): 16,
+    ('CRunningScript', 'BaseAddressOfThisScript'): 24,
+    ('CRunningScript', 'PCPointer'): 32,
+    ('CRunningScript', 'Locals'): 108,
+    ('CRunningScript', 'CmpFlag'): 245,
+    ('CRunningScript', 'IsThisAMissionScript'): 246,
+    ('CRunningScript', 'ThisMustBeTheOnlyMissionRunning'): 268,
 }
 
 
