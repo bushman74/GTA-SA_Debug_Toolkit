@@ -9790,6 +9790,21 @@ def run(task, tool, checks):
         scr=tool.active_scripts().get("scripts") or []; flow=next((s for s in scr if str(s.get("name","")).lower()=="flow"),None); openup=next((s for s in scr if str(s.get("name","")).lower()=="openup"),None)
         res={"flow":flow,"openup":openup,"g":{hex(k):(tool.script_global(k) or {}).get("int") for k in (0x0664,0x0618,0x1D28)}}
         check(checks,"mission_flow_openup_state16",bool(flow and openup),res)
+    elif task == "arcade_runtime_fields_probe":
+        tool.undisturbed(); time.sleep(.1); tool.enter_interior(index=254); time.sleep(.5); tool.teleport(-19.0,-91.6,1003.2,18); time.sleep(.4)
+        bl=tool.brain_list() or {}; matches=[b for b in (bl.get("brains") or []) if "arcade" in (str(b.get("script",""))+str(b.get("brain_name",""))).lower()]; res={"matches":len(matches)}
+        if matches:
+            b=matches[0]; model=int(b.get("ped_model") or 2872)
+            try: tool.load_streamed_script(index=b.get("streamed_index")); time.sleep(.15)
+            except Exception: pass
+            p=tool.state().get("player") or {}; x,y,z=float(p.get("x",-19)),float(p.get("y",-91.6)),float(p.get("z",1003.2))
+            res["brain"]=tool.start_brain(index=b.get("index"),model=model,x=x+2.2,y=y,z=z); time.sleep(.8)
+            ac=[s for s in (tool.active_scripts().get("scripts") or []) if "arcade" in str(s.get("name","")).lower()]
+            res["active"]=ac
+            res["infos"]=[tool.script_ptr_info(s.get("ptr")) for s in ac]
+            res["head"]=(tool.active_scripts().get("scripts") or [])[:3]
+            time.sleep(.8); res["infos2"]=[tool.script_ptr_info(s.get("ptr")) for s in ac]
+        check(checks,"arcade_runtime_fields_probe",bool(matches and res.get("infos")),res)
     else:
         raise ValueError("unknown task " + task)
 

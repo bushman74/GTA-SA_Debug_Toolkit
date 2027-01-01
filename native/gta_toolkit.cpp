@@ -3535,9 +3535,15 @@ std::string HandleCommand(const std::string& request) {
         uintptr_t base = ReadAt<uintptr_t>(target + (uintptr_t)offBase);
         uintptr_t pc = ReadAt<uintptr_t>(target + (uintptr_t)offPC);
         std::ostringstream o;
+        int offActive = FieldOffset("CRunningScript", "bActive", 244);
+        int offActTime = FieldOffset("CRunningScript", "ActivateTime", 252);
+        int offBrain = FieldOffset("CRunningScript", "ScriptBrainType", 249);
         o << "{\"ok\":true,\"in_active\":" << (found >= 0 ? "true" : "false") << ",\"active_index\":" << found
           << ",\"name\":\"" << JsonEscape(name) << "\",\"mission\":" << (int)ReadAt<uint8_t>(target + offIS)
           << ",\"streamed\":" << (int)ReadAt<uint8_t>(target + offSS)
+          << ",\"bActive\":" << (int)ReadAt<uint8_t>(target + (uintptr_t)offActive)
+          << ",\"activate_time\":" << (long long)ReadAt<uint32_t>(target + (uintptr_t)offActTime)
+          << ",\"brain_type\":" << (int)ReadAt<int8_t>(target + (uintptr_t)offBrain)
           << ",\"base\":\"0x" << std::hex << (unsigned long long)base << "\""
           << ",\"pc\":\"0x" << (unsigned long long)pc << std::dec << "\""
           << ",\"rel\":" << (base && pc >= base ? (long long)(pc - base) : -1) << "}";
