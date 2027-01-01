@@ -4368,6 +4368,23 @@ std::string HandleCommand(const std::string& request) {
         EnsureForegroundFlag();
         return std::string("{\"ok\":true,\"keep_foreground\":") + (g_keepForeground ? "true" : "false") + "}";
     }
+    if (cmd == "vehicle_alarm") {
+        int h = gi("handle", -1);
+        uintptr_t poolSym = SymRelocated("?ms_pVehiclePool@CPools@@2PEAV?$CPool@VCVehicle@@$$BY0MEA@D@@EA");
+        if (!poolSym) poolSym = SymRelocated("CPools::ms_pVehiclePool");
+        uintptr_t pool = poolSym ? ReadAt<uintptr_t>(poolSym) : 0;
+        if (!pool || h < 0) return ErrJson("vehicle pool unavailable");
+        uintptr_t objects = ReadAt<uintptr_t>(pool + 0);
+        uintptr_t fmap = ReadAt<uintptr_t>(pool + 8);
+        int32_t size = ReadAt<int32_t>(pool + 16);
+        int slot = h >> 8, ref = h & 0xFF;
+        if (!objects || !fmap || slot < 0 || slot >= size || ReadAt<uint8_t>(fmap + (uintptr_t)slot) != (uint8_t)ref)
+            return ErrJson("vehicle handle not found");
+        uintptr_t v = objects + (uintptr_t)slot * (uintptr_t)ClassSize("CPlane", 3136);
+        uintptr_t a = v + (uintptr_t)FieldOffset("CVehicle", "CarAlarmState", 1428);
+        if (args.count("state")) WriteAt<uint16_t>(a, (uint16_t)gi("state", 0));
+        return std::string("{\"ok\":true,\"alarm\":") + std::to_string((int)ReadAt<uint16_t>(a)) + "}";
+    }
     if (cmd == "window_pos") {
         if (!g_gameHwnd || !IsWindow(g_gameHwnd)) return ErrJson("game window not found");
         int x = gi("x", 0), y = gi("y", 0);

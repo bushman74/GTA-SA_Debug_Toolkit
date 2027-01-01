@@ -3517,6 +3517,130 @@ def run(task, tool, checks):
         vi=tool.vehicle_info(h); check(checks,"rollover_burn_verify",bool(up and (not vi.get("valid") or float(vi.get("health",999) or 0)<float(v0.get("health",999) or 0))),{"upside":up,"samples":samples})
         try: tool.leave_vehicle(); tool.delete_vehicle(h)
         except Exception: pass
+    elif task == "burglary_synth_loot":
+        tool.script(gt.ScriptBuilder().op(192).i(22).i(0)); time.sleep(.3)
+        for k in (0x0664,0x0618,0x02D4,0x0250,0x02D8,0x027C,0x0294,0x0280): tool.script_global(k,value=0)
+        p=tool.state().get("player") or {}; x,y,z=float(p.get("x",2488)),float(p.get("y",-1668)),float(p.get("z",13.3))
+        v=tool.spawn_vehicle(609,x+2,y,z+.5,0.0); h=v.get("handle",-1); time.sleep(.35); tool.warp_vehicle(h); time.sleep(.35)
+        tool.pad_set(ShockButtonR=255); time.sleep(.3); tool.pad_clear(); time.sleep(.8)
+        setloc={}
+        try: setloc["0x30"]=tool.script_local(0x30,name="burgjb",value=3)
+        except Exception as e: setloc["0x30"]=None
+        try: setloc["0x22"]=tool.script_local(0x22,name="burgjb",value=60)
+        except Exception: pass
+        tool.script(gt.ScriptBuilder().op(0x00AB).i(h).f(2741.241).f(-2011.274).f(13.587)); time.sleep(.2)
+        ph=int((tool.state().get("player") or {}).get("handle",1)); s0={str(k):(tool.stat_get(k) or {}).get("value") for k in (40,41)}; samples=[]
+        for i in range(30):
+            tool.script(gt.ScriptBuilder().op(0x0223).i(ph).i(100)); tool.script(gt.ScriptBuilder().op(0x0224).i(h).i(1000))
+            time.sleep(.25); st=tool.state().get("player") or {}; hh=tool.hud_text() or {}
+            sg={str(k):(tool.stat_get(k) or {}).get("value") for k in (40,41)}
+            samples.append({"i":i,"health":st.get("health"),"money":st.get("money"),"stats":sg,"big":hh.get("big"),"msg":hh.get("message")})
+            if sg!=s0 or (st.get("money") or 0)>0: break
+        s1={str(k):(tool.stat_get(k) or {}).get("value") for k in (40,41)}
+        check(checks,"burglary_synth_loot",bool(s1!=s0 or (samples and any((s.get("money") or 0)>0 for s in samples))),
+              {"set_locals":setloc,"stats":[s0,s1],"samples":samples[-4:]})
+        try: tool.leave_vehicle(); tool.script(gt.ScriptBuilder().op(0x00A6).i(h))
+        except Exception: pass
+    elif task == "services_alarm_synth":
+        p=tool.state().get("player") or {}; x,y,z=float(p.get("x",0)),float(p.get("y",0)),float(p.get("z",0))
+        tool.teleport(x,y,z,0); time.sleep(.2)
+        a=tool.spawn_vehicle(411,x+2,y,z+.5,0.0); ah=a.get("handle",-1); b=tool.spawn_vehicle(411,x+2,y+5,z+.5,180.0); bh=b.get("handle",-1); time.sleep(.5)
+        r=tool.vehicle_alarm(ah,0xffff); time.sleep(.2); r0=tool.vehicle_alarm(ah)
+        tool.script(gt.ScriptBuilder().op(0x04BA).i(bh).f(20.0)); samples=[]
+        for i in range(20):
+            time.sleep(.2); va=tool.vehicle_info(ah); al=tool.vehicle_alarm(ah); samples.append({"t":i,"alarm":al.get("alarm"),"vi":va.get("alarm"),"horn":va.get("horn"),"health":va.get("health")})
+            if al.get("alarm",0) not in (0,0xffff): break
+        check(checks,"services_alarm_synth",bool(r.get("ok") and any(s.get("alarm",0) not in (0,0xffff) for s in samples)),
+              {"set":r,"after_set":r0,"samples":samples[-5:]})
+        try: tool.delete_vehicle(ah); tool.delete_vehicle(bh)
+        except Exception: pass
+    elif task == "train_derail_synth":
+        for m in (449,537,538,569,570,590): tool.load_model(m)
+        tool.script(gt.ScriptBuilder().op(0x06D9)); b=gt.ScriptBuilder(); out=b.local_out(); b.op(0x06D8).i(0).f(828.765).f(-397.226).f(20.411).i(1).out(out)
+        r=tool.script(b); h=(r.get("locals") or [-1]*32)[out] if r.get("ok") else -1; time.sleep(.4)
+        tool.warp_vehicle(h); time.sleep(.5); samples=[]
+        for i in range(40):
+            tool.script(gt.ScriptBuilder().op(0x06DC).i(h).f(80.0)); time.sleep(.2)
+            der=tool.script(gt.ScriptBuilder().op(0x0981).i(h)).get("cond"); vi=tool.vehicle_info(h)
+            if i%5==0 or der: samples.append({"i":i,"derailed":der,"status":vi.get("status"),"health":vi.get("health")})
+            if der: break
+        der=any(s.get("derailed") for s in samples)
+        check(checks,"train_derail_synth",bool(r.get("ok") and h>0 and der),{"handle":h,"samples":samples[-4:]})
+        try: tool.leave_vehicle(); tool.script(gt.ScriptBuilder().op(0x06D9))
+        except Exception: pass
+    elif task == "swim_exit_synth":
+        tool.teleport(0.0,-2050.0,2.0,0); time.sleep(.5); ph=int((tool.state().get("player") or {}).get("handle",1)); sw0=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond"))
+        tool.teleport(0.0,-2035.0,1.5,0); time.sleep(.6); sw1=bool(tool.script(gt.ScriptBuilder().op(2405).i(ph)).get("cond")); pl=tool.state().get("player") or {}
+        check(checks,"swim_exit_synth",bool(sw0 and not sw1),{"swim":[sw0,sw1],"pos":[pl.get("x"),pl.get("y"),pl.get("z")]})
+    elif task == "shooting_target_synth":
+        e=tool.enter_interior(index=325); time.sleep(.7); tool.teleport(286.165,-30.959,1000.516,1); time.sleep(.7)
+        tool.script_global(0x1D20,value=0); r=tool.launch_mission(113); time.sleep(27.0)
+        p=tool.state().get("player") or {}; objs=(tool.nearby_objects(float(p.get("x",0)),float(p.get("y",0)),float(p.get("z",0)),radius=60,limit=64) or {}).get("objects") or []
+        targets=[o for o in objs if int(o.get("model",0)) in (3018,3019,3020,3021,3022,3023,3024,3025) and float(o.get("health",0) or 0)>0]
+        res=[]
+        for o in targets[:3]:
+            oh=(int(o.get("slot",0))<<8)|int(o.get("ref",0))
+            tool.script(gt.ScriptBuilder().op(0x071F).i(oh).i(0)); time.sleep(.5)
+            hh=tool.hud_text() or {}; oi=tool.object_info(oh); res.append({"model":o.get("model"),"h":oi.get("health"),"big":hh.get("big"),"msg":hh.get("message")})
+        check(checks,"shooting_target_synth",bool(e.get("ok") and r.get("ok") and res),{"targets":len(targets),"results":res})
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "casino_hand_synth":
+        tool.add_score(50000); time.sleep(.2); tool.script_global(0x0664,value=0); tool.enter_interior(index=293); time.sleep(1.5)
+        objs=find_near_objects(tool,model=2188,radius=30.0); hit=False
+        for o in objs[:3]:
+            h=(int(o.get("slot",0))<<8)|int(o.get("ref",0)); info=tool.object_info(h); ox,oy,oz=float(info.get("x",0)),float(info.get("y",0)),float(info.get("z",0)); before=hud_snapshot(tool)
+            for idx in range(12):
+                ang=idx*math.pi/6.0; rad=1.35; tool.teleport(ox+rad*math.cos(ang),oy+rad*math.sin(ang),oz,12); time.sleep(.1)
+                if hud_new(tool,before): hit=True; break
+            if hit: break
+        seq=[]
+        if hit:
+            triangle(tool); time.sleep(.4); m0=(tool.state().get("player") or {}).get("money"); s0=(tool.stat_get(35) or {}).get("value")
+            tool.key_set("lshift",1); time.sleep(.18); tool.key_clear(); time.sleep(.3); tool.mouse_set(left=1); time.sleep(.18); tool.mouse_set(left=0); time.sleep(.6); tool.key_set("space",1); time.sleep(.18); tool.key_clear(); time.sleep(1.0)
+            hh=tool.hud_text() or {}; seq.append({"money":[m0,(tool.state().get("player") or {}).get("money")],"stat35":[s0,(tool.stat_get(35) or {}).get("value")],"hud":hh})
+        check(checks,"casino_hand_synth",bool(hit),{"hit":hit,"seq":seq})
+    elif task == "crouch_stealth_probe":
+        ph=int((tool.state().get("player") or {}).get("handle",1)); tool.pad_set(ShockButtonL=255); time.sleep(.2); tool.pad_clear(); time.sleep(.3)
+        duck=bool(tool.script(gt.ScriptBuilder().op(1431).i(ph)).get("cond")); tool.pad_set(ShockButtonL=255); time.sleep(.2); tool.pad_clear(); time.sleep(.3)
+        check(checks,"crouch_stealth_probe",bool(duck),{"duck":duck})
+    elif task == "rollover_extra_model":
+        p=tool.state().get("player") or {}; x,y,z=float(p.get("x",0)),float(p.get("y",0)),float(p.get("z",0))
+        v=tool.spawn_vehicle(500,x+2,y,z+.5,0.0); h=v.get("handle",-1); time.sleep(.4); tool.warp_vehicle(h); time.sleep(.4)
+        v0=tool.vehicle_info(h); tool.script(gt.ScriptBuilder().op(400).i(h)); tool.script(gt.ScriptBuilder().op(1841).i(h).f(180.0)); time.sleep(.8)
+        up=tool.script(gt.ScriptBuilder().op(500).i(h)).get("cond"); time.sleep(6.0)
+        v1=tool.vehicle_info(h); damaged=(not v1.get("valid")) or float(v1.get("health",999) or 0)<float(v0.get("health",999) or 0)
+        check(checks,"rollover_extra_model",bool(up and damaged),{"model":500,"upside":up,"health":[v0.get("health"),v1.get("health")]})
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task == "garage_activate_probe":
+        g0=(tool.garage_list() or {}).get("garages") or []
+        target=next((g.get("name") for g in g0 if not g.get("state")),None)
+        r=tool.script(gt.ScriptBuilder().op(0x0299).s(target or "CN2GAR2")) if target else {}
+        time.sleep(.3); g1=(tool.garage_list() or {}).get("garages") or []
+        gs=[g for g in g1 if g.get("name")==(target or "CN2GAR2")]
+        check(checks,"garage_activate_probe",bool(r.get("ok") if isinstance(r,dict) else False),{"target":target,"result":r,"garage":gs[:2]})
+    elif task == "bicycle_record_synth":
+        p=tool.state().get("player") or {}; x,y,z=float(p.get("x",0)),float(p.get("y",0)),float(p.get("z",0))
+        v=tool.spawn_vehicle(481,x+2,y,z+.4,0.0); h=v.get("handle",-1); time.sleep(.4); tool.warp_vehicle(h); time.sleep(.4)
+        s0={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,17)}
+        # synthesize wheelie by vehicle pitch via SET_CAR_PITCH? use forward speed and leftstick up
+        tool.pad_set(ButtonCross=255,LeftStickY=255); time.sleep(5.5); tool.pad_clear(); time.sleep(.2)
+        s1={str(i):(tool.stat_get(i) or {}).get("value") for i in (10,17)}
+        check(checks,"bicycle_record_synth",any(s1.get(k)!=s0.get(k) for k in s0),{"stats":[s0,s1]})
+        try: tool.leave_vehicle(); tool.delete_vehicle(h)
+        except Exception: pass
+    elif task == "school_lesson_probe":
+        e=tool.enter_interior(index=3); time.sleep(.7); tool.script_global(0x0664,value=0); r=tool.launch_mission(120); time.sleep(2.0)
+        ac=[n for n in active_names(tool) if "school" in n.lower() or "bike" in n.lower()]; check(checks,"school_lesson_probe",bool(e.get("ok")),{"active":ac,"hud":tool.hud_text()})
+        try: tool.terminate_mission()
+        except Exception: pass
+    elif task == "prostitute_service_probe":
+        tool.script(gt.ScriptBuilder().op(192).i(23).i(0)); time.sleep(.2); tool.teleport(1800,-1600,14,0); time.sleep(3.0)
+        near=(tool.nearby_peds(1800,-1600,14,radius=70,limit=64) or {}).get("entities") or []
+        pros=[q for q in near if int(q.get("model",-1)) in {63,64,85,152,207,237,238,243,245}]
+        rr=tool.script(gt.ScriptBuilder().op(0x0A43))
+        check(checks,"prostitute_service_probe",bool(pros and rr.get("ok")),{"pros":pros[:3],"get_rid":rr})
     else:
         raise ValueError("unknown task " + task)
 

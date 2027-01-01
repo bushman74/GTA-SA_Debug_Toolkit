@@ -903,6 +903,11 @@ class Tool:
     def vehicle_extra(self, handle: int) -> dict:
         return self.c.request("vehicle_extra", handle=handle)
 
+    def vehicle_alarm(self, handle: int, state: int | None = None) -> dict:
+        kw = {"handle": handle}
+        if state is not None: kw["state"] = state
+        return self.c.request("vehicle_alarm", **kw)
+
     def window_rect(self) -> dict:
         return self.c.request("window_rect")
 

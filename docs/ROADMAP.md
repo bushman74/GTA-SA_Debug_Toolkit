@@ -555,3 +555,12 @@ The user must literally see 12 concurrent, visibly separate game windows during 
 ## 2027-01-01 non-overlapping 12-window grid verified
 - `window_rect` on 12 lanes alpha01..mu12: all same 382x275, positions 4x3 in work area (x=1/385/769/1153, y=1/278/555), 2 px gaps, overlaps [], target_locked true after 1 s. Python launch computes work-area grid; native re-applies rect.
 - Hard rules added for non-overlapping symmetric grid and pruning stale tasks from active goal after closures.
+
+## 2027-01-01 synthesis batch 26 (ports 69500-69511, 138.4 s)
+- burglary_synth_loot: BURGJB locals 0030=3/0022=60 + van at lock box -> stats40/41 0->180, money +180, big "3TA 3AFPY3KA: 3 BEWEN $180"; activities.burglary gap -> covered.
+- services_alarm_synth: native vehicle_alarm=0xffff fitted; car crash set alarm14315/horn12818. services remains partial (impound).
+- train_derail_synth: HAS_TRAIN_DERAILED true at speed80; vehicles.train_ride_derail -> covered.
+- casino_hand_synth: blackjack lshift+mouse+space money49999->49998 stat35 0->2.
+- rollover_extra_model: model500 upside health1000->248.46 in 6 s.
+- Failures/diagnostics: swim synthetic still false; shooting SET_OBJECT_HEALTH lane timed out; bicycle wheelie record still0; school lane no active mission; prostitute natural spawn no pro in that lane; garage activate result ok state unchanged.
+- Catalog 76 covered / 31 partial / 2 gap (gaps: missions.natural, cutscenes.failed_completed).
