@@ -735,3 +735,6 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 
 ## 2027-01-01 batch 89
 - GF_DATE with spawned girlfriend ped (model190 pedtype5) as local0 active PC rel138 locals1=3/2=6/3=10551810 with date dialogue; forcing local1 2/4/5 changed dialogue message. Asset VALET pass previously verified; nitro new entry covered (total111, 98 covered/11 partial/2 gap).
+
+## 2027-01-01 batch 90
+- GF_DATE with spawned girlfriend models 190/191 active at PC rel138, date dialogue evolving; local2 6->7 then script terminated normally with girlfriend stats252-257 still0; roulette rel0x12 locals1=1 still terminates/replaced by pool. Catalog unchanged 98 covered / 11 partial / 2 gap.
