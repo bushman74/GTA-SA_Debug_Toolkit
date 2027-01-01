@@ -678,3 +678,10 @@ When a test needs characters (player/NPCs) to be undisturbed, make them never wa
 - activities.asset_missions: natural QUARRY asset pickup CurrentValue accrued to16-17 (rate2000/day), collecting at exact pickup coords gave money 0->16/17 and reset CurrentValue to0 (gate CurrentValue>=10 verified); 97/11/2 catalog.
 - player.swim: water points located at (2700,-2300,z-0.24) and (3000,-2200,z-1.85) swim true with dry points (2300,-2300,z13.55)/(2800,-2000,z13.55); natural wet->dry exit still pending.
 - arcade: start_brain model2872 still reports PC62/$0B10=-1 after Triangle despite $0664=0/$0618=0; remains partial.
+
+## 2027-01-01 batches 65-67
+- phone.prostitutes full cycle: money charge 2/s, 15s shag + 3s end, full service total 50000->49972 (-28) and passenger exited; DPadLeft refusal leaves passenger empty/money unchanged; already covered, extra evidence recorded.
+- asset_missions: natural TRUCK asset pickup collected money0->16; QUARRY pickup repeat collections 0->16->32 (value resets to0 each state0 slot); valet script active valet_l help BSHOCLNBOCTJ/YLY4WEHO globals $1D6C/$1D7C/$1D80/$1D84=1.
+- casino: roulette table1896 prompt `NFPATJ B KOLECO VOPTYHS / MAKC BAFEP $100`; lshift/lmb/space round money50000->49988; post-round help `ZPO6EL ZOBSCNTJ CTABKY / lmb / lshift / return`; blackjack high-skill payout already verified.
+- swim: player TASK_SWIM_TO_COORD uses pad control (source TaskPlayer.cpp ProcessControlInput); LeftStickY=-255 moves along camera heading at ~3.6m/s to x2918; dry shore 10m north at (2700,-2250); camera_set front override did not rotate movement -> natural exit still pending.
+- UI counter live updates re-verified (2/5/8 etc); catalog 97 covered / 11 partial / 2 gap.

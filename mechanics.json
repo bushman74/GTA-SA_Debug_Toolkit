@@ -64,7 +64,7 @@
   "name": "Swimming and diving",
   "category": "player",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 56-64: gradual travel to (0,-1850) gives is_char_swimming=true; water points found around LS coast at (2700,-2300,z-0.24) and (3000,-2200,z-1.85) swim true while (2300,-2300,z13.55)/(2800,-2000,z13.55) dry; TASK_SWIM_TO_COORD (0,-1600) currently moves only x/slightly; pad Cross moved x+5.15; natural wet-to-dry exit pending.",
+  "evidence": "campaign_mechanics_mix.py batches 56-67: water points around LS coast (2700,-2300,z0.38)/(2700,-2260,z-2.69)/(3000,-2200) swim true; dry points (2700,-2250,z13.55) 10m north and (2300,-2300,z13.55); TASK_SWIM_TO_COORD ignores target for player (source ProcessControlInput pad-only); pad LeftStickY=-255 swims at ~3.6m/s along +x from (2700,-2260) to (2918,-2290); camera front override via camera_set did not rotate movement; natural exit still pending.",
   "notes": "Swimming flag/wet state verified; natural exit/movement control still unresolved."
  },
  {
@@ -242,7 +242,7 @@
   "name": "Casino blackjack, roulette, slots, OTB betting and wheel games",
   "category": "activities",
   "status": "partial",
-  "evidence": "campaign_mechanics_mix.py batches 1-64: blackjack/roulette/slot/OTB scripts and prompts active; slot bet local0x0E=100 spent money50000->49900/stat35+100; roulette lshift bets spent 50000->49976; blackjack controls help lmb/lshift/return, high-skill (stat35=1000) click+lshift+click+space resolved hand money49999->50002 (+3), stat35 1000->1002, locals 0x21=2, globals 0x8FA0=2/0x8FA8=-1/0x8FB0=1; roulette table model1896 found in casino interior. Payout branches for roulette/OTB and full slot payout settlement still pending.",
+  "evidence": "campaign_mechanics_mix.py batches 1-67: slot local0x0E bet100 spent money50000->49900/stat35+100; roulette table1896 prompt NFPATJ B KOLECO VOPTYHS/max $100; roulette lshift/lmb/space round money50000->49988 with post-round help ZPO6EL ZOBSCNTJ CTABKY/lmb/lshift/return; high-skill blackjack (stat35=1000) click+lshift+click+space resolved hand money49999->50002 (+3), stat35 1000->1002, locals0x21=2, globals8FA0=2/8FA8=-1/8FB0=1; roulette/OTB settlement still pending.",
   "notes": "Blackjack outcome/payout and table skill gate verified; roulette table/bets and slot charges verified; roulette/OTB settlement remains."
  },
  {
@@ -575,7 +575,7 @@
   "category": "activities",
   "status": "partial",
   "notes": "Onscreen bars/timers/counters and live value updates verified; visual arrow prompts and mission noise bar remain pending.",
-  "evidence": "campaign_mechanics_mix.py batches 12-64: injected bar counter DNC_001 42->77; timer 02:02->02:01; BURGJB timer BURG52 07:50 + counter BURG51; dance DNC_001 live updates 3/6/9, 4/7/11, 6/9/13 via $52C0; valet timer/counter strings; visual arrow prompts/noise bar pending."
+  "evidence": "campaign_mechanics_mix.py batches 12-67: DNC_001 live counter updates sequences 3/6/9,4/7/11,6/9/13,5/8/12,7/10/14,2/5/8; timer 02:02->02:01; BURGJB BURG52 timer + BURG51 counter; visual arrow prompts/noise bar pending."
  },
  {
   "id": "phone.prostitutes",
@@ -583,7 +583,7 @@
   "category": "phone",
   "status": "covered",
   "notes": "Solicit validity, task attachment, ConversationYes agreement, passenger entry, secluded-spot detection and per-second money/health charge verified.",
-  "evidence": "campaign_mechanics_mix.py batches 57-64: player simplest active task CTaskSimpleCarDrive; native prostitute_solicit dry_run valid + applied CTaskComplexProstituteSolicit (fixed to allocate from CPools::ms_pTaskPool slot 168 so task ownership/delete is safe); DPadRight ConversationYes after offer -> passenger 4609 in car; safe teleport to LS airport (1600,-2400,z23.27) kept passenger in car; after 4s stopped PROS_02 message \"3TO KAGETCR ZODXODRWNM MECTOM.\" shown, money 50000->49998 (-2), PROSTITUTE_BUDGET stat33 0->2, health100, passenger still seated."
+  "evidence": "campaign_mechanics_mix.py batches 57-67: CTask pool allocation fixed in native prostitute_solicit (CPools::ms_pTaskPool slot168); DPadRight ConversationYes after offer -> passenger 4609 enters; safe LS airport (1600,-2400,z23.27) service at 2/s: money50000->49998 stat33 0->2 PROS_02; full 28s service money50000->49972 (-28) then passenger exited and left; DPadLeft ConversationNo leaves passengers empty and money50000 unchanged."
  },
  {
   "id": "phone.gf_situations",
@@ -711,7 +711,7 @@
   "category": "activities",
   "status": "partial",
   "notes": "Asset pickups, accrual and natural collection verified; valet/courier mission completion pending.",
-  "evidence": "campaign_mechanics_mix.py batches 56-64: TRUCK/QUARRY pass/pickup script_goto verified; natural QUARRY type16 MI1274 pickup accrued 0->17 (rate2000/day), collection blocked while CurrentValue<10 source gate pickups.cpp:751, after wait11s teleportion collected money 0->16/17 and reset CurrentValue to0 (pickup regenerates same slot); valet script starts active valet_l with help BSHOCLNBOCTJ/YLY4WEHO and globals $1D6C/$1D7C/$1D80/$1D84=1; courier mission still pending."
+  "evidence": "campaign_mechanics_mix.py batches 56-67: TRUCK/QUARRY pass/pickup script_goto; natural QUARRY asset pickup accrued 0->17 and collected money0->16/17 (repeat rounds 0->16->32, value reset0 each; CurrentValue>=10 gate); natural TRUCK pickup at (-82.25,-1135.5,0.5) accrued and collected money0->16; quarry pass +5000; valet script starts active valet_l with BSHOCLNBOCTJ/YLY4WEHO help and globals $1D6C/$1D7C/$1D80/$1D84=1; courier mission still pending."
  },
  {
   "id": "vehicles.dock_crane",
