@@ -5,7 +5,7 @@
 
 # Roadmap — remaining partials and gaps
 
-This roadmap is the 12 unresolved catalog entries from `mechanics.json` (111 entries: 99 covered, 10 partial, 2 gaps). Covered mechanics are not repeated here. Detailed evidence and blockers live in `docs/REMAINING_AUDIT.md` and `scratch/remaining_audit.json`.
+This roadmap is the 12 unresolved catalog entries from `mechanics.json` (111 entries: 99 covered, 10 partial, 2 gaps). Covered mechanics are not repeated here. Detailed evidence and blockers live in `docs/REMAINING_AUDIT.md` and `scratch/remaining_audit.json`; grouped topical tasks for a successor goal are in `docs/TOPICAL_TASKS.md`.
 
 ## Working rules
 
@@ -31,7 +31,7 @@ This roadmap is the 12 unresolved catalog entries from `mechanics.json` (111 ent
 
 | Entry | Status | What is still missing | Blocker / prerequisite | Exit criterion |
 |---|---|---|---|---|
-| `player.swim` | partial | Natural wet-to-dry exit/climb out | Need non-repeating shoreline slope derived from `CWaterLevel`/map; known dry points are steep z13.55 | Swimmer exits water to dry ground with normal movement |
+| `player.swim` | partial (retired from stability) | Natural wet-to-dry exit/climb out — **user 2027-01-02: extensive swimming did not crash; not needed for stability** | Historical only: shoreline slope from `CWaterLevel`/map; dry points steep z13.55 | Only if catalog completeness is requested |
 | `player.crouch_stealth` | partial | In-game noise-detection threshold behavior | No clean script-visible assertion without new AI event introspection | Crouched vs standing detection/noise event observable difference |
 | `activities.races_jobs` | partial | Full race/job objective completion and rewards | Need script-specific completion synthesis (KICKSTA and others) | One race/job completion reward verified |
 | `activities.side_missions` | partial | Full side-mission objectives/rewards standalone and COOP | Need multi-step mission script synthesis; starts/strings already collected | One full standalone and one COOP side-mission reward verified |
