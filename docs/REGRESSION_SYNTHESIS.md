@@ -57,7 +57,7 @@ scenario suite because those checks did not synthesize the failing state:
 - SA:COOP `feature-paired`: `tag_state_sync_layout` (two live TagDesc entries, host paint -> partner apply,
   quiet `CVisibilityPlugins::SetUserValue` path) and `remote_rocket_explosion_fire_abi` (repeated remote
   rocket explosions through `CFireManager::StartFire(CVector)` with both clients ready/alive).
-- Toolkit `tools/check_layout_contract.py`: 26 class sizes and 52 field offsets that differ from or matter
+- Toolkit `tools/check_layout_contract.py`: 51 class sizes and 119 field offsets that differ from or matter
   for the 32-bit target on sa_modern v0.5.0.
 
 The `tag_state_sync_layout` check itself failed on its first run and uncovered a further bug: legacy key
@@ -113,3 +113,33 @@ The deep audit in sa_coop `tools/modern/deep_audit.py` covers more than hand-pic
   accesses, unbounded string calls across all src trees, and required semantic regression checks/
   TestBot commands are part of `deep_audit.py`. A zero-error deep audit is required alongside
   `audit.py`, `abi_audit.py`, `offline.py` and the 51-class/119-field layout contract.
+
+
+## 2027-01-02 04:22 smoking-emote crash — wrong layout member name resolves to a valid wrong x64 field
+
+`GAME_FIELD_OFFSET(cls, member, legacyOffset)` uses the constant only on the 32-bit target; on
+x86-64 it resolves `member` by name through the layout file (including base classes) and terminates
+only when the name is missing. A wrong but **existing** member name therefore silently resolves to
+its real x64 offset. Both `Emotes.cpp` (INTRO branch) and `Anims.cpp` (`CurrentActivity` script
+named-task pointer) requested `GAME_FIELD_OFFSET("CTaskSimpleAnim", "m_bIsFinished", 0x08)` while
+meaning `m_pAnim` (legacy 0x08, x64 0x10). On x64 `Field<void*>` read `m_bIsFinished` at 0x18
+(bool + padding) as a pointer; `anim::CurrentTime` dereferenced it + 0x38 and crashed when the user
+played Smoke (emote 201) from the animation menu.
+
+Why the suite missed it: the animation menu Play/window path had TestBot commands (`anims_menu`,
+`anims_play`) but no permanent feature check, and `feature-host` only exercised script/vehicle
+paths. After the fix, `feature-host` opens the menu, plays Smoke through the menu Play action,
+waits for the INTRO->MAIN transition (stage 3, total > 0, at > 0), asserts health/position
+preserved, and stops with the pad to verify cleanup (`emote_menu_started`,
+`emote_smoke_intro_to_main`, `emote_smoke_stop_cleanup`).
+
+Static guard: `repos/sa_coop/tools/modern/deep_audit.py` now parses layout classes/fields/bases and
+has category `field_binding`, rejecting pointer/float `Field<T>` reads of boolean-named members
+(`m_bX`/`bX`/`b_`). This flags both pre-fix sites and covers all `GAME_FIELD_OFFSET` references;
+`offline.py` separately guarantees every referenced class/member exists (including bases).
+
+**Rules added:** never write a legacy fallback offset with a guessed or inherited member name; use
+the defining class's real member name; when adding a `GAME_FIELD_OFFSET` for a pointer field, check
+the resolved x64 offset in the layout or run `deep_audit.py`; add a permanent menu/input-path
+regression for every animation/UI menu action that reaches game tasks, not just a direct script
+command.
