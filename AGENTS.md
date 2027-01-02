@@ -46,3 +46,38 @@ geometry/state semantics), add a semantic assertion to a permanent scenario/camp
 pass-after where practical. Update docs/state, run the real checks, and commit/push. See
 `docs/REGRESSION_SYNTHESIS.md`. Run `tools/check_layout_contract.py` after layout/symbol changes (51 class
 sizes / 119 field offsets contract for sa_modern v0.5.0). Run the SA:COOP `tools/modern/abi_audit.py` and `tools/modern/deep_audit.py` gates after touching hooks, x64 ABI signatures or layout macros; test the real gameplay path that calls the hook or menu action, not a script/teleport shortcut.
+
+
+## Code-first causal whole-system study — 2027-01-02 (HARD, persistent)
+
+A game is finite code: every mechanic has producers, triggers/conditions, data model, consumers,
+collisions and failure modes. Never leave a path in the shadows or replace analysis with
+brute-force human-input imitation.
+
+- **Map before probing.** Keep a machine-readable causal map of the live code: protocol
+  messages with every handler/writer, module classes and override chains, hooks/redirects, UI and
+  TestBot actions, semantic checks, save blocks and serialization structures. For the target
+  subsystem write the full chain (`UI/script/peer -> sender -> handler/validator -> state ->
+  game call/hook -> serializer -> receiver -> loader -> apply -> renderer`) and enumerate all
+  supported values/types/ranges before choosing a test.
+- **Treat every transfer/save boundary as hostile input.** Decompose the format from source
+  (block layout, field offsets, counts, enum/table IDs, optional legacy fields), mutate every
+  meaningful field at boundaries, validate through the real security check, and load representative
+  accepted variants in isolated games. Host world saves and partner profiles are remote input; a
+  field that exists in the format must be inventoried, not discovered by accident later.
+- **Check visual/geometry semantics against the game's formulas.** Radar arrows, markers, blips,
+  camera and waypoint directions get direction/tolerance assertions against actual remote
+  positions, headings and movement, not just "no crash".
+- **Operations coverage is finite.** Every supported COOP operation (money sync/gift, weapon
+  gift, player menu gifts/voice, vehicles/peds/objects, pickups/tags, garages, missions, saves,
+  animations/emotes, etc.) needs a mapped chain and a permanent semantic test or an explicit
+  documented blocker. Generate the untested-TestBot-command and protocol-gap list from the map
+  instead of guessing.
+- **Synthesize preconditions, don't brute-force.** Use the game's script VM, memory state,
+  network messages or existing TestBot commands to create exact preconditions and verify the
+  game's own resulting logic; reserve input simulation for simple fixed UI/vehicle interactions.
+- **Optimise existing solutions.** Extend the existing map, ledger and regression suite rather
+  than duplicating probes; record new generalized defect classes and static guards.
+- Artifacts: SA:COOP `docs/CODE_FIRST_CAUSAL_STUDY.md`, `docs/CODE_MAP.{json,md}`,
+  `docs/SAVE_FORMAT.{json,md}`, `tools/modern/causal_map.py`, `tools/modern/save_format.py`,
+  `tools/modern/deep_audit.py`.

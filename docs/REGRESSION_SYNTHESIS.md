@@ -143,3 +143,46 @@ the defining class's real member name; when adding a `GAME_FIELD_OFFSET` for a p
 the resolved x64 offset in the layout or run `deep_audit.py`; add a permanent menu/input-path
 regression for every animation/UI menu action that reaches game tasks, not just a direct script
 command.
+
+
+## Code-first causal study protocol (2027-01-02)
+
+Before proposing any probe, build the causal chain from source and map it (protocol message ->
+handler -> state -> game call -> serializer -> receiver -> loader -> apply -> observable). Keep
+`docs/CODE_MAP.json` and `docs/SAVE_FORMAT.json` current; surface every untested operation,
+message, menu action and save field. Treat host world saves and partner profiles as hostile input:
+enumerate every save block/field from the source format, mutate meaningful boundaries, reject
+out-of-bounds values through `save::Check`, and load representative accepted variants in isolated
+tests. Verify visual geometry (radar arrows, markers, waypoints) with direction/tolerance
+assertions against actual remote state. Full rules: SA:COOP `docs/CODE_FIRST_CAUSAL_STUDY.md`.
+
+## Second pass (2027-01-02): pause-map arrows, save/profile boundaries, all-transfer simulation
+
+Three new whole-program tools make the code-first study concrete: `causal_map.py` enumerates
+every protocol handler/writer, module callback/hook, TestBot command, semantic check and save
+block; `save_format.py` decomposes the 28 PC save blocks and generates checksum-corrected boundary
+mutations (1,319 field descriptors, 1,923 cases); `profile_format.py` decomposes the SCPF partner
+profile and its 55 boundary cases.
+
+Fixes found by source-derived mapping and boundary simulation:
+- **Remote arrow on the pause map**: the map is north-up (`CMenuManager::DisplayingMap`) while
+  `gTransformHeading` keeps the gameplay camera's stale rotation; remote arrows subtracted it.
+  Check `DisplayingMap` and test heading sync plus map/radar formulas (`partner_arrow_heading_sync`,
+  `partner_arrow_map_formula`).
+- **Host save validation**: `SaveRoom.scriptSpaceAt` must be PC's `0xA49960`, not the truncated
+  x64 runtime pointer (otherwise every mission-base save is rejected); `save::Check` now validates
+  `CollectedPickUpIndex < 20` (ring index used later as an array index), radar sprite 0..63,
+  BlipType, tracking blips only on COORDS/CONTACT (otherwise Draw3dMarkers can dereference a
+  missing entity), pickup blip PoolIndex low16 <620 (GetActualPickupIndex indexes aPickUps
+  unchecked), and radio news-banter index 0..21 for pending NEWS (OOB table read in
+  ChooseDJBanterIndex). The real host-tag save path is covered by `save_transfer_partner_tag_layout`.
+- **Partner profile boundary**: ApplyProfile now rejects weapon count >13, out-of-range side
+  progress counts, non-finite stat/fat/muscle floats and unknown body clothing keys, sanitises
+  accessories/tattoos through `TakeOffUnknownClothes`, normalises perk bools and clamps ammo.
+- **Players menu**: the money-gift success note no longer says it gave a weapon.
+
+**Rules:** before claiming a save/transfer path is covered, decompose its entire source format
+into machine-readable fields, mutate every meaningful boundary with a valid checksum, run the
+real validator, and load representative accepted variants; treat profile blobs and world saves
+identically as hostile remote input. Check visual direction markers against the game's own
+map/radar formulas and real heading data.
